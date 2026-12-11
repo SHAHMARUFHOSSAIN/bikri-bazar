@@ -1,0 +1,89 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --bg-stone: #F3F1EC;
+  --ink-primary: #0C0D10;
+  --ink-muted: #6E6D68;
+  --border-hairline: #E6E2D8;
+  --accent-gold: #B58D3D;
+  --brand-primary: #0C0D10;
+  --brand-accent: #B58D3D;
+  --brand-accent-bright: #D4AF37;
+  --brand-primary-rgb: 12 13 16;
+  --brand-accent-rgb: 181 141 61;
+  --brand-accent-bright-rgb: 212 175 55;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  color: var(--ink-primary);
+  background-color: var(--bg-canvas);
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--brand-primary, #0C0D10);
+  color: #FAF9F6;
+}
+
+/* Refined Luxury Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F3F1EC;
+}
+::-webkit-scrollbar-thumb {
+  background: #C4BFB4;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8E897E;
+}
+
+.font-editorial {
+  font-family: 'Syne', 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+  letter-spacing: -0.025em;
+}
+
+.font-serif-luxury {
+  font-family: 'Cormorant Garamond', 'Hind Siliguri', serif;
+  letter-spacing: -0.015em;
+}
+
+/* Subtle glass utility */
+.glass-luxury {
+  background: rgba(250, 249, 246, 0.84);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Hide scrollbar for category tabs */
+.scrollbar-none::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none,
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@media print {
+  header, footer, nav, .no-print {
+    display: none !important;
+  }
+}

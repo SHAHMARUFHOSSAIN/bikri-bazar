@@ -1,0 +1,233 @@
+"use client";
+
+import { useState, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { useLanguage } from "../context/LanguageContext";
+import { Sparkles, MessageCircle, X, Send, Bot } from "lucide-react";
+import { LUXURY_EASE } from "./MotionPrimitives";
+
+export default function AIChatAssistant() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [inputVal, setInputVal] = useState("");
+  const { lang } = useLanguage();
+  const messagesEndRef = useRef(null);
+
+  const initialBotMessage = lang === "bn"
+    ? "আসসালামু আলাইকুম! আমি বিক্রি বাজার AI কনসিয়ার্জ। আজ আপনাকে কীভাবে সাহায্য করতে পারি? সেরা অফার, ডেলিভারি চার্জ বা যেকোনো পণ্য সম্পর্কে জিজ্ঞেস করতে পারেন।"
+    : "Welcome to Bikri Bazar Concierge. How may I assist you today? Ask about curated collections, delivery timelines, or order tracking.";
+
+  const [messages, setMessages] = useState([
+    {
+      sender: "bot",
+      text: initialBotMessage,
+      time: "Just now"
+    }
+  ]);
+
+  const quickPrompts = lang === "bn" ? [
+    "আজকের সেরা অফার দেখান",
+    "ডেলিভারি চার্জ ও সময় কত?",
+    "অর্ডার কীভাবে ট্র্যাক করব?",
+    "ক্যাশ অন ডেলিভারি সুবিধা আছে?"
+  ] : [
+    "Today's curated deals",
+    "Delivery fee & timeline",
+    "How to track my order",
+    "Cash on Delivery policy"
+  ];
+
+  const handleSend = (userText) => {
+    const textToSend = userText || inputVal;
+    if (!textToSend.trim()) return;
+
+    const userMsg = {
+      sender: "user",
+      text: textToSend,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInputVal("");
+
+    setTimeout(() => {
+      let botReply = "";
+      const lower = textToSend.toLowerCase();
+
+      if (lower.includes("ডিল") || lower.includes("deal") || lower.includes("offer") || lower.includes("অফার")) {
+        botReply = lang === "bn"
+          ? "আজকের সেরা অফার: Ultra T900 Pro Max স্মার্টওয়াচ মাত্র ৳১,৪৫০ এবং পিওর সুন্দরবনের খলিশা মধু মাত্র ৳৯৫০! কুপন কোড 'BIKRI10' ব্যবহার করে আরো ১০% বিশেষ ছাড় পান।"
+          : "Featured Drops: Ultra T900 Pro Max Smartwatch at ৳1,450 and Pure Sundarban Wild Honey at ৳950. Apply code 'BIKRI10' for 10% OFF.";
+      } else if (lower.includes("ডেলিভারি") || lower.includes("delivery") || lower.includes("charge") || lower.includes("চার্জ")) {
+        botReply = lang === "bn"
+          ? "ঢাকা সিটির ভেতরে ডেলিভারি চার্জ মাত্র ৳৬০ (২৪-৪৮ ঘণ্টায় ডেলিভারি) এবং ঢাকার বাইরে ৳১২০ (২-৩ কার্যদিবস)। ৳১,৫০০+ অর্ডারে ফ্রি ডেলিভারি!"
+          : "Inside Dhaka ৳60 (24–48h) and Nationwide outside Dhaka ৳120 (2–3 business days). Complimentary delivery on orders of ৳1,500+.";
+      } else if (lower.includes("ট্র্যাক") || lower.includes("track") || lower.includes("অর্ডার") || lower.includes("order")) {
+        botReply = lang === "bn"
+          ? "আপনার অর্ডার ট্র্যাক করতে উপরের মেনু থেকে 'Track Order' পেজে গিয়ে অর্ডার আইডি (যেমন: BB-2041) অথবা মোবাইল নম্বর দিন।"
+          : "Visit our Track Order page from the header and enter your Order ID (e.g. BB-2041) or mobile number for real-time courier updates.";
+      } else if (lower.includes("ক্যাশ") || lower.includes("cod") || lower.includes("পেমেন্ট") || lower.includes("payment")) {
+        botReply = lang === "bn"
+          ? "বিক্রি বাজারে ১০০% ওপেন-বক্স ক্যাশ অন ডেলিভারি সুবিধা রয়েছে। পাশাপাশি বিকাশ, নগদ ও কার্ডেও পেমেন্ট করতে পারবেন।"
+          : "Open-box Cash on Delivery is available across 64 districts, alongside bKash, Nagad, Rocket, and Visa/Mastercard.";
+      } else {
+        botReply = lang === "bn"
+          ? "ধন্যবাদ! আমাদের হটলাইন 09612-000777 অথবা হোয়াটসঅ্যাপে যেকোনো সময় যোগাযোগ করতে পারেন।"
+          : "Thank you for reaching out! You can also contact our 24/7 concierge hotline at 09612-000777 or WhatsApp anytime.";
+      }
+
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "bot",
+          text: botReply,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        }
+      ]);
+    }, 550);
+  };
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isOpen]);
+
+  return (
+    <>
+      {/* Floating Concierge Controls */}
+      <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2.5 no-print">
+        <a
+          href="https://wa.me/8801712000000?text=Hello%20Bikri%20Bazar%2C%20I%20want%20to%20place%20an%20order"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="px-4 py-2 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-xs font-semibold shadow-luxury flex items-center gap-2 transition-transform hover:scale-105"
+          title="WhatsApp Order"
+        >
+          <MessageCircle className="w-4 h-4" />
+          <span className="hidden sm:inline">{lang === "bn" ? "হোয়াটসঅ্যাপ" : "WhatsApp"}</span>
+        </a>
+
+        <motion.button
+          whileHover={{ scale: 1.04 }}
+          whileTap={{ scale: 0.96 }}
+          onClick={() => setIsOpen(!isOpen)}
+          className="relative px-4 py-3 rounded-full bg-brand-primary text-white shadow-luxury-lg border border-white/15 flex items-center gap-2 transition-all"
+          aria-label="Toggle AI Assistant"
+        >
+          <Sparkles className="w-4 h-4 text-brand-accentBright" />
+          <span className="font-semibold text-xs tracking-wide hidden sm:inline">
+            {lang === "bn" ? "AI কনসিয়ার্জ" : "AI Concierge"}
+          </span>
+          <span className="w-2 h-2 bg-emerald-400 rounded-full" />
+        </motion.button>
+      </div>
+
+      {/* Chat Modal */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 20, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.3, ease: LUXURY_EASE }}
+            className="fixed bottom-24 sm:bottom-20 right-4 sm:right-6 z-50 w-[92vw] sm:w-[380px] h-[510px] bg-[#FAF9F6] rounded-3xl shadow-luxury-lg border border-[#E6E2D8] flex flex-col overflow-hidden"
+          >
+            {/* Header */}
+            <div className="bg-brand-primary p-4 text-white flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-brand-accentBright">
+                  <Bot className="w-4 h-4" />
+                </div>
+                <div>
+                  <h4 className="font-editorial text-sm font-bold flex items-center gap-1.5">
+                    <span>BIKRI BAZAR CONCIERGE</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                  </h4>
+                  <p className="text-[10px] text-stone-300">
+                    {lang === "bn" ? "স্মার্ট শপিং অ্যাসিস্ট্যান্ট" : "AI Client Advisor"}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setIsOpen(false)}
+                className="p-1.5 rounded-full hover:bg-white/10 text-stone-300 hover:text-white transition-colors"
+                aria-label="Close AI assistant"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Messages */}
+            <div className="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
+              {messages.map((msg, i) => (
+                <div
+                  key={i}
+                  className={`flex gap-2 ${msg.sender === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  {msg.sender === "bot" && (
+                    <div className="w-6 h-6 rounded-full bg-brand-primary text-brand-accentBright flex items-center justify-center shrink-0 mt-0.5">
+                      <Bot className="w-3.5 h-3.5" />
+                    </div>
+                  )}
+                  <div
+                    className={`max-w-[80%] p-3.5 rounded-2xl leading-relaxed ${
+                      msg.sender === "user"
+                        ? "bg-brand-primary text-white rounded-br-none"
+                        : "bg-white text-[#0C0D10] border border-[#E6E2D8] rounded-bl-none"
+                    }`}
+                  >
+                    <p>{msg.text}</p>
+                    <span
+                      className={`text-[9px] block text-right mt-1 ${
+                        msg.sender === "user" ? "text-stone-300" : "text-[#6E6D68]"
+                      }`}
+                    >
+                      {msg.time}
+                    </span>
+                  </div>
+                </div>
+              ))}
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* Quick Prompts */}
+            <div className="px-3 py-2 bg-white border-t border-[#E6E2D8] flex gap-1.5 overflow-x-auto shrink-0 no-scrollbar">
+              {quickPrompts.map((prompt, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => handleSend(prompt)}
+                  className="px-3 py-1 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] hover:border-brand-primary text-[#0C0D10] text-[10px] font-medium whitespace-nowrap transition-colors"
+                >
+                  {prompt}
+                </button>
+              ))}
+            </div>
+
+            {/* Input */}
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSend();
+              }}
+              className="p-3 bg-white border-t border-[#E6E2D8] flex items-center gap-2"
+            >
+              <input
+                type="text"
+                value={inputVal}
+                onChange={(e) => setInputVal(e.target.value)}
+                placeholder={lang === "bn" ? "যেকোনো কিছু লিখুন..." : "Ask concierge anything..."}
+                className="flex-1 px-4 py-2.5 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] text-xs focus:outline-none focus:border-brand-primary text-[#0C0D10]"
+              />
+              <button
+                type="submit"
+                className="p-2.5 rounded-full bg-brand-primary text-white hover:bg-brand-primary/90 transition-all shrink-0"
+                aria-label="Send message"
+              >
+                <Send className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}

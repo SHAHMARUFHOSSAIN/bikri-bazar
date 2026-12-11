@@ -1,0 +1,66 @@
+"use client";
+
+import Link from "next/link";
+import { useCMS } from "../context/CMSContext";
+import { useLanguage } from "../context/LanguageContext";
+import { ArrowRight } from "lucide-react";
+import { LuxurySectionHeader, StaggerContainer, StaggerItem } from "./MotionPrimitives";
+
+export default function TopBrandsSection() {
+  const { lang } = useLanguage();
+  const { brandsList } = useCMS();
+
+  return (
+    <section className="py-16 sm:py-20 bg-[#FAF9F6]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        <LuxurySectionHeader
+          eyebrow={lang === "bn" ? "১০০% অফিসিয়াল পার্টনারস" : "OFFICIAL PARTNER MAISONS"}
+          title={lang === "bn" ? "সেরা ও বিশ্বস্ত ব্র্যান্ডসমূহ" : "Curated Global & Local Brands"}
+          rightElement={
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-primary hover:text-brand-accent group transition-colors"
+            >
+              <span>{lang === "bn" ? "সব ব্র্যান্ডস দেখুন" : "View All Partners"}</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          }
+        />
+
+        <StaggerContainer className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
+          {brandsList.map((brand, idx) => (
+            <StaggerItem key={brand.id || brand.name || idx}>
+              <Link
+                href={`/products?q=${encodeURIComponent(brand.name)}`}
+                className="group p-4 rounded-2xl bg-white border border-[#E6E2D8] hover:border-brand-primary hover:shadow-xs transition-all flex flex-col items-center justify-center text-center gap-2.5 h-full"
+              >
+                <div className="w-12 h-12 rounded-full bg-[#F3F1EC] p-1 flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform">
+                  {brand.logo ? (
+                    <img
+                      src={brand.logo}
+                      alt={brand.name}
+                      className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-300"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <span className="font-editorial text-base font-extrabold text-brand-primary">
+                      {(brand.name || "B").charAt(0).toUpperCase()}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <h4 className="font-semibold text-xs text-[#0C0D10]">
+                    {brand.name}
+                  </h4>
+                  <span className="text-[10px] text-[#6E6D68] block line-clamp-1 mt-0.5">
+                    {brand.category}
+                  </span>
+                </div>
+              </Link>
+            </StaggerItem>
+          ))}
+        </StaggerContainer>
+      </div>
+    </section>
+  );
+}
