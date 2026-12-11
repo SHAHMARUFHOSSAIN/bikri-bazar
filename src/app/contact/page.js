@@ -9,13 +9,27 @@ import WishlistDrawer from "../../components/WishlistDrawer";
 import AIChatAssistant from "../../components/AIChatAssistant";
 import MobileBottomNav from "../../components/MobileBottomNav";
 import { RevealSection } from "../../components/MotionPrimitives";
-import { Phone, Mail, MapPin, Send, CheckCircle2, Headphones } from "lucide-react";
+import { Phone, Mail, MapPin, Send, CheckCircle2, Headphones, MessageCircle } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
+import { useCMS } from "../../context/CMSContext";
+import { getWhatsAppUrl } from "../../lib/utils";
 
 export default function ContactPage() {
   const { lang, t } = useLanguage();
+  const { siteSettings } = useCMS();
   const [form, setForm] = useState({ name: "", phone: "", subject: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
+
+  const hotlineDisplay = siteSettings?.hotline || "09612-000777";
+  const waDisplay = siteSettings?.whatsappNumber || siteSettings?.hotline || "01712000777";
+  const emailDisplay = siteSettings?.email || "support@bikribazar.com";
+  const addressDisplay = lang === "bn"
+    ? (siteSettings?.address || "বাড়ি ৪২, রোড ২৭, ধানমন্ডি, ঢাকা - ১২০৯")
+    : (siteSettings?.addressEn || "House 42, Road 27, Dhanmondi, Dhaka - 1209");
+  const waHref = getWhatsAppUrl(
+    waDisplay,
+    lang === "bn" ? "আসসালামু আলাইকুম, আমি অর্ডার/তথ্য সংক্রান্ত সহায়তা চাচ্ছি।" : "Hello, I need assistance with an order."
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -59,13 +73,29 @@ export default function ContactPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Contact Details Cards */}
           <div className="space-y-4">
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-[#153E2F] text-white p-6 rounded-3xl border border-[#153E2F] hover:opacity-95 transition-opacity flex items-start gap-4"
+            >
+              <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0">
+                <MessageCircle className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm mb-1">{lang === "bn" ? "WhatsApp অর্ডার ও চ্যাট" : "WhatsApp Order & Chat"}</h3>
+                <p className="text-xs font-bold text-brand-accentBright">{waDisplay}</p>
+                <p className="text-[11px] text-stone-200 mt-0.5">{lang === "bn" ? "সরাসরি মেসেজ করতে ক্লিক করুন" : "Tap to chat directly on WhatsApp"}</p>
+              </div>
+            </a>
+
             <div className="bg-white p-6 rounded-3xl border border-[#E6E2D8] hover:border-brand-primary/35 transition-colors flex items-start gap-4">
               <div className="w-11 h-11 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] text-[#0C0D10] flex items-center justify-center shrink-0">
                 <Phone className="w-5 h-5 text-brand-accent" />
               </div>
               <div>
                 <h3 className="font-bold text-sm text-[#0C0D10] mb-1">{lang === "bn" ? "হটলাইন নম্বর" : "Hotline Support"}</h3>
-                <p className="text-xs text-[#0C0D10] font-bold">09612-000777</p>
+                <a href={`tel:${hotlineDisplay}`} className="text-xs text-[#0C0D10] font-bold hover:underline">{hotlineDisplay}</a>
                 <p className="text-[11px] text-[#6E6D68] mt-0.5">{lang === "bn" ? "সকাল ৯:০০ - রাত ১০:০০ (প্রতিদিন)" : "9:00 AM – 10:00 PM (Daily)"}</p>
               </div>
             </div>
@@ -76,7 +106,7 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-[#0C0D10] mb-1">{lang === "bn" ? "ইমেইল সাপোর্ট" : "Email Concierge"}</h3>
-                <p className="text-xs text-[#0C0D10] font-bold">support@bikribazar.com</p>
+                <a href={`mailto:${emailDisplay}`} className="text-xs text-[#0C0D10] font-bold hover:underline">{emailDisplay}</a>
                 <p className="text-[11px] text-[#6E6D68] mt-0.5">{lang === "bn" ? "২৪ ঘণ্টার মধ্যে দ্রুত উত্তর" : "Response within 24 hours"}</p>
               </div>
             </div>
@@ -88,7 +118,7 @@ export default function ContactPage() {
               <div>
                 <h3 className="font-bold text-sm text-[#0C0D10] mb-1">{lang === "bn" ? "প্রধান কার্যালয়" : "Dhaka Flagship Office"}</h3>
                 <p className="text-xs text-[#0C0D10] font-medium">
-                  {lang === "bn" ? "বাড়ি ৪২, রোড ২৭, ধানমন্ডি, ঢাকা - ১২০৯" : "House 42, Road 27, Dhanmondi, Dhaka - 1209"}
+                  {addressDisplay}
                 </p>
                 <p className="text-[11px] text-[#6E6D68] mt-0.5">{lang === "bn" ? "বাংলাদেশ" : "Bangladesh"}</p>
               </div>

@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Phone, Mail, MapPin, ShieldCheck, Truck, RotateCcw, Headphones, Heart } from "lucide-react";
+import { Phone, Mail, MapPin, ShieldCheck, Truck, RotateCcw, Headphones, Heart, MessageCircle } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useCMS } from "../context/CMSContext";
+import { getWhatsAppUrl } from "../lib/utils";
+import { FooterPaymentStrip } from "./PaymentBadges";
 
 export default function Footer() {
   const { lang, t } = useLanguage();
@@ -16,6 +18,14 @@ export default function Footer() {
   const accentColor = siteSettings.brandAccentColor && siteSettings.brandAccentColor !== "#B58D3D"
     ? siteSettings.brandAccentColor
     : "#D4AF37";
+
+  const hotlineDisplay = siteSettings.hotline || "09612-000777";
+  const emailDisplay = siteSettings.email || "support@bikribazar.com";
+  const waNumber = siteSettings.whatsappNumber || siteSettings.hotline || "01712000777";
+  const waHref = getWhatsAppUrl(waNumber);
+  const addressDisplay = lang === "bn"
+    ? (siteSettings.address || "ধানমন্ডি ২৭, ঢাকা - ১২০৯, বাংলাদেশ")
+    : (siteSettings.addressEn || "House 42, Road 27, Dhanmondi, Dhaka - 1209, Bangladesh");
 
   return (
     <footer className="w-full overflow-x-clip bg-brand-primary text-stone-200 pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-white/10 transition-colors duration-300">
@@ -134,15 +144,23 @@ export default function Footer() {
             <div className="space-y-2 text-xs text-stone-200">
               <div className="flex items-center gap-2.5">
                 <Phone className="w-3.5 h-3.5 text-brand-accentBright shrink-0" />
-                <span>{lang === "bn" ? "হটলাইন: 09612-000777 (সকাল ৯টা - রাত ১০টা)" : "Hotline: 09612-000777 (9 AM - 10 PM)"}</span>
+                <a href={`tel:${hotlineDisplay}`} className="hover:text-white transition-colors">
+                  {lang === "bn" ? `হটলাইন: ${hotlineDisplay} (সকাল ৯টা - রাত ১০টা)` : `Hotline: ${hotlineDisplay} (9 AM - 10 PM)`}
+                </a>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <a href={waHref} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                  {lang === "bn" ? `WhatsApp অর্ডার ও চ্যাট: ${waNumber}` : `WhatsApp Order & Chat: ${waNumber}`}
+                </a>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-3.5 h-3.5 text-brand-accentBright shrink-0" />
-                <span>support@bikribazar.com</span>
+                <a href={`mailto:${emailDisplay}`} className="hover:text-white transition-colors">{emailDisplay}</a>
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-3.5 h-3.5 text-brand-accentBright shrink-0" />
-                <span>{lang === "bn" ? "ধানমন্ডি ২৭, ঢাকা - ১২০৯, বাংলাদেশ" : "Dhanmondi 27, Dhaka - 1209, Bangladesh"}</span>
+                <span>{addressDisplay}</span>
               </div>
             </div>
           </div>
@@ -191,14 +209,9 @@ export default function Footer() {
             <h4 className="font-bold text-[10px] uppercase tracking-[0.2em] text-brand-accentBright">
               {t("safePayment")}
             </h4>
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-semibold text-center">
-              <span className="p-2.5 rounded-xl bg-white/5 text-stone-200 border border-white/10">Cash on Delivery</span>
-              <span className="p-2.5 rounded-xl bg-white/5 text-stone-200 border border-white/10">bKash Online</span>
-              <span className="p-2.5 rounded-xl bg-white/5 text-stone-200 border border-white/10">Nagad Pay</span>
-              <span className="p-2.5 rounded-xl bg-white/5 text-stone-200 border border-white/10">Visa / Mastercard</span>
-            </div>
+            <FooterPaymentStrip lang={lang} />
             <p className="text-[11px] text-stone-400 pt-1 leading-relaxed">
-              {lang === "bn" ? "পণ্য যাচাই করে সম্পূর্ণ নিশ্চিন্তে ক্যাশ অন ডেলিভারিতে পেমেন্ট করুন।" : "Inspect products upon arrival and pay comfortably with Cash on Delivery."}
+              {lang === "bn" ? "পণ্য যাচাই করে সম্পূর্ণ নিশ্চিন্তে ক্যাশ অন ডেলিভারিতে অথবা ডিজিটাল পেমেন্টে পরিশোধ করুন।" : "Inspect products upon arrival with COD or pay seamlessly via bKash, Nagad, Rocket & Cards."}
             </p>
           </div>
         </div>

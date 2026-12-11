@@ -81,3 +81,18 @@ export function getCategoryImage(cat) {
   );
 }
 
+export function formatWhatsAppPhone(rawNumber, fallback = "01712000777") {
+  const digits = String(rawNumber || fallback).replace(/\D/g, "");
+  if (!digits) return "8801712000777";
+  if (digits.startsWith("880")) return digits;
+  if (digits.startsWith("0")) return `88${digits}`;
+  return `880${digits}`;
+}
+
+export function getWhatsAppUrl(rawNumber, message = "") {
+  const phone = formatWhatsAppPhone(rawNumber);
+  if (!message) return `https://wa.me/${phone}`;
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
+

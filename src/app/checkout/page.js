@@ -15,6 +15,7 @@ import { useCMS } from "../../context/CMSContext";
 import { useLanguage } from "../../context/LanguageContext";
 import { bdDivisions, bdDistrictsByDivision, localPaymentMethods } from "../../lib/bdData";
 import { LUXURY_EASE } from "../../components/MotionPrimitives";
+import { PaymentPartnerIcon, AcceptedPaymentsStrip } from "../../components/PaymentBadges";
 import { trackMetaEvent, generateEventId, getMetaBrowserCookies } from "../../lib/metaPixel";
 import {
   ShoppingBag,
@@ -492,7 +493,7 @@ export default function CheckoutPage() {
                       <label
                         key={m.id}
                         onClick={() => setPaymentMethod(m.id)}
-                        className={`flex items-start gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer ${
+                        className={`flex items-start gap-3 p-4 rounded-2xl border transition-all cursor-pointer ${
                           paymentMethod === m.id
                             ? "border-brand-primary bg-[#FAF9F6] shadow-xs"
                             : "border-[#E6E2D8] hover:border-brand-primary/40 bg-white"
@@ -503,10 +504,11 @@ export default function CheckoutPage() {
                           name="paymentOption"
                           checked={paymentMethod === m.id}
                           onChange={() => setPaymentMethod(m.id)}
-                          className="mt-1 accent-brand-primary"
+                          className="mt-2.5 accent-brand-primary shrink-0"
                         />
-                        <div className="flex-1 text-xs">
-                          <div className="flex items-center justify-between">
+                        <PaymentPartnerIcon id={m.id} />
+                        <div className="flex-1 text-xs min-w-0">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
                             <span className="font-bold text-[#0C0D10] text-sm">
                               {lang === "bn" ? m.nameBn : m.name}
                             </span>
@@ -690,10 +692,13 @@ export default function CheckoutPage() {
                     </span>
                   </motion.button>
 
-                  <div className="p-3.5 bg-[#FAF9F6] rounded-2xl border border-[#E6E2D8] text-[11px] text-[#6E6D68] text-center space-y-1">
+                  <div className="p-3.5 bg-[#FAF9F6] rounded-2xl border border-[#E6E2D8] text-[11px] text-[#6E6D68] text-center space-y-2">
                     <ShieldCheck className="w-4 h-4 text-[#153E2F] mx-auto" />
                     <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "১০০% নিরাপদ ও সুরক্ষিত কেনাকাটা" : "256-Bit Encrypted Checkout"}</p>
                     <p>{lang === "bn" ? "ডেলিভারি ম্যানের সামনে পণ্য দেখে মূল্য পরিশোধের সুবিধা" : "Inspect package upon doorstep arrival before paying"}</p>
+                    <div className="flex justify-center pt-1">
+                      <AcceptedPaymentsStrip compact />
+                    </div>
                   </div>
                 </div>
               </div>

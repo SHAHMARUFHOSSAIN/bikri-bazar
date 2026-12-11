@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useLanguage } from "../context/LanguageContext";
 import { useStore } from "../context/StoreContext";
 import { LUXURY_EASE } from "./MotionPrimitives";
+import { PaymentPartnerIcon, AcceptedPaymentsStrip } from "./PaymentBadges";
 import { trackMetaEvent, generateEventId, getMetaBrowserCookies } from "../lib/metaPixel";
 
 export default function CartDrawer({
@@ -451,7 +452,7 @@ export default function CartDrawer({
                       <label className="block text-[11px] font-semibold text-[#0C0D10] mb-1.5">
                         {t("paymentMethodLabel")}
                       </label>
-                      <div className="grid grid-cols-2 gap-2.5 text-xs">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
                         <label
                           className={`p-2.5 rounded-xl border flex items-center gap-2 cursor-pointer transition-all ${
                             formData.paymentMethod === "Cash on Delivery"
@@ -466,7 +467,8 @@ export default function CartDrawer({
                             onChange={() => setFormData({ ...formData, paymentMethod: "Cash on Delivery" })}
                             className="accent-[#0C0D10]"
                           />
-                          <span>{t("codRadio")}</span>
+                          <PaymentPartnerIcon id="cod" />
+                          <span className="truncate">{t("codRadio")}</span>
                         </label>
 
                         <label
@@ -483,7 +485,8 @@ export default function CartDrawer({
                             onChange={() => setFormData({ ...formData, paymentMethod: "bKash / Nagad" })}
                             className="accent-[#0C0D10]"
                           />
-                          <span>{t("bkashRadio")}</span>
+                          <PaymentPartnerIcon id="bkash" />
+                          <span className="truncate">{t("bkashRadio")}</span>
                         </label>
                       </div>
                     </div>
@@ -704,6 +707,10 @@ export default function CartDrawer({
                     <span>{lang === "bn" ? "বিস্তারিত চেকআউট পেজে যান" : "Go to Full Checkout Page"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
+
+                  <div className="pt-1 flex justify-center">
+                    <AcceptedPaymentsStrip compact />
+                  </div>
                 </div>
               )}
             </motion.div>

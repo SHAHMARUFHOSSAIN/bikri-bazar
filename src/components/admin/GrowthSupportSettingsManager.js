@@ -3,9 +3,11 @@
 import { useState, useEffect } from "react";
 import { Tag, Star, Megaphone, Headphones, ShieldAlert, Settings, Download, Activity, Check, Trash2, Send } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { useCMS } from "@/context/CMSContext";
 import MarketingPixelCard from "./MarketingPixelCard";
 
 export default function GrowthSupportSettingsManager({ initialSection = "coupons", onToast }) {
+  const { refreshCMS } = useCMS();
   const [section, setSection] = useState(initialSection); // coupons | reviews | marketing | support | roles | settings
   const [couponsData, setCouponsData] = useState({ coupons: [], campaigns: [] });
   const [reviews, setReviews] = useState([]);
@@ -343,12 +345,18 @@ export default function GrowthSupportSettingsManager({ initialSection = "coupons
                 e.preventDefault();
                 const { marketingTagsJson, ...restSettings } = settings;
                 const r = await fetch("/api/cms", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ entity: "settings", data: restSettings }) });
-                if (r.ok) onToast?.("System settings persisted to MySQL", "success");
+                if (r.ok) {
+                  refreshCMS?.();
+                  onToast?.("System settings persisted to MySQL", "success");
+                }
               }}
               className="lg:col-span-8 bg-white dark:bg-[#16181D] p-6 rounded-3xl border space-y-4"
             >
-              <h3 className="font-editorial text-base font-bold">Store Configuration, Tax, Order Prefix & Pixels</h3>
+              <h3 className="font-editorial text-base font-bold">Store Configuration, Contact, Tax & Order Prefix</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                <div><label className="font-semibold block mb-1">WhatsApp Order & Chat Number</label><input value={settings.whatsappNumber || ""} onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })} placeholder="017XXXXXXXX" className="w-full px-3 py-2 rounded-xl border border-emerald-400 bg-[#FAF9F6] dark:bg-white/5 font-semibold" /></div>
+                <div><label className="font-semibold block mb-1">Hotline Number</label><input value={settings.hotline || ""} onChange={(e) => setSettings({ ...settings, hotline: e.target.value })} placeholder="09612-000777" className="w-full px-3 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5" /></div>
+                <div><label className="font-semibold block mb-1">Support Email</label><input value={settings.email || ""} onChange={(e) => setSettings({ ...settings, email: e.target.value })} placeholder="support@bikribazar.com" className="w-full px-3 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5" /></div>
                 <div><label className="font-semibold block mb-1">Currency</label><input value={settings.defaultCurrency || "BDT"} onChange={(e) => setSettings({ ...settings, defaultCurrency: e.target.value })} className="w-full px-3 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5" /></div>
                 <div><label className="font-semibold block mb-1">USD Exchange Rate</label><input type="number" value={settings.usdRate || 120} onChange={(e) => setSettings({ ...settings, usdRate: e.target.value })} className="w-full px-3 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5" /></div>
                 <div><label className="font-semibold block mb-1">Timezone</label><input value={settings.timezone || "Asia/Dhaka"} onChange={(e) => setSettings({ ...settings, timezone: e.target.value })} className="w-full px-3 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5" /></div>

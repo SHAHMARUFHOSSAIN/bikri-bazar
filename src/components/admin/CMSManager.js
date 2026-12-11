@@ -546,7 +546,7 @@ export default function CMSManager() {
               </div>
 
               {/* Contact info */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-gray-100">
                 <div>
                   <label className="block font-bold text-slate-800 mb-1">
                     {lang === "bn" ? "কাস্টমার কেয়ার হটলাইন *" : "Hotline Number *"}
@@ -554,10 +554,28 @@ export default function CMSManager() {
                   <input
                     type="text"
                     required
-                    value={brandingForm.hotline}
+                    value={brandingForm.hotline || ""}
                     onChange={(e) => setBrandingForm({ ...brandingForm, hotline: e.target.value })}
+                    placeholder="017XXXXXXXX"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:border-blue-600 font-bold"
                   />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-800 mb-1">
+                    {lang === "bn" ? "WhatsApp অর্ডার ও চ্যাট নম্বর *" : "WhatsApp Order & Chat Number *"}
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={brandingForm.whatsappNumber || ""}
+                    onChange={(e) => setBrandingForm({ ...brandingForm, whatsappNumber: e.target.value })}
+                    placeholder="017XXXXXXXX"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-emerald-400 focus:outline-none focus:border-emerald-600 font-bold"
+                  />
+                  <span className="text-[10px] text-gray-500 mt-1 block">
+                    {lang === "bn" ? "প্রোডাক্ট পেজ ও লাইভ চ্যাটে ব্যবহৃত হবে" : "Used on product order & live WhatsApp chat buttons"}
+                  </span>
                 </div>
 
                 <div>
@@ -567,7 +585,7 @@ export default function CMSManager() {
                   <input
                     type="email"
                     required
-                    value={brandingForm.email}
+                    value={brandingForm.email || ""}
                     onChange={(e) => setBrandingForm({ ...brandingForm, email: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 focus:outline-none focus:border-blue-600 font-bold"
                   />

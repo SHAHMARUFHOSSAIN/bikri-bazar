@@ -3,6 +3,8 @@
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
+import { useCMS } from "../context/CMSContext";
+import { getWhatsAppUrl } from "../lib/utils";
 import { Sparkles, MessageCircle, X, Send, Bot } from "lucide-react";
 import { LUXURY_EASE } from "./MotionPrimitives";
 
@@ -10,7 +12,18 @@ export default function AIChatAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
   const { lang } = useLanguage();
+  const { siteSettings } = useCMS();
   const messagesEndRef = useRef(null);
+
+  const hotlineDisplay = siteSettings?.hotline || "09612-000777";
+  const waSourceNumber = siteSettings?.whatsappNumber || siteSettings?.hotline || "01712000777";
+  const storeName = lang === "bn" ? (siteSettings?.siteNameBn || "বিক্রি বাজার") : (siteSettings?.siteName || "Bikri Bazar");
+  const waHref = getWhatsAppUrl(
+    waSourceNumber,
+    lang === "bn"
+      ? `আসসালামু আলাইকুম ${storeName}, আমি একটি পণ্য অর্ডার / জানতে চাচ্ছি।`
+      : `Hello ${storeName}, I would like to ask about an order or product.`
+  );
 
   const initialBotMessage = lang === "bn"
     ? "আসসালামু আলাইকুম! আমি বিক্রি বাজার AI কনসিয়ার্জ। আজ আপনাকে কীভাবে সাহায্য করতে পারি? সেরা অফার, ডেলিভারি চার্জ বা যেকোনো পণ্য সম্পর্কে জিজ্ঞেস করতে পারেন।"
@@ -71,8 +84,8 @@ export default function AIChatAssistant() {
           : "Open-box Cash on Delivery is available across 64 districts, alongside bKash, Nagad, Rocket, and Visa/Mastercard.";
       } else {
         botReply = lang === "bn"
-          ? "ধন্যবাদ! আমাদের হটলাইন 09612-000777 অথবা হোয়াটসঅ্যাপে যেকোনো সময় যোগাযোগ করতে পারেন।"
-          : "Thank you for reaching out! You can also contact our 24/7 concierge hotline at 09612-000777 or WhatsApp anytime.";
+          ? `ধন্যবাদ! আমাদের হটলাইন ${hotlineDisplay} অথবা নিচের/উপরের WhatsApp বাটনে ক্লিক করে সরাসরি মেসেজ করতে পারেন।`
+          : `Thank you for reaching out! You can reach our concierge hotline at ${hotlineDisplay} or message us directly on WhatsApp anytime.`;
       }
 
       setMessages((prev) => [
@@ -95,11 +108,11 @@ export default function AIChatAssistant() {
       {/* Floating Concierge Controls */}
       <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2.5 no-print">
         <a
-          href="https://wa.me/8801712000000?text=Hello%20Bikri%20Bazar%2C%20I%20want%20to%20place%20an%20order"
+          href={waHref}
           target="_blank"
           rel="noopener noreferrer"
           className="px-4 py-2 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-xs font-semibold shadow-luxury flex items-center gap-2 transition-transform hover:scale-105"
-          title="WhatsApp Order"
+          title="WhatsApp Order & Chat"
         >
           <MessageCircle className="w-4 h-4" />
           <span className="hidden sm:inline">{lang === "bn" ? "হোয়াটসঅ্যাপ" : "WhatsApp"}</span>
@@ -147,13 +160,25 @@ export default function AIChatAssistant() {
                 </div>
               </div>
 
-              <button
-                onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-full hover:bg-white/10 text-stone-300 hover:text-white transition-colors"
-                aria-label="Close AI assistant"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={waHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1.5 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-[10px] font-semibold flex items-center gap-1 transition-colors"
+                  title="Chat directly on WhatsApp"
+                >
+                  <MessageCircle className="w-3 h-3" />
+                  <span>WhatsApp</span>
+                </a>
+                <button
+                  onClick={() => setIsOpen(false)}
+                  className="p-1.5 rounded-full hover:bg-white/10 text-stone-300 hover:text-white transition-colors"
+                  aria-label="Close AI assistant"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Messages */}

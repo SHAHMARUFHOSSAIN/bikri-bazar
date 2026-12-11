@@ -15,11 +15,12 @@ import CompareModal from "../../../components/CompareModal";
 import AIChatAssistant from "../../../components/AIChatAssistant";
 import MobileBottomNav from "../../../components/MobileBottomNav";
 import { initialProducts } from "../../../lib/data";
-import { getProductGallery } from "../../../lib/utils";
+import { getProductGallery, getWhatsAppUrl } from "../../../lib/utils";
 import { useStore } from "../../../context/StoreContext";
 import { useCMS } from "../../../context/CMSContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { LUXURY_EASE } from "../../../components/MotionPrimitives";
+import { AcceptedPaymentsStrip } from "../../../components/PaymentBadges";
 import { trackMetaEvent } from "../../../lib/metaPixel";
 import {
   Star,
@@ -604,14 +605,13 @@ export default function ProductDetailPage() {
                 </motion.button>
 
                 {(() => {
-                  const rawWa = String(siteSettings?.whatsappNumber || siteSettings?.hotline || "01712000777").replace(/\D/g, "");
-                  const waPhone = rawWa.startsWith("880") ? rawWa : rawWa.startsWith("0") ? `88${rawWa}` : `880${rawWa}`;
-                  const waMsg = encodeURIComponent(
+                  const waHref = getWhatsAppUrl(
+                    siteSettings?.whatsappNumber || siteSettings?.hotline || "01712000777",
                     `আসসালামু আলাইকুম, আমি "${product.name}" (SKU: ${activeDbVariant?.sku || product.sku || product.id}, মূল্য: ৳${activePrice}, পরিমাণ: ${quantity} টি) অর্ডার করতে চাই।`
                   );
                   return (
                     <a
-                      href={`https://wa.me/${waPhone}?text=${waMsg}`}
+                      href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="w-full py-3 px-6 rounded-full bg-[#153E2F]/10 hover:bg-[#153E2F]/15 text-[#153E2F] border border-[#153E2F]/25 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all"
@@ -643,6 +643,13 @@ export default function ProductDetailPage() {
                 <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "১০০% ক্যাশ অন" : "100% COD"}</p>
                 <p className="text-[#6E6D68]">{lang === "bn" ? "দেখে মূল্য দিন" : "Open-Box Check"}</p>
               </div>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] space-y-2">
+              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E6D68] block">
+                {lang === "bn" ? "নিরাপদ পেমেন্ট পার্টনারস ও ভেরিফাইড কুরিয়ার" : "Accepted Payment Partners & Verified Checkout"}
+              </span>
+              <AcceptedPaymentsStrip compact />
             </div>
 
             <div className="flex items-center justify-between text-xs text-[#6E6D68] pt-1">
