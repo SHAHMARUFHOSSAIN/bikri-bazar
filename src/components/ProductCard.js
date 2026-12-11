@@ -243,6 +243,6 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
           </motion.button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
