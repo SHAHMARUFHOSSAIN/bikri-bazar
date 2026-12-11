@@ -24,13 +24,16 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
   color: var(--ink-primary);
   background-color: var(--bg-canvas);
   font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
-  overflow-x: hidden;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 ::selection {

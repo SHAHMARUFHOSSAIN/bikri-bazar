@@ -14,8 +14,8 @@ export default function RecentlyViewedSection() {
   if (!recentlyViewed || recentlyViewed.length === 0) return null;
 
   return (
-    <section className="py-14 sm:py-20 bg-[#FAF9F6] border-t border-[#E6E2D8]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <section className="w-full overflow-x-clip py-12 sm:py-16 bg-[#FAF9F6] border-t border-[#E6E2D8]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 min-w-0">
         <LuxurySectionHeader
           eyebrow={lang === "bn" ? "আপনার ব্রাউজিং ইতিহাস" : "YOUR BROWSING HISTORY"}
           title={lang === "bn" ? "সম্প্রতি দেখা পণ্যসমূহ" : "Recently Viewed Pieces"}

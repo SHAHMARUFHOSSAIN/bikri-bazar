@@ -1,6 +1,13 @@
 import "./globals.css";
 import Providers from "../components/Providers";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#0C0D10",
+};
+
 export const metadata = {
   title: "Bikri Bazar | বিক্রি বাজার — Luxury Multi-Category Marketplace",
   description: "বিক্রি বাজার (Bikri Bazar) - ইলেকট্রনিক্স, পুরুষ ও নারীদের ফ্যাশন, অর্গানিক গ্রোসারি, কিচেন ও গ্যাজেট সামগ্রীর বিশ্বস্ত অনলাইন মার্কেটপ্লেস। ক্যাশ অন ডেলিভারি সারা বাংলাদেশে।",
@@ -22,7 +29,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="bg-[#FAF9F6] text-[#0C0D10] antialiased selection:bg-[#0C0D10] selection:text-[#FAF9F6]">
+      <body className="bg-[#FAF9F6] text-[#0C0D10] antialiased overflow-x-clip selection:bg-[#0C0D10] selection:text-[#FAF9F6]">
         <Providers>
           {children}
         </Providers>

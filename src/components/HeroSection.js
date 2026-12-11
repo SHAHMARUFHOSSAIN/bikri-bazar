@@ -82,14 +82,14 @@ export default function HeroSection({ products = initialProducts }) {
       : 0;
 
   return (
-    <section className="relative overflow-hidden bg-[#FAF9F6] pt-4 sm:pt-7 pb-12 sm:pb-16">
-      <div className="max-w-[1380px] mx-auto px-3.5 sm:px-8 lg:px-12 space-y-8 sm:space-y-11">
+    <section className="w-full relative overflow-x-clip bg-[#FAF9F6] pt-3 sm:pt-6 pb-8 sm:pb-12">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-9 min-w-0">
         {/* ====================================================== */}
         {/* FLAGSHIP 12-COL ASYMMETRIC LUXURY HERO STAGE           */}
         {/* ====================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-5 items-stretch">
           {/* LEFT 8 COLS: WIDE CINEMATIC EDITORIAL STAGE */}
-          <div className="lg:col-span-8 relative rounded-3xl overflow-hidden shadow-luxury min-h-[340px] sm:min-h-[410px] lg:min-h-[460px] flex flex-col justify-between bg-[#1C1D22]">
+          <div className="lg:col-span-8 relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-luxury min-h-[260px] sm:min-h-[370px] lg:min-h-[430px] flex flex-col justify-between bg-[#1C1D22]">
             {/* Overlapping Crossfade (outgoing stays opaque underneath incoming, zero dark flash) */}
             <div className="absolute inset-0 z-0 pointer-events-none">
               <AnimatePresence initial={false}>
@@ -358,7 +358,7 @@ export default function HeroSection({ products = initialProducts }) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
             {categoryMetaList.map((cat, idx) => {
               const isOddLastMobile =
                 idx === categoryMetaList.length - 1 && categoryMetaList.length % 2 === 1;
@@ -367,8 +367,8 @@ export default function HeroSection({ products = initialProducts }) {
                   key={cat.id}
                   href={`/products?cat=${encodeURIComponent(cat.id)}`}
                   className={`group relative ${
-                    isOddLastMobile ? "col-span-2 sm:col-span-1 aspect-[2/1] sm:aspect-[4/5]" : "aspect-[4/5]"
-                  } rounded-2xl overflow-hidden bg-[#16181D] border border-[#E6E2D8] hover:border-brand-primary hover:shadow-luxury transition-all duration-300 flex flex-col justify-between p-3.5 text-left`}
+                    isOddLastMobile ? "col-span-2 sm:col-span-1 aspect-[2.6/1] sm:aspect-[4/5]" : "aspect-[4/3] sm:aspect-[4/5]"
+                  } rounded-xl sm:rounded-2xl overflow-hidden bg-[#16181D] border border-[#E6E2D8] hover:border-brand-primary hover:shadow-luxury transition-all duration-300 flex flex-col justify-between p-2.5 sm:p-3.5 text-left`}
                 >
                 <img
                   src={getCategoryImage(cat)}
@@ -386,10 +386,10 @@ export default function HeroSection({ products = initialProducts }) {
                 </div>
 
                 <div className="relative z-10">
-                  <span className="text-xs font-bold text-white block line-clamp-2 leading-snug">
+                  <span className="text-[11px] sm:text-xs font-bold text-white block line-clamp-2 leading-snug">
                     {lang === "bn" ? cat.nameBn : cat.id}
                   </span>
-                  <span className="text-[10px] text-stone-300 font-medium block mt-0.5 line-clamp-1">
+                  <span className="text-[9px] sm:text-[10px] text-stone-300 font-medium block mt-0.5 line-clamp-1">
                     {cat.count}
                   </span>
                 </div>
@@ -403,36 +403,36 @@ export default function HeroSection({ products = initialProducts }) {
         {/* ARCHITECTURAL 4-PILLAR TRUST BAR                       */}
         {/* ====================================================== */}
         <RevealSection y={14}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#E6E2D8] divide-y sm:divide-y-0 sm:divide-x divide-[#E6E2D8]">
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
-              <Truck className="w-5 h-5 text-brand-primary shrink-0 stroke-[1.6]" />
-              <div>
-                <h4 className="text-xs font-bold text-[#0C0D10]">{t("codTitle")}</h4>
-                <p className="text-[11px] text-[#6E6D68]">{t("codDesc")}</p>
+          <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#E6E2D8] divide-y sm:divide-y-0 lg:divide-x divide-[#E6E2D8]">
+            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
+              <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-brand-primary shrink-0 stroke-[1.6]" />
+              <div className="min-w-0">
+                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("codTitle")}</h4>
+                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("codDesc")}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
-              <RotateCcw className="w-5 h-5 text-brand-accent shrink-0 stroke-[1.6]" />
-              <div>
-                <h4 className="text-xs font-bold text-[#0C0D10]">{t("returnTitle")}</h4>
-                <p className="text-[11px] text-[#6E6D68]">{t("returnDesc")}</p>
+            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4">
+              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent shrink-0 stroke-[1.6]" />
+              <div className="min-w-0">
+                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("returnTitle")}</h4>
+                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("returnDesc")}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
-              <ShieldCheck className="w-5 h-5 text-brand-accent shrink-0 stroke-[1.6]" />
-              <div>
-                <h4 className="text-xs font-bold text-[#0C0D10]">{t("authenticTitle")}</h4>
-                <p className="text-[11px] text-[#6E6D68]">{t("authenticDesc")}</p>
+            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
+              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent shrink-0 stroke-[1.6]" />
+              <div className="min-w-0">
+                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("authenticTitle")}</h4>
+                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("authenticDesc")}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
-              <Headphones className="w-5 h-5 text-brand-primary shrink-0 stroke-[1.6]" />
-              <div>
-                <h4 className="text-xs font-bold text-[#0C0D10]">{t("supportTitle")}</h4>
-                <p className="text-[11px] text-[#6E6D68]">{t("supportDesc")}</p>
+            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4">
+              <Headphones className="w-4 h-4 sm:w-5 sm:h-5 text-brand-primary shrink-0 stroke-[1.6]" />
+              <div className="min-w-0">
+                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("supportTitle")}</h4>
+                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("supportDesc")}</p>
               </div>
             </div>
           </div>

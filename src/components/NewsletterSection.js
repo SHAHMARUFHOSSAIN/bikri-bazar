@@ -32,7 +32,7 @@ export default function NewsletterSection() {
   };
 
   return (
-    <section className="py-16 sm:py-24 bg-brand-primary text-white relative overflow-hidden transition-colors duration-300">
+    <section className="w-full overflow-x-clip py-12 sm:py-20 bg-brand-primary text-white relative transition-colors duration-300">
       {/* Subtle Brand Accent Glow */}
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-brand-accentBright/15 blur-3xl pointer-events-none" />
 

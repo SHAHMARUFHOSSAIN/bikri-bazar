@@ -25,8 +25,8 @@ export default function BrandStorySection() {
   ];
 
   return (
-    <section className="py-16 sm:py-24 bg-[#FAF9F6] border-t border-[#E6E2D8] overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="w-full overflow-x-clip py-12 sm:py-20 bg-[#FAF9F6] border-t border-[#E6E2D8]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-w-0">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
           {/* Left: Editorial Imagery Composition */}
           <RevealSection className="lg:col-span-6 relative">

@@ -64,7 +64,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#0C0D10] pb-16 sm:pb-0">
+    <main className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#FAF9F6] text-[#0C0D10] pb-20 sm:pb-0">
       {/* Sticky Glassmorphic Navbar with Mega Menu & Search Overlay */}
       <Navbar />
 

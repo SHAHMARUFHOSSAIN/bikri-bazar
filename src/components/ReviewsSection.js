@@ -41,8 +41,8 @@ export default function ReviewsSection() {
   ];
 
   return (
-    <section id="reviews" className="py-16 sm:py-24 bg-white border-y border-[#E6E2D8]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <section id="reviews" className="w-full overflow-x-clip py-12 sm:py-20 bg-white border-y border-[#E6E2D8]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-8 sm:space-y-12 min-w-0">
         <LuxurySectionHeader
           align="center"
           eyebrow={lang === "bn" ? "ভেরিফায়েড কাস্টমার রিভিউ" : "VERIFIED CLIENT VOICES"}

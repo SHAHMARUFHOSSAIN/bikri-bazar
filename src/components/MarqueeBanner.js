@@ -35,7 +35,7 @@ export default function MarqueeBanner() {
   ];
 
   return (
-    <div className="relative bg-brand-primary text-stone-200 py-3.5 overflow-hidden border-y border-white/10 select-none transition-colors duration-300">
+    <div className="relative w-full max-w-full bg-brand-primary text-stone-200 py-3.5 overflow-hidden border-y border-white/10 select-none transition-colors duration-300">
       <div className="absolute left-0 top-0 bottom-0 w-20 bg-gradient-to-r from-brand-primary to-transparent z-10 pointer-events-none" />
       <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-brand-primary to-transparent z-10 pointer-events-none" />
 

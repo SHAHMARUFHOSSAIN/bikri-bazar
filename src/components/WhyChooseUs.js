@@ -31,8 +31,8 @@ export default function WhyChooseUs() {
   ];
 
   return (
-    <section className="py-16 sm:py-24 bg-[#F3F1EC] border-y border-[#E6E2D8]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+    <section className="w-full overflow-x-clip py-12 sm:py-20 bg-[#F3F1EC] border-y border-[#E6E2D8]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-8 sm:space-y-12 min-w-0">
         <LuxurySectionHeader
           align="center"
           eyebrow={lang === "bn" ? "আমাদের প্রতিশ্রুতি" : "THE BIKRI BAZAR PROMISE"}

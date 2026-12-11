@@ -34,17 +34,17 @@ export default function FeaturedCurations({ products, onAddToCart, onQuickView }
   const dealProducts = products.filter((p) => p.isTrending || p.isBestSeller).slice(0, 4);
 
   return (
-    <section className="py-16 sm:py-20 bg-white border-y border-[#E6E2D8]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section className="w-full overflow-x-clip py-10 sm:py-16 bg-white border-y border-[#E6E2D8]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-w-0">
         {/* Editorial Brand-Primary Drop Header */}
         <RevealSection>
-          <div className="bg-brand-primary text-white rounded-3xl p-7 sm:p-10 shadow-luxury mb-10 flex flex-col lg:flex-row items-center justify-between gap-6 relative overflow-hidden transition-colors duration-300">
-            <div className="space-y-2 text-center lg:text-left relative z-10">
+          <div className="bg-brand-primary text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-luxury mb-6 sm:mb-9 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 relative overflow-hidden transition-colors duration-300">
+            <div className="space-y-1.5 sm:space-y-2 text-center lg:text-left relative z-10">
               <div className="inline-flex items-center gap-2 text-brand-accentBright text-[10px] font-bold uppercase tracking-[0.22em]">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t("flashSaleTitle")}</span>
               </div>
-              <h3 className="font-serif-luxury text-2xl sm:text-4xl font-semibold tracking-tight text-white">
+              <h3 className="font-serif-luxury text-xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white">
                 {t("flashSaleSub")}
               </h3>
               <p className="text-xs sm:text-sm text-stone-300 font-normal max-w-xl">
@@ -53,23 +53,23 @@ export default function FeaturedCurations({ products, onAddToCart, onQuickView }
             </div>
 
             {/* Minimalist Tabular Countdown Clock */}
-            <div className="flex items-center gap-3 sm:gap-4 bg-white/5 backdrop-blur-md px-5 py-4 rounded-2xl border border-white/10 shrink-0 relative z-10">
-              <div className="text-center min-w-[44px]">
-                <span className="block text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">
+            <div className="flex items-center gap-2.5 sm:gap-4 bg-white/5 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-4 rounded-2xl border border-white/10 shrink-0 relative z-10">
+              <div className="text-center min-w-[38px] sm:min-w-[44px]">
+                <span className="block text-xl sm:text-3xl font-bold font-mono tabular-nums text-white">
                   {String(timeLeft.hours).padStart(2, "0")}
                 </span>
                 <span className="text-[9px] text-brand-accentBright font-semibold uppercase tracking-widest">{t("hours")}</span>
               </div>
-              <span className="text-xl font-light text-stone-400 mb-3">:</span>
-              <div className="text-center min-w-[44px]">
-                <span className="block text-2xl sm:text-3xl font-bold font-mono tabular-nums text-white">
+              <span className="text-lg sm:text-xl font-light text-stone-400 mb-3">:</span>
+              <div className="text-center min-w-[38px] sm:min-w-[44px]">
+                <span className="block text-xl sm:text-3xl font-bold font-mono tabular-nums text-white">
                   {String(timeLeft.minutes).padStart(2, "0")}
                 </span>
                 <span className="text-[9px] text-brand-accentBright font-semibold uppercase tracking-widest">{t("minutes")}</span>
               </div>
-              <span className="text-xl font-light text-stone-400 mb-3">:</span>
-              <div className="text-center min-w-[44px]">
-                <span className="block text-2xl sm:text-3xl font-bold font-mono tabular-nums text-brand-accentBright">
+              <span className="text-lg sm:text-xl font-light text-stone-400 mb-3">:</span>
+              <div className="text-center min-w-[38px] sm:min-w-[44px]">
+                <span className="block text-xl sm:text-3xl font-bold font-mono tabular-nums text-brand-accentBright">
                   {String(timeLeft.seconds).padStart(2, "0")}
                 </span>
                 <span className="text-[9px] text-brand-accentBright font-semibold uppercase tracking-widest">{t("seconds")}</span>
@@ -79,7 +79,7 @@ export default function FeaturedCurations({ products, onAddToCart, onQuickView }
         </RevealSection>
 
         {/* 4 Curated Deal Products Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
           {dealProducts.map((product) => (
             <div key={product.id} className="relative flex flex-col">
               <ProductCard

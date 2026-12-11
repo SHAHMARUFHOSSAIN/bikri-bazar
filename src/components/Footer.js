@@ -18,8 +18,8 @@ export default function Footer() {
     : "#D4AF37";
 
   return (
-    <footer className="bg-brand-primary text-stone-200 pt-16 pb-12 border-t border-white/10 transition-colors duration-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="w-full overflow-x-clip bg-brand-primary text-stone-200 pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-white/10 transition-colors duration-300">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-w-0">
         {/* Top Feature Pillars */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-14 border-b border-white/10 text-xs">
           <div className="flex items-center gap-3.5">

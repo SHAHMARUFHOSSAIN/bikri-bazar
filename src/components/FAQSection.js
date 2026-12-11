@@ -38,59 +38,61 @@ export default function FAQSection() {
   ];
 
   return (
-    <section id="faq" className="py-16 sm:py-24 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-      <LuxurySectionHeader
-        align="center"
-        eyebrow={lang === "bn" ? "প্রয়োজনীয় প্রশ্নোত্তর" : "CLIENT ASSISTANCE"}
-        title={lang === "bn" ? "সচরাচর জিজ্ঞাসিত প্রশ্নাবলী" : "Frequently Asked Questions"}
-        subtitle={
-          lang === "bn"
-            ? "বিক্রি বাজারে অর্ডার, ডেলিভারি ও রিটার্ন সংক্রান্ত তথ্য"
-            : "Everything you need to know about ordering, delivery, and returns"
-        }
-      />
+    <section id="faq" className="w-full py-12 sm:py-20">
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+        <LuxurySectionHeader
+          align="center"
+          eyebrow={lang === "bn" ? "প্রয়োজনীয় প্রশ্নোত্তর" : "CLIENT ASSISTANCE"}
+          title={lang === "bn" ? "সচরাচর জিজ্ঞাসিত প্রশ্নাবলী" : "Frequently Asked Questions"}
+          subtitle={
+            lang === "bn"
+              ? "বিক্রি বাজারে অর্ডার, ডেলিভারি ও রিটার্ন সংক্রান্ত তথ্য"
+              : "Everything you need to know about ordering, delivery, and returns"
+          }
+        />
 
-      <div className="space-y-3">
-        {faqs.map((faq, idx) => {
-          const isOpen = openIndex === idx;
-          return (
-            <div
-              key={idx}
-              className={`rounded-2xl border transition-colors overflow-hidden ${
-                isOpen ? "bg-white border-brand-primary/35 shadow-xs" : "bg-white/70 border-[#E6E2D8] hover:bg-white"
-              }`}
-            >
-              <button
-                onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                className="w-full px-6 py-4.5 text-left flex items-center justify-between gap-4 font-semibold text-xs sm:text-sm text-[#0C0D10]"
-                aria-expanded={isOpen}
+        <div className="space-y-3">
+          {faqs.map((faq, idx) => {
+            const isOpen = openIndex === idx;
+            return (
+              <div
+                key={idx}
+                className={`rounded-2xl border transition-colors overflow-hidden ${
+                  isOpen ? "bg-white border-brand-primary/35 shadow-xs" : "bg-white/70 border-[#E6E2D8] hover:bg-white"
+                }`}
               >
-                <span className={isOpen ? "text-brand-primary" : ""}>{faq.q}</span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-300 shrink-0 ${
-                    isOpen ? "rotate-180 text-brand-accent" : "text-[#0C0D10]"
-                  }`}
-                />
-              </button>
+                <button
+                  onClick={() => setOpenIndex(isOpen ? -1 : idx)}
+                  className="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-xs sm:text-sm text-[#0C0D10]"
+                  aria-expanded={isOpen}
+                >
+                  <span className={isOpen ? "text-brand-primary" : ""}>{faq.q}</span>
+                  <ChevronDown
+                    className={`w-4 h-4 transition-transform duration-300 shrink-0 ${
+                      isOpen ? "rotate-180 text-brand-accent" : "text-[#0C0D10]"
+                    }`}
+                  />
+                </button>
 
-              <AnimatePresence initial={false}>
-                {isOpen && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3, ease: LUXURY_EASE }}
-                    className="overflow-hidden"
-                  >
-                    <div className="px-6 pb-5 pt-1 text-xs text-[#6E6D68] leading-relaxed border-t border-[#E6E2D8]/60">
-                      {faq.a}
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          );
-        })}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.3, ease: LUXURY_EASE }}
+                      className="overflow-hidden"
+                    >
+                      <div className="px-5 sm:px-6 pb-5 pt-1 text-xs text-[#6E6D68] leading-relaxed border-t border-[#E6E2D8]/60">
+                        {faq.a}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </section>
   );

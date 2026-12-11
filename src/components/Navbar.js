@@ -182,7 +182,7 @@ export default function Navbar() {
         <NavQueryTracker onCatChange={setActiveNavCat} />
       </Suspense>
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 border-b ${
+        className={`sticky top-0 z-40 w-full max-w-full transition-all duration-300 border-b ${
           scrolled
             ? "glass-luxury border-[#E6E2D8] shadow-xs"
             : "bg-[#FAF9F6] border-[#E6E2D8]/80"

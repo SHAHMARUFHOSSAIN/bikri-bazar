@@ -8,15 +8,15 @@ export function RevealSection({
   children,
   className = "",
   delay = 0,
-  y = 24,
+  y = 12,
   once = true
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y }}
+      initial={{ opacity: 1, y: 0 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once, amount: 0.12 }}
-      transition={{ duration: 0.65, delay, ease: LUXURY_EASE }}
+      viewport={{ once, amount: 0.05 }}
+      transition={{ duration: 0.45, delay, ease: LUXURY_EASE }}
       className={className}
     >
       {children}
@@ -27,14 +27,14 @@ export function RevealSection({
 export function StaggerContainer({
   children,
   className = "",
-  staggerDelay = 0.06,
-  delayChildren = 0.05
+  staggerDelay = 0.04,
+  delayChildren = 0
 }) {
   return (
     <motion.div
-      initial="hidden"
+      initial="visible"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.08 }}
+      viewport={{ once: true, amount: 0.05 }}
       variants={{
         hidden: {},
         visible: {
@@ -55,11 +55,11 @@ export function StaggerItem({ children, className = "" }) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 20 },
+        hidden: { opacity: 1, y: 0 },
         visible: {
           opacity: 1,
           y: 0,
-          transition: { duration: 0.55, ease: LUXURY_EASE },
+          transition: { duration: 0.4, ease: LUXURY_EASE },
         },
       }}
       className={className}

@@ -11,8 +11,8 @@ export default function TopBrandsSection() {
   const { brandsList } = useCMS();
 
   return (
-    <section className="py-16 sm:py-20 bg-[#FAF9F6]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section className="w-full overflow-x-clip py-12 sm:py-16 bg-[#FAF9F6]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 min-w-0">
         <LuxurySectionHeader
           eyebrow={lang === "bn" ? "১০০% অফিসিয়াল পার্টনারস" : "OFFICIAL PARTNER MAISONS"}
           title={lang === "bn" ? "সেরা ও বিশ্বস্ত ব্র্যান্ডসমূহ" : "Curated Global & Local Brands"}

@@ -168,10 +168,10 @@ function ProductsCatalogContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#0C0D10] flex flex-col justify-between pb-16 sm:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#FAF9F6] text-[#0C0D10] flex flex-col justify-between pb-20 sm:pb-0">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex-1 w-full space-y-7">
+      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 w-full min-w-0 space-y-6">
         {/* Breadcrumb & Header */}
         <RevealSection y={14} className="space-y-4">
           <LuxuryBreadcrumb items={breadcrumbItems} />
@@ -355,7 +355,7 @@ function ProductsCatalogContent() {
             </button>
           </div>
         ) : viewMode === "grid" ? (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
             {filtered.map((product) => (
               <ProductCard
                 key={product.id}

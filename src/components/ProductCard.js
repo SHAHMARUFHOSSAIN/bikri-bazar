@@ -71,15 +71,11 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
   const displayName = lang === "bn" ? (product.bengaliName || product.name) : product.name;
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.4, ease: LUXURY_EASE }}
-      className="group bg-white rounded-2xl overflow-hidden border border-[#E6E2D8] hover:border-[#0C0D10]/30 hover:shadow-luxury transition-all duration-300 flex flex-col justify-between relative min-w-0"
+    <div
+      className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-[#E6E2D8] hover:border-[#0C0D10]/30 hover:shadow-luxury transition-all duration-300 flex flex-col justify-between relative min-w-0 w-full"
     >
-      {/* Responsive Gallery Frame: 1:1 on mobile to prevent horizontal image crop, 4:5 editorial on sm+ */}
-      <div className="relative aspect-square sm:aspect-[4/5] w-full overflow-hidden bg-[#F3F1EC]">
+      {/* Responsive Gallery Frame: consistent crisp 1:1 square across all viewports */}
+      <div className="relative aspect-square w-full overflow-hidden bg-[#F3F1EC]">
         <Link href={`/products/${product.id}`} className="block w-full h-full relative">
           {/* Primary Image */}
           <img
@@ -184,10 +180,10 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
       </div>
 
       {/* Product Content Details */}
-      <div className="p-2.5 sm:p-4 flex flex-col justify-between flex-1 gap-2 sm:gap-2.5 min-w-0">
+      <div className="p-2.5 sm:p-3.5 flex flex-col justify-between flex-1 gap-1.5 sm:gap-2 min-w-0">
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-1.5 text-[9px] sm:text-[10px] mb-1 min-w-0">
-            <span className="uppercase tracking-[0.08em] sm:tracking-[0.14em] text-brand-accent font-bold truncate min-w-0">
+            <span className="uppercase tracking-[0.06em] sm:tracking-[0.12em] text-brand-accent font-bold truncate min-w-0">
               {product.category}
             </span>
             <div className="flex items-center gap-0.5 sm:gap-1 text-[#0C0D10] font-semibold shrink-0">
@@ -197,17 +193,17 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
           </div>
 
           <Link href={`/products/${product.id}`} className="block min-w-0">
-            <h3 className="text-xs sm:text-sm font-semibold text-[#0C0D10] leading-snug line-clamp-2 group-hover:text-brand-primary transition-colors">
+            <h3 className="text-[11px] sm:text-[13px] font-semibold text-[#0C0D10] leading-snug line-clamp-2 group-hover:text-brand-primary transition-colors">
               {displayName}
             </h3>
           </Link>
         </div>
 
         {/* Pricing and Mobile Add to Cart */}
-        <div className="pt-2 sm:pt-2.5 border-t border-[#E6E2D8]/80 flex items-center justify-between gap-1.5 sm:gap-2 mt-auto min-w-0">
+        <div className="pt-2 border-t border-[#E6E2D8]/80 flex items-center justify-between gap-1.5 sm:gap-2 mt-auto min-w-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-              <span className="text-xs sm:text-base font-bold text-[#0C0D10] whitespace-nowrap">
+              <span className="text-xs sm:text-[15px] font-bold text-[#0C0D10] whitespace-nowrap">
                 {formatMoney(product.price)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
