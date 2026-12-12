@@ -367,6 +367,27 @@ export async function PATCH(req) {
   try {
     const body = await req.json();
     const ids = Array.isArray(body.ids) ? body.ids : [];
+
+    if (body.action === "bulk_delete") {
+      if (ids.length === 0) {
+        return NextResponse.json({ error: "Order IDs required." }, { status: 400 });
+      }
+      const result = await prisma.order.updateMany({
+        where: { orderNumber: { in: ids }, deletedAt: null },
+        data: { deletedAt: new Date() },
+      });
+
+      await logAdminActivity({
+        userId: user.id,
+        action: "BULK_DELETE_ORDER",
+        entityType: "Order",
+        details: { count: result.count, orderNumbers: ids },
+        ipAddress: getClientIp(req),
+      });
+
+      return NextResponse.json({ success: true, count: result.count });
+    }
+
     const status = sanitizeText(body.status, 40).toUpperCase();
     if (ids.length === 0 || !status) {
       return NextResponse.json({ error: "Order IDs and target status required." }, { status: 400 });

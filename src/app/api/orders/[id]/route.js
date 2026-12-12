@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/server/prisma";
 import { getSessionUser, requireStaffPermission } from "@/lib/server/auth";
-import { formatOrderDto } from "@/lib/server/formatters";
+import { formatOrderDto, roundMoney } from "@/lib/server/formatters";
 import { sanitizeText, logAdminActivity, getClientIp } from "@/lib/server/security";
 
 export async function GET(_req, { params }) {
@@ -71,6 +71,89 @@ export async function PATCH(req, { params }) {
     } else {
       const { errorResponse } = await requireStaffPermission("orders.manage");
       if (errorResponse) return errorResponse;
+    }
+
+    // Staff-only: edit customer / shipping details & recalculate totals
+    if (body.action === "edit_details") {
+      if (!sessionUser || sessionUser.userType === "CUSTOMER") {
+        return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+      }
+
+      const settings = await prisma.siteSettings.findUnique({ where: { id: 1 } });
+      const freeThreshold = Number(settings?.freeDeliveryThreshold ?? 1500);
+      const taxPercent = Number(settings?.taxPercent || 0);
+
+      const customerName = sanitizeText(body.customerName, 120) || order.customerName;
+      const customerPhone = sanitizeText(body.customerPhone, 30) || order.customerPhone;
+      const division = sanitizeText(body.division, 80) || order.division || "";
+      const district = sanitizeText(body.district, 80) || order.district || "";
+      const address = sanitizeText(body.address, 500) || order.address;
+      const deliveryNotes =
+        body.deliveryNotes !== undefined
+          ? sanitizeText(body.deliveryNotes, 500) || null
+          : order.deliveryNotes;
+
+      let shippingFee = Number(order.shippingFee || 0);
+      if (body.autoShipping) {
+        const methods = await prisma.shippingMethod.findMany({ where: { isEnabled: true } });
+        const insideRule = methods.find((m) => m.code === "INSIDE_DHAKA");
+        const suburbRule = methods.find((m) => m.code === "SUBURB_DHAKA");
+        const outsideRule = methods.find((m) => m.code === "OUTSIDE_DHAKA");
+        const isDhakaCity = String(district).includes("City") || district === "Dhaka (ঢাকা - City)";
+        const isSuburb =
+          String(district).includes("Suburbs") ||
+          String(district).includes("Gazipur") ||
+          String(district).includes("Narayanganj");
+        shippingFee = isDhakaCity
+          ? (insideRule ? Number(insideRule.baseFee) : 60)
+          : isSuburb
+          ? (suburbRule ? Number(suburbRule.baseFee) : 100)
+          : (outsideRule ? Number(outsideRule.baseFee) : 120);
+        if (Number(order.subtotal) >= freeThreshold) shippingFee = 0;
+      } else if (body.shippingFee !== undefined && body.shippingFee !== null && body.shippingFee !== "") {
+        shippingFee = Math.max(0, Number(body.shippingFee) || 0);
+      }
+      shippingFee = roundMoney(shippingFee);
+
+      const taxableAmount = Math.max(0, Number(order.subtotal) - Number(order.discountAmount || 0));
+      const taxAmount = roundMoney((taxableAmount * taxPercent) / 100);
+      const total = roundMoney(taxableAmount + taxAmount + shippingFee);
+      const netProfit = roundMoney(taxableAmount - Number(order.costOfGoods || 0));
+
+      const updated = await prisma.order.update({
+        where: { id: order.id },
+        data: {
+          customerName,
+          customerPhone,
+          division,
+          district,
+          address,
+          deliveryNotes,
+          shippingFee,
+          taxAmount,
+          total,
+          netProfit,
+        },
+        include: {
+          items: true,
+          statusHistory: { orderBy: { createdAt: "asc" } },
+          notes: { orderBy: { createdAt: "desc" } },
+          transactions: true,
+          refunds: true,
+          shipments: true,
+        },
+      });
+
+      await logAdminActivity({
+        userId: sessionUser.id,
+        action: "EDIT_ORDER",
+        entityType: "Order",
+        entityId: order.orderNumber,
+        details: { district, shippingFee, total },
+        ipAddress: getClientIp(req),
+      });
+
+      return NextResponse.json({ order: formatOrderDto(updated) });
     }
 
     // Add internal note without status change
@@ -202,5 +285,44 @@ export async function PATCH(req, { params }) {
   } catch (err) {
     console.error("PATCH /api/orders/[id] error:", err);
     return NextResponse.json({ error: "Failed to update order." }, { status: 500 });
+  }
+}
+
+export async function DELETE(req, { params }) {
+  try {
+    const { user, errorResponse } = await requireStaffPermission("orders.manage");
+    if (errorResponse) return errorResponse;
+
+    const order = await prisma.order.findFirst({
+      where: {
+        deletedAt: null,
+        OR: [{ id: params.id }, { orderNumber: params.id }],
+      },
+      select: { id: true, orderNumber: true },
+    });
+
+    if (!order) {
+      return NextResponse.json({ error: "Order not found." }, { status: 404 });
+    }
+
+    // Soft-delete: excluded from order lists, tracking, and sales reports.
+    await prisma.order.update({
+      where: { id: order.id },
+      data: { deletedAt: new Date() },
+    });
+
+    await logAdminActivity({
+      userId: user?.id,
+      action: "DELETE_ORDER",
+      entityType: "Order",
+      entityId: order.orderNumber,
+      details: { softDeleted: true },
+      ipAddress: getClientIp(req),
+    });
+
+    return NextResponse.json({ success: true, orderNumber: order.orderNumber });
+  } catch (err) {
+    console.error("DELETE /api/orders/[id] error:", err);
+    return NextResponse.json({ error: "Failed to delete order." }, { status: 500 });
   }
 }

@@ -366,9 +366,9 @@ export default function HeroSection({ products = initialProducts }) {
                 <Link
                   key={cat.id}
                   href={`/products?cat=${encodeURIComponent(cat.id)}`}
-                  className={`group relative ${
+                  className={`group relative block ${
                     isOddLastMobile ? "col-span-2 sm:col-span-1 aspect-[2.6/1] sm:aspect-[4/5]" : "aspect-[4/3] sm:aspect-[4/5]"
-                  } rounded-xl sm:rounded-2xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] hover:border-brand-accent/60 hover:shadow-luxury transition-all duration-300 flex flex-col justify-between p-2.5 sm:p-3.5 text-left`}
+                  } rounded-xl sm:rounded-2xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] hover:border-brand-accent/60 hover:shadow-luxury transition-all duration-300 text-left`}
                 >
                 <img
                   src={getCategoryImage(cat)}
@@ -376,18 +376,15 @@ export default function HeroSection({ products = initialProducts }) {
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/55 to-transparent" />
 
-                <div className="relative z-10 flex items-center justify-between">
-                  <span className="w-6 h-6 rounded-full bg-white/90 backdrop-blur-sm border border-[#E6E2D8] text-[10px] font-mono font-bold text-[#0C0D10] flex items-center justify-center shadow-xs">
-                    0{idx + 1}
-                  </span>
-                  <span className="w-6 h-6 rounded-full bg-white/0 group-hover:bg-white/90 backdrop-blur-sm border border-transparent group-hover:border-[#E6E2D8] flex items-center justify-center shadow-xs transition-all">
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#0C0D10] opacity-0 group-hover:opacity-100 transition-all" />
-                  </span>
-                </div>
+                <span className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-white/90 backdrop-blur-sm border border-[#E6E2D8] text-[10px] font-mono font-bold text-[#0C0D10] flex items-center justify-center shadow-xs">
+                  0{idx + 1}
+                </span>
+                <span className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-white/0 group-hover:bg-white/90 backdrop-blur-sm border border-transparent group-hover:border-[#E6E2D8] flex items-center justify-center shadow-xs opacity-0 group-hover:opacity-100 transition-all">
+                  <ArrowUpRight className="w-3.5 h-3.5 text-[#0C0D10]" />
+                </span>
 
-                <div className="relative z-10">
+                <div className="absolute inset-x-0 bottom-0 z-10 bg-[#FAF9F6] border-t border-[#E6E2D8]/80 px-2.5 sm:px-3 py-2">
                   <span className="text-xs sm:text-[13px] font-bold text-[#0C0D10] block line-clamp-2 leading-snug">
                     {lang === "bn" ? cat.nameBn : cat.id}
                   </span>

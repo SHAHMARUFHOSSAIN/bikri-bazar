@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Lock, ShieldCheck, ArrowRight, KeyRound, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 export default function AdminAuthGate({ onAuthenticated, dbOfflineHint = false }) {
-  const [identifier, setIdentifier] = useState("admin@bikribazar.com");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [totpCode, setTotpCode] = useState("");
   const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
@@ -102,7 +102,7 @@ export default function AdminAuthGate({ onAuthenticated, dbOfflineHint = false }
               required
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              placeholder="admin@bikribazar.com"
+              placeholder="you@example.com"
               className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] focus:outline-none focus:border-brand-primary font-medium"
             />
           </div>
@@ -156,17 +156,6 @@ export default function AdminAuthGate({ onAuthenticated, dbOfflineHint = false }
             <ArrowRight className="w-4 h-4" />
           </button>
         </form>
-
-        <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] text-[11px] text-[#6E6D68] space-y-1">
-          <div className="flex justify-between">
-            <span>Default Seeded Super Admin:</span>
-            <span className="font-mono font-bold text-[#0C0D10]">admin@bikribazar.com</span>
-          </div>
-          <div className="flex justify-between">
-            <span>Initial Password:</span>
-            <span className="font-mono font-bold text-[#0C0D10]">Admin@12345</span>
-          </div>
-        </div>
 
         <div className="text-center pt-1">
           <Link href="/" className="text-xs font-semibold text-[#6E6D68] hover:text-brand-primary underline">

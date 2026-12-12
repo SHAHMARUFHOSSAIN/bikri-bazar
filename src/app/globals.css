@@ -295,4 +295,52 @@
   header, footer, nav, .no-print {
     display: none !important;
   }
+
+  /* When the admin invoice is open, print ONLY the invoice sheet */
+  body:has(#invoice-print-area) {
+    background: #fff !important;
+  }
+  body:has(#invoice-print-area) * {
+    visibility: hidden !important;
+  }
+  body:has(#invoice-print-area) #invoice-print-area,
+  body:has(#invoice-print-area) #invoice-print-area * {
+    visibility: visible !important;
+  }
+  body:has(#invoice-print-area) #invoice-print-area {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body:has(#invoice-print-area) .invoice-overlay {
+    position: static !important;
+    display: block !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+  }
+  .invoice-sheet {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  .invoice-sheet tr,
+  .invoice-sheet td,
+  .invoice-sheet th {
+    break-inside: avoid;
+  }
+
+  @page {
+    size: A4;
+    margin: 10mm;
+  }
 }
