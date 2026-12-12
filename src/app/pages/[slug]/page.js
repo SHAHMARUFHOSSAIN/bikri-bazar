@@ -26,7 +26,7 @@ export default function DynamicCmsPage() {
         {!page ? (
           <div className="bg-white p-10 rounded-3xl border border-[#E6E2D8] text-center space-y-2">
             <h1 className="font-editorial text-2xl font-bold">Page Not Found</h1>
-            <p className="text-xs text-[#6E6D68]">Manage dynamic CMS pages inside Admin Portal → CMS → Pages & Policies.</p>
+            <p className="text-[13px] text-[#6E6D68]">Manage dynamic CMS pages inside Admin Portal → CMS → Pages & Policies.</p>
           </div>
         ) : (
           <article className="bg-white p-8 sm:p-12 rounded-3xl border border-[#E6E2D8] space-y-5">

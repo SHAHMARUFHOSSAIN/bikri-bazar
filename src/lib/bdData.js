@@ -207,7 +207,7 @@ export const localPaymentMethods = [
   {
     id: "cards",
     name: "Visa / Mastercard / Amex",
-    nameBn: "ডেবিট / ক্রেডিট কার্ড (SSLCommerz)",
+    nameBn: "ডেবিট / ক্রেডিট কার্ড",
     descriptionBn: "যেকোনো বাংলাদেশি বা আন্তর্জাতিক ভিসা, মাস্টারকার্ড ও অ্যামেক্স কার্ড সমর্থিত।",
     descriptionEn: "256-bit SSL encrypted card transaction with 3D Secure OTP verification.",
     badgeBn: "০% ইএমআই সুবিধা",

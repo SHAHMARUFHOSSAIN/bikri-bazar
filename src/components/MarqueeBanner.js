@@ -53,9 +53,9 @@ export default function MarqueeBanner() {
           return (
             <div
               key={index}
-              className="flex items-center gap-3 mx-7 text-xs font-medium tracking-wide"
+              className="flex items-center gap-3 mx-7 text-[13px] font-medium tracking-wide"
             >
-              <Icon className="w-3.5 h-3.5 text-brand-accentBright" />
+              <Icon className="w-4 h-4 text-brand-accentBright" />
               <span className="text-stone-100">{item.text}</span>
               <span className="w-1 h-1 rounded-full bg-brand-accentBright/70 ml-4" />
             </div>

@@ -53,10 +53,10 @@ export default function WishlistDrawer() {
                     <Heart className="w-4 h-4 fill-brand-accentBright text-brand-accentBright" />
                   </div>
                   <div>
-                    <h3 className="font-editorial text-base font-bold text-[#0C0D10]">
+                    <h3 className="font-editorial text-lg font-bold text-[#0C0D10]">
                       {lang === "bn" ? "পছন্দের তালিকা" : "Saved Wishlist"}
                     </h3>
-                    <span className="text-[11px] font-medium text-[#6E6D68]">
+                    <span className="text-xs font-medium text-[#6E6D68]">
                       {wishlist.length} {lang === "bn" ? "টি পণ্য সংরক্ষিত" : "curated items"}
                     </span>
                   </div>
@@ -85,7 +85,7 @@ export default function WishlistDrawer() {
                       <p className="text-sm font-bold text-[#0C0D10]">
                         {lang === "bn" ? "আপনার উইশলিস্ট এখনো খালি" : "Your wishlist is empty"}
                       </p>
-                      <p className="text-xs text-[#6E6D68] max-w-xs mx-auto">
+                      <p className="text-sm text-[#6E6D68] max-w-xs mx-auto">
                         {lang === "bn"
                           ? "পছন্দের পণ্যের হার্ট আইকনে ক্লিক করে পরবর্তীতে কেনার জন্য সেভ করে রাখুন।"
                           : "Save pieces you love by tapping the heart icon while browsing."}
@@ -94,7 +94,7 @@ export default function WishlistDrawer() {
                     <Link
                       href="/products"
                       onClick={() => setIsWishlistOpen(false)}
-                      className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-primary text-white text-xs font-semibold tracking-wide hover:bg-brand-primary/90 transition-all"
+                      className="btn-sheen inline-flex items-center gap-2 px-6 py-3 rounded-full bg-brand-primary text-white text-sm font-semibold tracking-wide hover:bg-brand-primary/90 transition-all"
                     >
                       <span>{lang === "bn" ? "কালেকশন দেখুন" : "Explore Collection"}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -127,22 +127,22 @@ export default function WishlistDrawer() {
                           </Link>
 
                           <div className="flex-1 min-w-0 space-y-1">
-                            <span className="text-[10px] uppercase tracking-wider font-semibold text-brand-accent block">
+                            <span className="text-[11px] uppercase tracking-wider font-semibold text-brand-accent block">
                               {item.category}
                             </span>
                             <Link
                               href={`/products/${item.id}`}
                               onClick={() => setIsWishlistOpen(false)}
-                              className="text-xs font-semibold text-[#0C0D10] hover:underline line-clamp-1 block"
+                              className="text-[13px] font-semibold text-[#0C0D10] hover:underline line-clamp-1 block"
                             >
                               {title}
                             </Link>
                             <div className="flex items-baseline gap-2">
-                              <span className="text-xs font-bold text-[#0C0D10]">
+                              <span className="text-sm font-bold text-[#0C0D10]">
                                 {formatMoney(item.price)}
                               </span>
                               {item.originalPrice && (
-                                <span className="text-[10px] text-[#6E6D68] line-through">
+                                <span className="text-[11px] text-[#6E6D68] line-through">
                                   {formatMoney(item.originalPrice)}
                                 </span>
                               )}
@@ -152,7 +152,7 @@ export default function WishlistDrawer() {
                               <motion.button
                                 whileTap={{ scale: 0.95 }}
                                 onClick={() => handleMoveToBag(item)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white text-[11px] font-semibold transition-colors"
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-semibold transition-colors"
                               >
                                 <ShoppingBag className="w-3 h-3" />
                                 <span>{lang === "bn" ? "ব্যাগে নিন" : "Move to Bag"}</span>
@@ -180,7 +180,7 @@ export default function WishlistDrawer() {
                   <Link
                     href="/account?tab=wishlist"
                     onClick={() => setIsWishlistOpen(false)}
-                    className="w-full py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all"
+                    className="btn-sheen w-full py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all"
                   >
                     <span>{lang === "bn" ? "সম্পূর্ণ উইশলিস্ট পেজ দেখুন" : "View Full Wishlist Page"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

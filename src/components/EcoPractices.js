@@ -29,7 +29,7 @@ export default function EcoPractices({ practices }) {
             initial={{ opacity: 0, scale: 0.9 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-[#84cc16] border border-white/10 text-xs font-bold uppercase tracking-widest mb-4 shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md text-[#84cc16] border border-white/10 text-[13px] font-bold uppercase tracking-widest mb-4 shadow-sm"
           >
             <ShieldCheck className="w-4 h-4 text-[#22c55e]" />
             Regenerative Protocol
@@ -83,15 +83,15 @@ export default function EcoPractices({ practices }) {
                   <h3 className="font-editorial text-xl font-bold mb-1 text-white group-hover:text-[#84cc16] transition-colors">
                     {item.title}
                   </h3>
-                  <h4 className="text-xs font-semibold text-[#84cc16] mb-3">
+                  <h4 className="text-[13px] font-semibold text-[#84cc16] mb-3">
                     {item.bengaliTitle}
                   </h4>
-                  <p className="text-xs text-[#f8f5ee]/70 leading-relaxed">
+                  <p className="text-[13px] text-[#f8f5ee]/70 leading-relaxed">
                     {item.desc}
                   </p>
                 </div>
 
-                <div className="pt-6 mt-6 border-t border-white/10 flex items-center text-xs font-bold text-[#84cc16] group-hover:text-white transition-colors">
+                <div className="pt-6 mt-6 border-t border-white/10 flex items-center text-[13px] font-bold text-[#84cc16] group-hover:text-white transition-colors">
                   <span>Explore Standard</span>
                   <ArrowRight className="w-3.5 h-3.5 ml-1.5 group-hover:translate-x-1.5 transition-transform" />
                 </div>

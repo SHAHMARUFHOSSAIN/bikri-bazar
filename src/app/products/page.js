@@ -178,13 +178,13 @@ function ProductsCatalogContent() {
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accent block mb-1">
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-accent block mb-1.5">
                 {lang === "bn" ? "সম্পূর্ণ ক্যাটালগ" : "CURATED ARCHIVE"}
               </span>
-              <h1 className="font-serif-luxury text-3xl sm:text-5xl font-semibold text-[#0C0D10] tracking-tight">
+              <h1 className="font-serif-luxury text-[2.1rem] sm:text-5xl font-semibold text-[#0C0D10] tracking-tight">
                 {lang === "bn" ? "বিক্রি বাজার ক্যাটালগ ও ফিল্টার" : "The Collection"}
               </h1>
-              <p className="text-xs sm:text-sm text-[#6E6D68] mt-1">
+              <p className="text-sm text-[#6E6D68] mt-1.5">
                 {lang === "bn" ? `মোট ${filtered.length} টি পণ্য প্রদর্শিত হচ্ছে` : `Displaying ${filtered.length} curated pieces`}
               </p>
             </div>
@@ -197,14 +197,14 @@ function ProductsCatalogContent() {
                 placeholder={lang === "bn" ? "ক্যাটালগে নাম দিয়ে খুঁজুন..." : "Search in collection..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-9 py-3 rounded-full bg-white border border-[#E6E2D8] text-xs font-medium focus:outline-none focus:border-brand-primary transition-colors"
+                className="premium-input w-full pl-11 pr-9 py-3 rounded-full text-sm font-medium"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68] hover:text-brand-primary"
                 >
-                  <X className="w-3.5 h-3.5" />
+                  <X className="w-4 h-4" />
                 </button>
               )}
             </div>
@@ -223,7 +223,7 @@ function ProductsCatalogContent() {
                 <button
                   key={cat}
                   onClick={() => handleCategorySelect(cat)}
-                  className={`relative px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                  className={`relative px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${
                     isActive
                       ? "text-white"
                       : "bg-[#FAF9F6] text-[#6E6D68] hover:text-brand-primary border border-[#E6E2D8]"
@@ -243,12 +243,12 @@ function ProductsCatalogContent() {
           </div>
 
           {/* Secondary Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E6E2D8] text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E6E2D8] text-[13px]">
             <div className="flex flex-wrap items-center gap-2">
               <select
                 value={selectedBrand}
                 onChange={(e) => setSelectedBrand(e.target.value)}
-                className="px-3.5 py-2 rounded-full border border-[#E6E2D8] bg-[#FAF9F6] font-semibold text-[#0C0D10] focus:outline-none focus:border-[#0C0D10]"
+                className="premium-input px-3.5 py-2 rounded-full bg-[#FAF9F6] font-semibold text-[#0C0D10] cursor-pointer"
               >
                 <option value="all">{lang === "bn" ? "সব ব্র্যান্ডস" : "All Brands"}</option>
                 {(brandsList || []).map((b, i) => (
@@ -291,7 +291,7 @@ function ProductsCatalogContent() {
               {(activeCategory !== "All Products" || selectedBrand !== "all" || priceFilter !== "all" || inStockOnly || minRating > 0 || searchQuery) && (
                 <button
                   onClick={handleResetFilters}
-                  className="text-xs font-semibold text-rose-600 hover:underline px-2.5 py-1"
+                  className="text-[13px] font-semibold text-rose-600 hover:underline px-2.5 py-1"
                 >
                   {t("resetFilters")}
                 </button>
@@ -344,12 +344,12 @@ function ProductsCatalogContent() {
             <h3 className="font-editorial text-lg font-bold text-[#0C0D10]">
               {t("noProductsFound")}
             </h3>
-            <p className="text-xs text-[#6E6D68] max-w-sm mx-auto">
+            <p className="text-sm text-[#6E6D68] max-w-sm mx-auto">
               {t("noProductsSub")}
             </p>
             <button
               onClick={handleResetFilters}
-              className="px-6 py-2.5 rounded-full bg-brand-primary text-white text-xs font-semibold hover:bg-brand-primary/90 transition-all"
+              className="px-6 py-3 rounded-full bg-brand-primary text-white text-sm font-semibold hover:bg-brand-primary/90 transition-all"
             >
               {t("resetFilters")}
             </button>
@@ -376,7 +376,7 @@ function ProductsCatalogContent() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   key={product.id}
-                  className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E6E2D8] hover:border-brand-primary/40 hover:shadow-luxury transition-all flex flex-col sm:flex-row items-center gap-5 group"
+                  className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E6E2D8] hover:border-brand-primary/40 hover:shadow-premium transition-all flex flex-col sm:flex-row items-center gap-5 group"
                 >
                   <Link
                     href={`/products/${product.id}`}
@@ -397,7 +397,7 @@ function ProductsCatalogContent() {
                   </Link>
 
                   <div className="flex-1 space-y-1.5 text-center sm:text-left">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-accent">
+                    <span className="text-xs font-bold uppercase tracking-[0.16em] text-brand-accent">
                       {product.category}
                     </span>
                     <Link href={`/products/${product.id}`}>
@@ -405,10 +405,10 @@ function ProductsCatalogContent() {
                         {lang === "bn" ? (product.bengaliName || product.name) : product.name}
                       </h3>
                     </Link>
-                    <p className="text-xs text-[#6E6D68] line-clamp-2 max-w-xl">
+                    <p className="text-sm text-[#6E6D68] line-clamp-2 max-w-xl">
                       {product.description}
                     </p>
-                    <div className="flex items-center gap-1.5 justify-center sm:justify-start text-xs">
+                    <div className="flex items-center gap-1.5 justify-center sm:justify-start text-[13px]">
                       <Star className="w-3.5 h-3.5 fill-brand-accent text-brand-accent" />
                       <span className="font-bold text-[#0C0D10]">{product.rating}</span>
                       <span className="text-[#6E6D68]">({product.reviewsCount} reviews)</span>
@@ -421,7 +421,7 @@ function ProductsCatalogContent() {
                         {formatMoney(product.price)}
                       </span>
                       {product.originalPrice && (
-                        <span className="text-xs text-[#6E6D68] line-through">
+                        <span className="text-[13px] text-[#6E6D68] line-through">
                           {formatMoney(product.originalPrice)}
                         </span>
                       )}
@@ -438,7 +438,7 @@ function ProductsCatalogContent() {
                             setTimeout(() => setJustAddedId(null), 1000);
                           }}
                           disabled={out}
-                          className={`w-full sm:w-auto px-6 py-2.5 rounded-full font-semibold text-xs flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                          className={`w-full sm:w-auto px-6 py-2.5 rounded-full font-semibold text-sm flex items-center justify-center gap-1.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                             out
                               ? "bg-stone-300 text-stone-600"
                               : isJustAdded

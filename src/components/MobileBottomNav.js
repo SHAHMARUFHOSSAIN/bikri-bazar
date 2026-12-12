@@ -13,7 +13,7 @@ export default function MobileBottomNav() {
   const { lang } = useLanguage();
 
   return (
-    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass-luxury border-t border-[#E6E2D8] px-2 py-1.5 shadow-luxury">
+    <div className="sm:hidden fixed bottom-0 left-0 right-0 z-40 glass-luxury border-t border-[#E6E2D8] px-2 py-1.5 shadow-premium-lg">
       <div className="flex items-center justify-around">
         {/* Home */}
         <Link
@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
           }`}
         >
           <Home className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">{lang === "bn" ? "হোম" : "Home"}</span>
+          <span className="text-[11px] mt-0.5">{lang === "bn" ? "হোম" : "Home"}</span>
           {pathname === "/" && (
             <motion.span layoutId="mobileBottomDot" className="w-1 h-1 rounded-full bg-brand-accent mt-0.5" />
           )}
@@ -37,7 +37,7 @@ export default function MobileBottomNav() {
           }`}
         >
           <Layers className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">{lang === "bn" ? "ক্যাটালগ" : "Shop"}</span>
+          <span className="text-[11px] mt-0.5">{lang === "bn" ? "ক্যাটালগ" : "Shop"}</span>
           {pathname.startsWith("/products") && (
             <motion.span layoutId="mobileBottomDot" className="w-1 h-1 rounded-full bg-brand-accent mt-0.5" />
           )}
@@ -54,7 +54,7 @@ export default function MobileBottomNav() {
               {wishlistCount}
             </span>
           )}
-          <span className="text-[10px] mt-0.5">{lang === "bn" ? "উইশলিস্ট" : "Wishlist"}</span>
+          <span className="text-[11px] mt-0.5">{lang === "bn" ? "উইশলিস্ট" : "Wishlist"}</span>
         </button>
 
         {/* Cart Drawer */}
@@ -68,7 +68,7 @@ export default function MobileBottomNav() {
               {cartCount}
             </span>
           )}
-          <span className="text-[10px] mt-0.5">{lang === "bn" ? "ব্যাগ" : "Bag"}</span>
+          <span className="text-[11px] mt-0.5">{lang === "bn" ? "ব্যাগ" : "Bag"}</span>
         </button>
 
         {/* Account */}
@@ -79,7 +79,7 @@ export default function MobileBottomNav() {
           }`}
         >
           <User className="w-5 h-5" />
-          <span className="text-[10px] mt-0.5">{lang === "bn" ? "অ্যাকাউন্ট" : "Account"}</span>
+          <span className="text-[11px] mt-0.5">{lang === "bn" ? "অ্যাকাউন্ট" : "Account"}</span>
           {pathname === "/account" && (
             <motion.span layoutId="mobileBottomDot" className="w-1 h-1 rounded-full bg-brand-accent mt-0.5" />
           )}

@@ -57,14 +57,14 @@ export default function ProductCatalog({ products, categories, onAddToCart, onQu
           subtitle={t("catalogSub")}
           rightElement={
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full md:w-auto">
-              <div className="relative flex-1 sm:w-56">
-                <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68]" />
+              <div className="relative flex-1 sm:w-60">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68]" />
                 <input
                   type="text"
                   placeholder={lang === "bn" ? "পণ্য খুঁজুন..." : "Filter collection..."}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2.5 rounded-full bg-white border border-[#E6E2D8] text-xs font-medium focus:outline-none focus:border-[#0C0D10] transition-colors"
+                  className="premium-input w-full pl-10 pr-3 py-2.5 rounded-full text-sm font-medium"
                 />
               </div>
 
@@ -72,14 +72,14 @@ export default function ProductCatalog({ products, categories, onAddToCart, onQu
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="w-full sm:w-auto appearance-none bg-white border border-[#E6E2D8] px-4 py-2.5 pr-9 rounded-full text-xs font-semibold text-[#0C0D10] focus:outline-none focus:border-[#0C0D10] cursor-pointer"
+                  className="premium-input w-full sm:w-auto appearance-none px-4 py-2.5 pr-9 rounded-full text-sm font-semibold text-[#0C0D10] cursor-pointer"
                 >
                   <option value="default">{t("sortFeatured")}</option>
                   <option value="price-low">{t("sortPriceLow")}</option>
                   <option value="price-high">{t("sortPriceHigh")}</option>
                   <option value="rating">{t("sortRating")}</option>
                 </select>
-                <SlidersHorizontal className="w-3.5 h-3.5 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68] pointer-events-none" />
+                <SlidersHorizontal className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68] pointer-events-none" />
               </div>
             </div>
           }
@@ -94,7 +94,7 @@ export default function ProductCatalog({ products, categories, onAddToCart, onQu
               <button
                 key={cat}
                 onClick={() => setActiveCategory(cat)}
-                className={`relative shrink-0 px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+                className={`relative shrink-0 px-4 py-2 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors ${
                   isActive ? "text-white" : "text-[#6E6D68] hover:text-brand-primary bg-white border border-[#E6E2D8]"
                 }`}
               >
@@ -114,14 +114,14 @@ export default function ProductCatalog({ products, categories, onAddToCart, onQu
         {/* Product Grid: Compact 2-col mobile, 3-col sm, 4-col lg, 5-col xl */}
         {visibleProducts.length === 0 ? (
           <div className="text-center py-14 bg-white rounded-3xl border border-[#E6E2D8] p-6 sm:p-8 space-y-3">
-            <p className="text-sm font-bold text-[#0C0D10]">{t("noProductsFound")}</p>
-            <p className="text-xs text-[#6E6D68]">{t("noProductsSub")}</p>
+            <p className="text-base font-bold text-[#0C0D10]">{t("noProductsFound")}</p>
+            <p className="text-sm text-[#6E6D68]">{t("noProductsSub")}</p>
             <button
               onClick={() => {
                 setActiveCategory("All Products");
                 setSearchQuery("");
               }}
-              className="px-5 py-2.5 rounded-full bg-brand-primary text-white text-xs font-semibold"
+              className="px-5 py-2.5 rounded-full bg-brand-primary text-white text-sm font-semibold"
             >
               {t("resetFilters")}
             </button>
@@ -145,7 +145,7 @@ export default function ProductCatalog({ products, categories, onAddToCart, onQu
             <button
               type="button"
               onClick={() => setShowAllHome(true)}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-[#E6E2D8] hover:border-brand-primary text-brand-primary font-semibold text-xs sm:text-sm transition-all shadow-2xs"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-[#E6E2D8] hover:border-brand-primary text-brand-primary font-semibold text-sm transition-all shadow-xs"
             >
               <span>
                 {lang === "bn"
@@ -156,7 +156,7 @@ export default function ProductCatalog({ products, categories, onAddToCart, onQu
           )}
           <Link
             href="/products"
-            className="inline-flex items-center gap-2.5 px-7 py-3 sm:py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-xs sm:text-sm transition-all shadow-sm group"
+            className="btn-sheen inline-flex items-center gap-2.5 px-7 py-3 sm:py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-sm transition-all shadow-sm group"
           >
             <span>{t("viewFullCatalog")} ({products.length})</span>
             <ArrowRight className="w-4 h-4 text-brand-accentBright group-hover:translate-x-1 transition-transform" />

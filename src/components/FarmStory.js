@@ -17,7 +17,7 @@ export default function FarmStory() {
           transition={{ duration: 0.7 }}
           className="lg:col-span-6 space-y-6"
         >
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#22c55e]/30 text-[#1B3B2B] text-xs font-bold uppercase tracking-wider shadow-sm">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-[#22c55e]/30 text-[#1B3B2B] text-[13px] font-bold uppercase tracking-wider shadow-sm">
             <Sparkles className="w-3.5 h-3.5 text-[#d97706]" />
             Soil Biology & Mission
           </div>
@@ -56,12 +56,12 @@ export default function FarmStory() {
                 <div className="w-6 h-6 rounded-full bg-[#dcfce7] flex items-center justify-center flex-shrink-0">
                   <CheckCircle2 className="w-4 h-4 text-[#16a34a]" />
                 </div>
-                <span className="text-xs md:text-sm font-bold text-[#14261C]">{check}</span>
+                <span className="text-[13px] md:text-sm font-bold text-[#14261C]">{check}</span>
               </motion.div>
             ))}
           </div>
 
-          <div className="pt-3 flex flex-wrap items-center gap-3 text-xs font-bold text-[#1B3B2B]">
+          <div className="pt-3 flex flex-wrap items-center gap-3 text-[13px] font-bold text-[#1B3B2B]">
             <div className="flex items-center gap-2 bg-white px-4 py-2.5 rounded-full border border-[#E4DCCF] shadow-sm">
               <MapPin className="w-4 h-4 text-[#d97706]" />
               <span>Agro Farm: Bogura & Sundarban Belt</span>
@@ -92,7 +92,7 @@ export default function FarmStory() {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white text-xs font-bold">
+              <div className="absolute bottom-4 left-4 text-white text-[13px] font-bold">
                 Field Inspection
               </div>
             </motion.div>
@@ -102,7 +102,7 @@ export default function FarmStory() {
               className="bg-white rounded-[2rem] p-6 border border-[#E4DCCF] shadow-md flex flex-col justify-center"
             >
               <span className="font-editorial text-4xl lg:text-5xl font-black text-[#1B3B2B]">100%</span>
-              <span className="text-xs font-bold text-[#14261C] mt-1">Chemical-Free Guaranteed</span>
+              <span className="text-[13px] font-bold text-[#14261C] mt-1">Chemical-Free Guaranteed</span>
             </motion.div>
           </div>
 
@@ -112,7 +112,7 @@ export default function FarmStory() {
               className="bg-[#1B3B2B] text-white rounded-[2rem] p-6 flex flex-col justify-center shadow-xl border border-[#22c55e]/20"
             >
               <span className="font-editorial text-4xl lg:text-5xl font-black text-[#84cc16]">120+</span>
-              <span className="text-xs font-bold text-[#f8f5ee]/90 mt-1">Dedicated Organic Farmers</span>
+              <span className="text-[13px] font-bold text-[#f8f5ee]/90 mt-1">Dedicated Organic Farmers</span>
             </motion.div>
 
             <motion.div
@@ -125,7 +125,7 @@ export default function FarmStory() {
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-              <div className="absolute bottom-4 left-4 text-white text-xs font-bold">
+              <div className="absolute bottom-4 left-4 text-white text-[13px] font-bold">
                 Bio-Packed Goods
               </div>
             </motion.div>

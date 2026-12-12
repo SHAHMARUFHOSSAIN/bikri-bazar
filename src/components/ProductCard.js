@@ -1,9 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Plus, Check, Star, Eye, Heart, BarChart2 } from "lucide-react";
+import { Plus, Check, Star, Eye, Heart, BarChart2, Zap } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "../context/LanguageContext";
 import { useStore } from "../context/StoreContext";
 import { getSecondaryImage } from "../lib/utils";
@@ -11,6 +12,7 @@ import { LUXURY_EASE } from "./MotionPrimitives";
 
 export default function ProductCard({ product, onAddToCart, onQuickView }) {
   const [isJustAdded, setIsJustAdded] = useState(false);
+  const router = useRouter();
   const { lang, t } = useLanguage();
   const {
     toggleWishlist,
@@ -19,6 +21,7 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
     isInCompare,
     formatMoney,
     addToCart: storeAddToCart,
+    setIsCartOpen,
     setQuickViewProduct
   } = useStore();
 
@@ -37,6 +40,15 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
     }
     setIsJustAdded(true);
     setTimeout(() => setIsJustAdded(false), 1200);
+  };
+
+  const handleBuyNow = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (isOutOfStock) return;
+    storeAddToCart(product, 1);
+    setIsCartOpen(false);
+    router.push("/checkout");
   };
 
   const handleWishlist = (e) => {
@@ -71,20 +83,18 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
   const displayName = lang === "bn" ? (product.bengaliName || product.name) : product.name;
 
   return (
-    <div
-      className="group bg-white rounded-xl sm:rounded-2xl overflow-hidden border border-[#E6E2D8] hover:border-[#0C0D10]/30 hover:shadow-luxury transition-all duration-300 flex flex-col justify-between relative min-w-0 w-full"
-    >
+    <div className="group card-premium overflow-hidden flex flex-col justify-between relative min-w-0 w-full">
       {/* Responsive Gallery Frame: consistent crisp 1:1 square across all viewports */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#F3F1EC]">
+      <div className="relative aspect-square w-full overflow-hidden img-frame">
         <Link href={`/products/${product.id}`} className="block w-full h-full relative">
           {/* Primary Image */}
           <img
             src={product.image}
             alt={product.name}
-            className={`w-full h-full object-cover object-center transition-all duration-700 ease-out ${
+            className={`w-full h-full object-cover object-center transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
               hasDistinctSecondary
-                ? "group-hover:opacity-0 group-hover:scale-105"
-                : "group-hover:scale-105"
+                ? "group-hover:opacity-0 group-hover:scale-[1.08]"
+                : "group-hover:scale-[1.08]"
             }`}
             loading="lazy"
           />
@@ -94,40 +104,43 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
             <img
               src={secondaryImage}
               alt={`${product.name} alternate view`}
-              className="absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700 ease-out"
+              className="absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-[1.08] group-hover:opacity-100 group-hover:scale-100 transition-all duration-[850ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               loading="lazy"
             />
           )}
+
+          {/* Subtle vignette for depth */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         </Link>
 
         {/* Minimalist Top-Left Editorial Badges */}
-        <div className="absolute top-2 left-2 sm:top-3 sm:left-3 flex flex-col gap-1 items-start pointer-events-none z-10 max-w-[65%]">
+        <div className="absolute top-2.5 left-2.5 sm:top-3.5 sm:left-3.5 flex flex-col gap-1.5 items-start pointer-events-none z-10 max-w-[66%]">
           {product.badge && (
-            <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full text-[8px] sm:text-[9px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.14em] bg-white/90 backdrop-blur-md text-brand-primary border border-[#E6E2D8] truncate max-w-full">
+            <span className="px-2.5 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.12em] bg-white/95 backdrop-blur-md text-brand-primary border border-white/60 shadow-xs truncate max-w-full">
               {product.badge}
             </span>
           )}
           {discountPercent > 0 && (
-            <span className="px-1.5 py-0.5 sm:px-2 rounded-full text-[8px] sm:text-[9px] font-bold uppercase tracking-wider bg-brand-primary text-white">
+            <span className="px-2 py-1 rounded-full text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.1em] bg-brand-primary text-white shadow-xs ring-1 ring-white/10">
               -{discountPercent}%
             </span>
           )}
         </div>
 
         {/* Top-Right Micro-Interaction Icons: Wishlist & Compare */}
-        <div className="absolute top-2 right-2 sm:top-3 sm:right-3 flex flex-col gap-1 sm:gap-1.5 z-10">
+        <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 flex flex-col gap-1.5 z-10">
           <motion.button
             whileTap={{ scale: 0.8 }}
             onClick={handleWishlist}
-            className={`p-1.5 sm:p-2 rounded-full backdrop-blur-md border transition-all shadow-xs ${
+            className={`p-2 rounded-full backdrop-blur-md border transition-all shadow-xs ${
               isFavorited
-                ? "bg-white border-rose-200 text-rose-600"
-                : "bg-white/85 border-[#E6E2D8] text-[#0C0D10]/70 hover:text-rose-600 hover:bg-white"
+                ? "bg-white border-rose-200 text-rose-600 shadow-sm"
+                : "bg-white/90 border-white/60 text-[#0C0D10]/70 hover:text-rose-600 hover:bg-white hover:border-rose-200"
             }`}
             title={isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
             aria-label={isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
           >
-            <Heart className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-transform ${isFavorited ? "fill-rose-600 scale-110" : ""}`} />
+            <Heart className={`w-3.5 h-3.5 transition-transform ${isFavorited ? "fill-rose-600 scale-110" : ""}`} />
           </motion.button>
 
           <motion.button
@@ -136,7 +149,7 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
             className={`hidden sm:flex p-2 rounded-full backdrop-blur-md border transition-all shadow-xs ${
               isCompared
                 ? "bg-brand-primary border-brand-primary text-white"
-                : "bg-white/85 border-[#E6E2D8] text-[#0C0D10]/70 hover:text-brand-primary hover:bg-white opacity-0 group-hover:opacity-100"
+                : "bg-white/90 border-white/60 text-[#0C0D10]/70 hover:text-brand-primary hover:bg-white hover:border-brand-accent/40 opacity-0 group-hover:opacity-100"
             }`}
             title={isCompared ? "Remove from Compare" : "Compare Product"}
             aria-label="Compare Product"
@@ -146,10 +159,10 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
         </div>
 
         {/* Slide-Up Quick Actions Bar on Desktop Hover */}
-        <div className="hidden sm:flex absolute inset-x-3 bottom-3 items-center gap-2 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 z-10">
+        <div className="hidden sm:flex absolute inset-x-3 bottom-3 items-center gap-2 opacity-0 translate-y-3 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 z-10">
           <button
             onClick={handleOpenQuickView}
-            className="flex-1 py-2.5 px-3 rounded-full bg-white/95 hover:bg-white text-brand-primary text-[11px] font-semibold shadow-md flex items-center justify-center gap-1.5 backdrop-blur-md border border-[#E6E2D8] transition-colors"
+            className="flex-1 py-2.5 px-3 rounded-full bg-white/95 hover:bg-white text-brand-primary text-xs font-semibold shadow-md flex items-center justify-center gap-1.5 backdrop-blur-md border border-white/60 transition-colors"
           >
             <Eye className="w-3.5 h-3.5" />
             <span>{t("quickView")}</span>
@@ -159,7 +172,7 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
             whileTap={isOutOfStock ? undefined : { scale: 0.94 }}
             onClick={handleAdd}
             disabled={isOutOfStock}
-            className={`py-2.5 px-3.5 rounded-full text-[11px] font-semibold shadow-md flex items-center justify-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+            className={`py-2.5 px-3.5 rounded-full text-xs font-semibold shadow-md flex items-center justify-center gap-1 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
               isOutOfStock
                 ? "bg-stone-300 text-stone-600"
                 : isJustAdded
@@ -169,45 +182,45 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
             aria-label="Add to Cart"
           >
             {isOutOfStock ? (
-              <span className="text-[10px]">0</span>
+              <span className="text-[11px]">0</span>
             ) : isJustAdded ? (
-              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Check className="w-4 h-4 stroke-[2.5]" />
             ) : (
-              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <Plus className="w-4 h-4 stroke-[2.5]" />
             )}
           </motion.button>
         </div>
       </div>
 
       {/* Product Content Details */}
-      <div className="p-2.5 sm:p-3.5 flex flex-col justify-between flex-1 gap-1.5 sm:gap-2 min-w-0">
+      <div className="p-3.5 sm:p-4 flex flex-col justify-between flex-1 gap-2.5 min-w-0 bg-white">
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-1.5 text-[9px] sm:text-[10px] mb-1 min-w-0">
-            <span className="uppercase tracking-[0.06em] sm:tracking-[0.12em] text-brand-accent font-bold truncate min-w-0">
+          <div className="flex items-center justify-between gap-1.5 mb-1.5 min-w-0">
+            <span className="gold-underline uppercase tracking-[0.12em] text-[10px] sm:text-[11px] text-brand-accent font-bold truncate min-w-0">
               {product.category}
             </span>
-            <div className="flex items-center gap-0.5 sm:gap-1 text-[#0C0D10] font-semibold shrink-0">
-              <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-brand-accent text-brand-accent" />
+            <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#F6F3EC] text-[#0C0D10] font-semibold text-[10px] shrink-0">
+              <Star className="w-3 h-3 fill-brand-accent text-brand-accent" />
               <span>{product.rating}</span>
             </div>
           </div>
 
           <Link href={`/products/${product.id}`} className="block min-w-0">
-            <h3 className="text-[11px] sm:text-[13px] font-semibold text-[#0C0D10] leading-snug line-clamp-2 group-hover:text-brand-primary transition-colors">
+            <h3 className="text-[13px] sm:text-[15px] font-semibold text-[#0C0D10] leading-snug line-clamp-2 group-hover:text-brand-primary transition-colors">
               {displayName}
             </h3>
           </Link>
         </div>
 
         {/* Pricing and Mobile Add to Cart */}
-        <div className="pt-2 border-t border-[#E6E2D8]/80 flex items-center justify-between gap-1.5 sm:gap-2 mt-auto min-w-0">
+        <div className="pt-2.5 border-t border-[#EFEAE0] flex items-center justify-between gap-1.5 sm:gap-2 mt-auto min-w-0">
           <div className="min-w-0">
             <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-              <span className="text-xs sm:text-[15px] font-bold text-[#0C0D10] whitespace-nowrap">
+              <span className="text-[14px] sm:text-[17px] font-extrabold text-[#0C0D10] whitespace-nowrap tracking-tight">
                 {formatMoney(product.price)}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
-                <span className="text-[10px] sm:text-[11px] text-[#6E6D68] line-through whitespace-nowrap">
+                <span className="text-[11px] sm:text-xs text-[#9b988f] line-through whitespace-nowrap">
                   {formatMoney(product.originalPrice)}
                 </span>
               )}
@@ -215,29 +228,22 @@ export default function ProductCard({ product, onAddToCart, onQuickView }) {
           </div>
 
           <motion.button
-            whileTap={isOutOfStock ? undefined : { scale: 0.92 }}
-            onClick={handleAdd}
+            whileTap={isOutOfStock ? undefined : { scale: 0.94 }}
+            onClick={handleBuyNow}
             disabled={isOutOfStock}
-            className={`px-2.5 py-1.5 sm:px-3.5 sm:py-2 rounded-full text-[11px] font-semibold flex items-center gap-1 transition-all shrink-0 disabled:opacity-60 disabled:cursor-not-allowed ${
+            className={`btn-sheen px-3 sm:px-3.5 py-2 rounded-full text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 disabled:opacity-60 disabled:cursor-not-allowed ${
               isOutOfStock
                 ? "bg-stone-200 text-stone-500"
-                : isJustAdded
-                ? "bg-[#153E2F] text-white"
-                : "bg-[#F3F1EC] hover:bg-brand-primary text-brand-primary hover:text-white"
+                : "bg-brand-primary hover:bg-[#1C1D22] text-white shadow-sm hover:shadow-premium"
             }`}
-            aria-label="Add to Cart"
+            aria-label="Buy Now"
           >
             {isOutOfStock ? (
-              <span className="text-[10px]">{lang === "bn" ? "স্টক শেষ" : "Sold Out"}</span>
-            ) : isJustAdded ? (
-              <>
-                <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span className="hidden sm:inline">{t("added")}</span>
-              </>
+              <span className="text-[11px]">{lang === "bn" ? "স্টক শেষ" : "Sold Out"}</span>
             ) : (
               <>
-                <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span className="hidden sm:inline">{t("addToCart")}</span>
+                <Zap className="w-3.5 h-3.5 fill-brand-accentBright text-brand-accentBright" />
+                <span>Buy Now</span>
               </>
             )}
           </motion.button>

@@ -93,7 +93,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                   className="w-full h-full object-cover aspect-square"
                 />
                 {discountPercent > 0 && (
-                  <span className="absolute top-3 left-3 bg-brand-primary text-white font-bold text-[10px] tracking-wider uppercase px-2.5 py-1 rounded-full">
+                  <span className="absolute top-3 left-3 bg-brand-primary text-white font-bold text-[11px] tracking-wider uppercase px-2.5 py-1 rounded-full">
                     -{discountPercent}% {t("off")}
                   </span>
                 )}
@@ -123,10 +123,10 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
               <div className="space-y-4">
                 {/* Category & Rating */}
                 <div className="flex items-center justify-between pr-8">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-accent">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-accent">
                     {product.category}
                   </span>
-                  <div className="flex items-center text-xs font-semibold text-[#0C0D10]">
+                  <div className="flex items-center text-[13px] font-semibold text-[#0C0D10]">
                     <Star className="w-3.5 h-3.5 fill-brand-accent text-brand-accent mr-1" />
                     <span>{product.rating}</span>
                     <span className="text-[#6E6D68] font-normal ml-1">({product.reviewsCount})</span>
@@ -139,7 +139,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                     {title}
                   </h3>
                   {subTitle && (
-                    <p className="text-xs text-[#6E6D68] mt-1">{subTitle}</p>
+                    <p className="text-[13px] text-[#6E6D68] mt-1">{subTitle}</p>
                   )}
                 </div>
 
@@ -154,24 +154,24 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                     </span>
                   )}
                   {product.unit && (
-                    <span className="text-[11px] text-[#6E6D68] font-medium ml-auto">
+                    <span className="text-xs text-[#6E6D68] font-medium ml-auto">
                       {product.unit}
                     </span>
                   )}
                 </div>
 
                 {/* Description */}
-                <p className="text-xs text-[#6E6D68] leading-relaxed">
+                <p className="text-[13px] text-[#6E6D68] leading-relaxed">
                   {product.description}
                 </p>
 
                 {/* Specifications List */}
                 {product.specifications && (
                   <div className="space-y-2 pt-2">
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#0C0D10]">
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-[#0C0D10]">
                       {t("specificationsTitle")}
                     </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                       {Object.entries(product.specifications).map(([key, val]) => (
                         <div key={key} className="flex items-center gap-1.5 text-[#0C0D10] bg-[#FAF9F6] border border-[#E6E2D8] p-2 rounded-xl">
                           <CheckCircle2 className="w-3.5 h-3.5 text-brand-accent shrink-0" />
@@ -183,7 +183,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                 )}
 
                 {/* Guarantees */}
-                <div className="flex items-center justify-between pt-2 text-[11px]">
+                <div className="flex items-center justify-between pt-2 text-xs">
                   <div className="flex items-center gap-4 text-[#0C0D10] font-medium">
                     <span className="flex items-center gap-1">
                       <Truck className="w-3.5 h-3.5 text-brand-accent" />
@@ -198,7 +198,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                   <Link
                     href={`/products/${product.id}`}
                     onClick={onClose}
-                    className="text-xs font-bold text-brand-primary hover:text-brand-accent inline-flex items-center gap-1 transition-colors"
+                    className="text-[13px] font-bold text-brand-primary hover:text-brand-accent inline-flex items-center gap-1 transition-colors"
                   >
                     <span>{lang === "bn" ? "সম্পূর্ণ পেজ" : "Full Details"}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -217,7 +217,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                   >
                     -
                   </button>
-                  <span className="px-2.5 text-xs font-bold text-[#0C0D10] min-w-[24px] text-center">
+                  <span className="px-2.5 text-[13px] font-bold text-[#0C0D10] min-w-[24px] text-center">
                     {selectedQty}
                   </span>
                   <button
@@ -247,7 +247,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                   whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
                   onClick={handleAdd}
                   disabled={isOutOfStock}
-                  className={`flex-1 py-3.5 px-5 rounded-full text-xs font-semibold flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`flex-1 py-3.5 px-5 rounded-full text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                     isOutOfStock
                       ? "bg-stone-300 text-stone-600"
                       : added

@@ -38,13 +38,13 @@ export default function CompareModal() {
             {/* Header */}
             <div className="flex items-center justify-between pb-4 border-b border-[#E6E2D8] shrink-0">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accent block mb-0.5">
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent block mb-0.5">
                   {lang === "bn" ? "স্পেসিফিকেশন তুলনা" : "SIDE-BY-SIDE COMPARISON"}
                 </span>
                 <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#0C0D10]">
                   {lang === "bn" ? "পণ্য তুলনা করুন" : "Compare Pieces"}
                 </h3>
-                <p className="text-xs text-[#6E6D68]">
+                <p className="text-[13px] text-[#6E6D68]">
                   {lang === "bn"
                     ? `একসাথে ${compareList.length}টি পণ্যের মান ও মূল্য তুলনা করছেন`
                     : `Comparing ${compareList.length} curated items`}
@@ -54,7 +54,7 @@ export default function CompareModal() {
               <div className="flex items-center gap-2">
                 <button
                   onClick={clearCompare}
-                  className="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-full border border-rose-200 transition-all flex items-center gap-1.5"
+                  className="text-[13px] font-semibold text-rose-600 hover:bg-rose-50 px-3.5 py-2 rounded-full border border-rose-200 transition-all flex items-center gap-1.5"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{lang === "bn" ? "সব মুছুন" : "Clear All"}</span>
@@ -95,11 +95,11 @@ export default function CompareModal() {
                         />
                       </div>
 
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-accent">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-brand-accent">
                         {product.category}
                       </span>
 
-                      <h4 className="font-semibold text-xs sm:text-sm text-[#0C0D10] mt-1 line-clamp-2 leading-snug">
+                      <h4 className="font-semibold text-[13px] sm:text-sm text-[#0C0D10] mt-1 line-clamp-2 leading-snug">
                         {lang === "bn" ? (product.bengaliName || product.name) : product.name}
                       </h4>
 
@@ -108,13 +108,13 @@ export default function CompareModal() {
                           {formatMoney(product.price)}
                         </span>
                         {product.originalPrice && (
-                          <span className="text-xs text-[#6E6D68] line-through">
+                          <span className="text-[13px] text-[#6E6D68] line-through">
                             {formatMoney(product.originalPrice)}
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-4 pt-4 border-t border-[#E6E2D8] space-y-2 text-[11px]">
+                      <div className="mt-4 pt-4 border-t border-[#E6E2D8] space-y-2 text-xs">
                         <div className="flex justify-between">
                           <span className="text-[#6E6D68]">{lang === "bn" ? "রেটিং:" : "Rating:"}</span>
                           <span className="font-bold text-[#0C0D10]">★ {product.rating || 5.0}</span>
@@ -137,7 +137,7 @@ export default function CompareModal() {
                     <div className="pt-4 mt-4 border-t border-[#E6E2D8] space-y-2">
                       <button
                         onClick={() => addToCart(product, 1)}
-                        className="w-full py-2.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-all"
+                        className="w-full py-2.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-all"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />
                         <span>{lang === "bn" ? "কার্টে যোগ করুন" : "Add to Bag"}</span>
@@ -146,7 +146,7 @@ export default function CompareModal() {
                       <Link
                         href={`/products/${product.id}`}
                         onClick={() => setIsCompareOpen(false)}
-                        className="w-full py-2 rounded-full bg-[#FAF9F6] hover:bg-[#F3F1EC] text-[#0C0D10] border border-[#E6E2D8] font-semibold text-[11px] flex items-center justify-center gap-1 transition-all"
+                        className="w-full py-2 rounded-full bg-[#FAF9F6] hover:bg-[#F3F1EC] text-[#0C0D10] border border-[#E6E2D8] font-semibold text-xs flex items-center justify-center gap-1 transition-all"
                       >
                         <span>{lang === "bn" ? "বিস্তারিত দেখুন" : "View Details"}</span>
                         <ArrowRight className="w-3 h-3" />

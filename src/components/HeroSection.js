@@ -83,13 +83,15 @@ export default function HeroSection({ products = initialProducts }) {
 
   return (
     <section className="w-full relative overflow-x-clip bg-[#FAF9F6] pt-3 sm:pt-6 pb-8 sm:pb-12">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-9 min-w-0">
+      {/* Ambient premium gold bloom */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[380px] bg-premium-radial" />
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-9 min-w-0 relative">
         {/* ====================================================== */}
         {/* FLAGSHIP 12-COL ASYMMETRIC LUXURY HERO STAGE           */}
         {/* ====================================================== */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-5 items-stretch">
           {/* LEFT 8 COLS: WIDE CINEMATIC EDITORIAL STAGE */}
-          <div className="lg:col-span-8 relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-luxury min-h-[260px] sm:min-h-[370px] lg:min-h-[430px] flex flex-col justify-between bg-[#1C1D22]">
+          <div className="lg:col-span-9 relative rounded-2xl overflow-hidden shadow-premium-lg ring-1 ring-black/5 min-h-[240px] sm:min-h-[330px] lg:min-h-[400px] flex flex-col justify-between bg-[#1C1D22]">
             {/* Overlapping Crossfade (outgoing stays opaque underneath incoming, zero dark flash) */}
             <div className="absolute inset-0 z-0 pointer-events-none">
               <AnimatePresence initial={false}>
@@ -117,14 +119,12 @@ export default function HeroSection({ products = initialProducts }) {
                   )}
                 </motion.div>
               </AnimatePresence>
-              {/* Single persistent soft directional scrim for crisp white typography */}
-              <div className="absolute inset-0 z-[2] bg-gradient-to-tr from-[#0C0D10]/65 via-[#0C0D10]/20 to-transparent" />
             </div>
 
             {/* Top Editorial Meta & Arrow Controls */}
             <div className="relative z-10 flex items-center justify-between p-6 sm:p-8">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[10px] font-bold uppercase tracking-[0.18em] text-white">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-accentBright" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0C0D10]/40 backdrop-blur-md border border-white/25 text-[11px] font-bold uppercase tracking-[0.18em] text-white shadow-xs hero-legible-soft">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-accentBright animate-gold-pulse" />
                 <span>
                   {String(currentSlide + 1).padStart(2, "0")} /{" "}
                   {String(slides.length).padStart(2, "0")}
@@ -141,14 +141,14 @@ export default function HeroSection({ products = initialProducts }) {
                     onClick={() =>
                       setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
                     }
-                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white text-white hover:text-brand-primary backdrop-blur-md border border-white/20 flex items-center justify-center transition-all"
+                    className="w-8 h-8 rounded-full bg-[#0C0D10]/40 hover:bg-white text-white hover:text-brand-primary backdrop-blur-md border border-white/25 flex items-center justify-center transition-all"
                     aria-label="Previous Slide"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)}
-                    className="w-8 h-8 rounded-full bg-white/10 hover:bg-white text-white hover:text-brand-primary backdrop-blur-md border border-white/20 flex items-center justify-center transition-all"
+                    className="w-8 h-8 rounded-full bg-[#0C0D10]/40 hover:bg-white text-white hover:text-brand-primary backdrop-blur-md border border-white/25 flex items-center justify-center transition-all"
                     aria-label="Next Slide"
                   >
                     <ChevronRight className="w-4 h-4" />
@@ -158,7 +158,7 @@ export default function HeroSection({ products = initialProducts }) {
             </div>
 
             {/* Bottom Typography & CTAs */}
-            <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-2xl text-white mt-auto">
+            <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-2xl text-white mt-auto hero-legible">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={`content-${slide.id || currentSlide}-${lang}`}
@@ -166,46 +166,46 @@ export default function HeroSection({ products = initialProducts }) {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.25, ease: LUXURY_EASE }}
-                  className="space-y-3 sm:space-y-3.5"
+                  className="space-y-3.5 sm:space-y-4"
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accentBright">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-brand-accentBright">
                       {badgeText}
                     </span>
                     {tagText && (
-                      <span className="text-[11px] text-stone-300 font-medium">
+                      <span className="text-xs text-stone-300 font-medium">
                         — {tagText}
                       </span>
                     )}
                   </div>
 
                   {titleText && (
-                    <h1 className="font-serif-luxury text-2xl sm:text-4xl lg:text-[2.75rem] font-semibold text-white leading-[1.08] tracking-tight">
+                    <h1 className="font-serif-luxury text-[1.85rem] sm:text-[2.9rem] lg:text-[3.35rem] font-semibold text-white leading-[1.05] tracking-tight">
                       {titleText}
                     </h1>
                   )}
 
                   {subText && (
-                    <p className="text-xs sm:text-sm text-stone-200 font-normal max-w-lg leading-relaxed line-clamp-2">
+                    <p className="text-sm sm:text-[15px] text-stone-200 font-normal max-w-lg leading-relaxed line-clamp-2">
                       {subText}
                     </p>
                   )}
 
-                  <div className="pt-1.5 flex flex-wrap items-center gap-3.5">
+                  <div className="pt-2 flex flex-wrap items-center gap-4">
                     <Link
                       href={`/products?cat=${encodeURIComponent(slide.category || "All Products")}`}
-                      className="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full bg-white hover:bg-brand-accentBright text-brand-primary font-semibold text-xs sm:text-sm inline-flex items-center gap-2 shadow-lg transition-all duration-300 group"
+                      className="btn-sheen px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-white hover:bg-brand-accentBright text-brand-primary font-semibold text-sm inline-flex items-center gap-2 shadow-lg transition-all duration-300 group"
                     >
                       <span>{ctaText}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                     </Link>
 
                     <a
                       href="#products"
-                      className="text-xs sm:text-sm font-semibold text-white/90 hover:text-brand-accentBright border-b border-white/30 hover:border-brand-accentBright pb-0.5 transition-colors inline-flex items-center gap-1"
+                      className="text-sm font-semibold text-white/90 hover:text-brand-accentBright border-b border-white/30 hover:border-brand-accentBright pb-0.5 transition-colors inline-flex items-center gap-1"
                     >
                       <span>{t("exploreAll")}</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
+                      <ArrowUpRight className="w-4 h-4" />
                     </a>
                   </div>
                 </motion.div>
@@ -228,25 +228,25 @@ export default function HeroSection({ products = initialProducts }) {
           </div>
 
           {/* RIGHT 4 COLS: EDITORIAL SPOTLIGHT + CHAPTER SWITCHER */}
-          <div className="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
+          <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
             {/* Spotlight Featured Product Card */}
             {spotlightProduct && (
               <Link
                 href={`/products/${spotlightProduct.id}`}
-                className="group bg-white rounded-3xl border border-[#E6E2D8] hover:border-brand-primary hover:shadow-luxury p-4 flex flex-col justify-between gap-2.5 transition-all duration-300"
+                className="group card-lift bg-white rounded-2xl border border-[#E6E2D8] hover:border-brand-accent/50 hover:shadow-luxury-lg p-4 flex flex-col justify-between gap-3 card-gold-top"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accent">
+                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">
                     {lang === "bn" ? "সিগনেচার পছন্দ" : "IN THE SPOTLIGHT"}
                   </span>
                   {spotlightDiscount > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-brand-primary text-white text-[10px] font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-brand-primary text-white text-[11px] font-bold">
                       -{spotlightDiscount}%
                     </span>
                   )}
                 </div>
 
-                <div className="relative h-32 sm:h-36 rounded-2xl overflow-hidden bg-[#F3F1EC]">
+                <div className="relative h-32 sm:h-36 rounded-2xl overflow-hidden bg-[#F3F1EC] ring-1 ring-black/5">
                   <img
                     src={spotlightProduct.image}
                     alt={lang === "bn" ? spotlightProduct.bengaliName : spotlightProduct.name}
@@ -256,24 +256,24 @@ export default function HeroSection({ products = initialProducts }) {
 
                 <div className="flex items-end justify-between gap-3">
                   <div className="min-w-0">
-                    <span className="text-[10px] font-medium text-[#6E6D68] block truncate">
+                    <span className="text-[11px] font-medium text-[#6E6D68] block truncate">
                       {spotlightProduct.category}
                     </span>
-                    <h4 className="font-editorial text-sm font-bold text-[#0C0D10] group-hover:text-brand-primary truncate transition-colors mt-0.5">
+                    <h4 className="font-editorial text-[15px] font-bold text-[#0C0D10] group-hover:text-brand-primary truncate transition-colors mt-0.5">
                       {lang === "bn" ? spotlightProduct.bengaliName || spotlightProduct.name : spotlightProduct.name}
                     </h4>
-                    <div className="flex items-baseline gap-2 mt-0.5">
-                      <span className="text-sm font-bold text-brand-primary">
+                    <div className="flex items-baseline gap-2 mt-1">
+                      <span className="text-[15px] font-bold text-brand-primary">
                         {formatMoney(spotlightProduct.price)}
                       </span>
                       {spotlightProduct.originalPrice > spotlightProduct.price && (
-                        <span className="text-[11px] text-[#6E6D68] line-through">
+                        <span className="text-xs text-[#6E6D68] line-through">
                           {formatMoney(spotlightProduct.originalPrice)}
                         </span>
                       )}
                     </div>
                   </div>
-                  <span className="w-8 h-8 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] group-hover:bg-brand-primary group-hover:border-brand-primary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                  <span className="w-9 h-9 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] group-hover:bg-brand-primary group-hover:border-brand-primary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
                     <ArrowUpRight className="w-4 h-4" />
                   </span>
                 </div>
@@ -281,12 +281,12 @@ export default function HeroSection({ products = initialProducts }) {
             )}
 
             {/* Editorial Lookbook Chapter Selector */}
-            <div className="bg-brand-primary text-white rounded-3xl p-4 flex flex-col justify-between gap-2.5 transition-colors">
+            <div className="bg-brand-primary text-white rounded-2xl p-4 flex flex-col justify-between gap-2.5 transition-colors">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accentBright">
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accentBright">
                   {lang === "bn" ? "সিজনাল এডিশন" : "EDITORIAL CHAPTERS"}
                 </span>
-                <span className="text-[10px] font-mono text-stone-400">
+                <span className="text-[11px] font-mono text-stone-400">
                   {slides.length} {lang === "bn" ? "স্লাইড" : "Stories"}
                 </span>
               </div>
@@ -314,7 +314,7 @@ export default function HeroSection({ products = initialProducts }) {
                         <span className="text-[10px] font-mono text-brand-accentBright block">
                           0{idx + 1} • {lang === "bn" ? s.badgeBn || s.badgeEn || "ব্যানার" : s.badgeEn || s.badgeBn || "Banner"}
                         </span>
-                        <span className="text-xs font-semibold text-white truncate block">
+                        <span className="text-[13px] font-semibold text-white truncate block">
                           {(lang === "bn" ? s.titleBn || s.titleEn : s.titleEn || s.titleBn) || s.category || (lang === "bn" ? "বিশেষ প্রদর্শনী" : "Editorial Showcase")}
                         </span>
                       </div>
@@ -342,19 +342,19 @@ export default function HeroSection({ products = initialProducts }) {
         <RevealSection y={16} className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accent block">
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accent block">
                 {lang === "bn" ? "ক্যাটাগরি নির্বাচন" : "CURATED DEPARTMENTS"}
               </span>
-              <h3 className="font-editorial text-lg sm:text-xl font-bold text-[#0C0D10] mt-0.5">
+              <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#0C0D10] mt-1">
                 {t("popularCategories")}
               </h3>
             </div>
             <Link
               href="/products"
-              className="text-xs font-semibold text-brand-primary hover:text-brand-accent flex items-center gap-1 group transition-colors"
+              className="text-sm font-semibold text-brand-primary hover:text-brand-accent flex items-center gap-1 group transition-colors"
             >
               <span>{t("viewAll")}</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
           </div>
 
@@ -368,7 +368,7 @@ export default function HeroSection({ products = initialProducts }) {
                   href={`/products?cat=${encodeURIComponent(cat.id)}`}
                   className={`group relative ${
                     isOddLastMobile ? "col-span-2 sm:col-span-1 aspect-[2.6/1] sm:aspect-[4/5]" : "aspect-[4/3] sm:aspect-[4/5]"
-                  } rounded-xl sm:rounded-2xl overflow-hidden bg-[#16181D] border border-[#E6E2D8] hover:border-brand-primary hover:shadow-luxury transition-all duration-300 flex flex-col justify-between p-2.5 sm:p-3.5 text-left`}
+                  } rounded-xl sm:rounded-2xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] hover:border-brand-accent/60 hover:shadow-luxury transition-all duration-300 flex flex-col justify-between p-2.5 sm:p-3.5 text-left`}
                 >
                 <img
                   src={getCategoryImage(cat)}
@@ -376,20 +376,22 @@ export default function HeroSection({ products = initialProducts }) {
                   loading="lazy"
                   className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0C0D10]/85 via-[#0C0D10]/20 to-[#0C0D10]/20" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#FAF9F6] via-[#FAF9F6]/55 to-transparent" />
 
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="text-[10px] font-mono text-white/75">
+                  <span className="w-6 h-6 rounded-full bg-white/90 backdrop-blur-sm border border-[#E6E2D8] text-[10px] font-mono font-bold text-[#0C0D10] flex items-center justify-center shadow-xs">
                     0{idx + 1}
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-white/70 opacity-0 group-hover:opacity-100 group-hover:text-brand-accentBright transition-all" />
+                  <span className="w-6 h-6 rounded-full bg-white/0 group-hover:bg-white/90 backdrop-blur-sm border border-transparent group-hover:border-[#E6E2D8] flex items-center justify-center shadow-xs transition-all">
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#0C0D10] opacity-0 group-hover:opacity-100 transition-all" />
+                  </span>
                 </div>
 
                 <div className="relative z-10">
-                  <span className="text-[11px] sm:text-xs font-bold text-white block line-clamp-2 leading-snug">
+                  <span className="text-xs sm:text-[13px] font-bold text-[#0C0D10] block line-clamp-2 leading-snug">
                     {lang === "bn" ? cat.nameBn : cat.id}
                   </span>
-                  <span className="text-[9px] sm:text-[10px] text-stone-300 font-medium block mt-0.5 line-clamp-1">
+                  <span className="text-[10px] sm:text-[11px] text-[#6E6D68] font-semibold block mt-0.5 line-clamp-1">
                     {cat.count}
                   </span>
                 </div>
@@ -403,36 +405,36 @@ export default function HeroSection({ products = initialProducts }) {
         {/* ARCHITECTURAL 4-PILLAR TRUST BAR                       */}
         {/* ====================================================== */}
         <RevealSection y={14}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#E6E2D8] divide-y sm:divide-y-0 lg:divide-x divide-[#E6E2D8]">
-            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
-              <Truck className="w-4 h-4 sm:w-5 sm:h-5 text-brand-primary shrink-0 stroke-[1.6]" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#E6E2D8] divide-y sm:divide-y-0 lg:divide-x divide-[#E6E2D8] shadow-xs">
+            <div className="flex items-center gap-3 p-3.5 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
+              <Truck className="w-5 h-5 text-brand-primary shrink-0 stroke-[1.6]" />
               <div className="min-w-0">
-                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("codTitle")}</h4>
-                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("codDesc")}</p>
+                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("codTitle")}</h4>
+                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("codDesc")}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4">
-              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent shrink-0 stroke-[1.6]" />
+            <div className="flex items-center gap-3 p-3.5 sm:p-4">
+              <RotateCcw className="w-5 h-5 text-brand-accent shrink-0 stroke-[1.6]" />
               <div className="min-w-0">
-                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("returnTitle")}</h4>
-                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("returnDesc")}</p>
+                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("returnTitle")}</h4>
+                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("returnDesc")}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
-              <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5 text-brand-accent shrink-0 stroke-[1.6]" />
+            <div className="flex items-center gap-3 p-3.5 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
+              <ShieldCheck className="w-5 h-5 text-brand-accent shrink-0 stroke-[1.6]" />
               <div className="min-w-0">
-                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("authenticTitle")}</h4>
-                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("authenticDesc")}</p>
+                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("authenticTitle")}</h4>
+                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("authenticDesc")}</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 sm:gap-3 p-3 sm:p-4">
-              <Headphones className="w-4 h-4 sm:w-5 sm:h-5 text-brand-primary shrink-0 stroke-[1.6]" />
+            <div className="flex items-center gap-3 p-3.5 sm:p-4">
+              <Headphones className="w-5 h-5 text-brand-primary shrink-0 stroke-[1.6]" />
               <div className="min-w-0">
-                <h4 className="text-[11px] sm:text-xs font-bold text-[#0C0D10] truncate">{t("supportTitle")}</h4>
-                <p className="text-[10px] sm:text-[11px] text-[#6E6D68] line-clamp-1">{t("supportDesc")}</p>
+                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("supportTitle")}</h4>
+                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("supportDesc")}</p>
               </div>
             </div>
           </div>

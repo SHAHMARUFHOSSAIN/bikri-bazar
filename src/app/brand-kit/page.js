@@ -196,7 +196,7 @@ export default function BrandKitPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-[#E6E2D8]">
           <div className="space-y-3 max-w-2xl">
-            <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">
+            <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-brand-accent">
               <Sparkles className="w-3.5 h-3.5" />
               {lang === "bn" ? "অফিসিয়াল ব্র্যান্ড কিট" : "OFFICIAL BRAND IDENTITY KIT"}
             </span>
@@ -213,7 +213,7 @@ export default function BrandKitPage() {
           <button
             type="button"
             onClick={() => setUseLiveColors((prev) => !prev)}
-            className={`inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border text-xs font-semibold transition-all shrink-0 ${
+            className={`inline-flex items-center gap-2.5 px-4 py-2.5 rounded-full border text-[13px] font-semibold transition-all shrink-0 ${
               useLiveColors
                 ? "bg-brand-primary text-white border-brand-primary shadow-sm"
                 : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
@@ -262,8 +262,8 @@ export default function BrandKitPage() {
                     <h3 className="font-editorial text-base font-bold text-[#0C0D10]">
                       {asset.title}
                     </h3>
-                    <p className="text-xs text-[#6E6D68]">{asset.desc}</p>
-                    <span className="inline-block text-[10px] font-mono text-brand-accent pt-1">
+                    <p className="text-[13px] text-[#6E6D68]">{asset.desc}</p>
+                    <span className="inline-block text-[11px] font-mono text-brand-accent pt-1">
                       {asset.width} × {asset.height}px • SVG & PNG
                     </span>
                   </div>
@@ -281,7 +281,7 @@ export default function BrandKitPage() {
                           `${asset.id}-png-t`
                         )
                       }
-                      className="px-4 py-2.5 rounded-xl bg-brand-primary hover:opacity-90 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-all"
+                      className="px-4 py-2.5 rounded-xl bg-brand-primary hover:opacity-90 text-white text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all"
                     >
                       {downloadedId === `${asset.id}-png-t` ? (
                         <Check className="w-3.5 h-3.5 text-brand-accentBright" />
@@ -304,7 +304,7 @@ export default function BrandKitPage() {
                             `${asset.id}-png-s`
                           )
                         }
-                        className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] hover:bg-[#F1EFEA] text-[#0C0D10] border border-[#E6E2D8] text-xs font-semibold inline-flex items-center gap-1.5 transition-all"
+                        className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] hover:bg-[#F1EFEA] text-[#0C0D10] border border-[#E6E2D8] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all"
                       >
                         {downloadedId === `${asset.id}-png-s` ? (
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
@@ -318,7 +318,7 @@ export default function BrandKitPage() {
                     <button
                       type="button"
                       onClick={() => downloadSvg(asset.svg, `${asset.fileBase}.svg`, `${asset.id}-svg`)}
-                      className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] hover:bg-[#F1EFEA] text-[#0C0D10] border border-[#E6E2D8] text-xs font-semibold inline-flex items-center gap-1.5 transition-all"
+                      className="px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] hover:bg-[#F1EFEA] text-[#0C0D10] border border-[#E6E2D8] text-[13px] font-semibold inline-flex items-center gap-1.5 transition-all"
                     >
                       {downloadedId === `${asset.id}-svg` ? (
                         <Check className="w-3.5 h-3.5 text-emerald-600" />

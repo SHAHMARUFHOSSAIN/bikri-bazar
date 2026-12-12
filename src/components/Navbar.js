@@ -189,19 +189,19 @@ export default function Navbar() {
         }`}
       >
         {/* Dynamic Brand-Primary Top Utility Ribbon */}
-        <div className="bg-brand-primary text-stone-200 text-[11px] py-1.5 px-3 sm:px-8 transition-colors duration-300">
+        <div className="bg-brand-primary text-stone-200 text-xs py-1.5 px-3 sm:px-8 transition-colors duration-300">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
             <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <span className="flex items-center gap-1.5 text-brand-accentBright font-medium truncate">
-                <Truck className="w-3.5 h-3.5 shrink-0" />
+                <Truck className="w-4 h-4 shrink-0" />
                 <span className="truncate">{topAnnouncement}</span>
               </span>
               <span className="hidden md:inline-block text-white/25">|</span>
               <span className="hidden md:flex items-center gap-1.5 text-stone-200">
-                <Sparkles className="w-3 h-3 text-brand-accentBright" />
+                <Sparkles className="w-3.5 h-3.5 text-brand-accentBright" />
                 <span>
                   {t("couponNotice")}{" "}
-                  <strong className="text-white border border-white/20 bg-white/10 px-1.5 py-0.5 rounded font-mono text-[10px]">
+                  <strong className="text-white border border-white/20 bg-white/10 px-1.5 py-0.5 rounded font-mono text-[11px]">
                     {siteSettings.couponCode || "BIKRI10"}
                   </strong>
                 </span>
@@ -277,7 +277,7 @@ export default function Navbar() {
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
           <div className="flex items-center justify-between gap-2 sm:gap-4">
             {/* Brand Mark Lockup (Follows Uploaded or Default Luxury Emblem) */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group min-w-0">
+            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
               {siteSettings.logoUrl ? (
                 <motion.div
                   whileHover={{ scale: 1.03 }}
@@ -339,14 +339,14 @@ export default function Navbar() {
 
               {/* Brand Wordmark Matching the Logo */}
               <div className="flex flex-col justify-center min-w-0">
-                <div className="flex items-baseline gap-1.5 leading-none truncate">
+                <div className="flex items-baseline gap-1.5 leading-[1.22] min-w-0">
                   {(() => {
                     const words = brandTitle.trim().split(/\s+/);
                     if (words.length >= 2) {
                       const lastWord = words.pop();
                       const firstPart = words.join(" ");
                       return (
-                        <span className="font-editorial text-base sm:text-[22px] font-extrabold tracking-tight flex items-baseline gap-1 sm:gap-1.5 truncate">
+                        <span className="font-editorial text-xl sm:text-[23px] font-extrabold tracking-tight flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
                           <span style={{ color: brandPrimary }} className="transition-colors">
                             {firstPart}
                           </span>
@@ -357,19 +357,19 @@ export default function Navbar() {
                       );
                     }
                     return (
-                      <span
-                        style={{ color: brandPrimary }}
-                        className="font-editorial text-base sm:text-[22px] font-extrabold tracking-tight transition-colors truncate"
-                      >
-                        {brandTitle}
-                      </span>
+                    <span
+                      style={{ color: brandPrimary }}
+                      className="font-editorial text-xl sm:text-[23px] font-extrabold tracking-tight transition-colors whitespace-nowrap"
+                    >
+                      {brandTitle}
+                    </span>
                     );
                   })()}
                 </div>
 
                 <div className="hidden sm:flex items-center gap-1.5 mt-1">
                   <span style={{ backgroundColor: brandAccent }} className="w-2.5 h-[1.5px] rounded-full" />
-                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6E6D68] leading-none">
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.2em] text-[#6E6D68] leading-snug">
                     {brandTagline}
                   </span>
                 </div>
@@ -377,7 +377,7 @@ export default function Navbar() {
             </Link>
 
             {/* Editorial Center Navigation (Desktop) */}
-            <nav className="hidden lg:flex items-center gap-1 text-xs font-semibold text-[#0C0D10]">
+            <nav className="hidden lg:flex items-center gap-1 text-[13px] font-semibold text-[#0C0D10]">
               {/* Mega Menu Trigger */}
               <div ref={megaMenuRef} className="relative">
                 <button
@@ -434,7 +434,7 @@ export default function Navbar() {
                                   alt={lang === "bn" ? cat.nameBn : cat.id}
                                   className="w-8 h-8 rounded-lg object-cover bg-[#F3F1EC] border border-[#E6E2D8] shrink-0"
                                 />
-                                <span className="font-medium text-xs group-hover:translate-x-0.5 transition-transform truncate">
+                                <span className="font-medium text-[13px] group-hover:translate-x-0.5 transition-transform truncate">
                                   {lang === "bn" ? cat.nameBn : cat.id}
                                 </span>
                               </span>
@@ -455,7 +455,7 @@ export default function Navbar() {
                               key={b.id || b.name || idx}
                               href={`/products?q=${encodeURIComponent(b.name)}`}
                               onClick={() => setIsMegaMenuOpen(false)}
-                              className="p-2.5 rounded-xl bg-[#FAF9F6] hover:bg-brand-primary hover:text-white border border-[#E6E2D8] text-center font-semibold text-[11px] transition-all truncate"
+                              className="p-2.5 rounded-xl bg-[#FAF9F6] hover:bg-brand-primary hover:text-white border border-[#E6E2D8] text-center font-semibold text-xs transition-all truncate"
                             >
                               {b.name}
                             </Link>
@@ -570,14 +570,14 @@ export default function Navbar() {
               {/* Smart Search Pill Button */}
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="flex items-center gap-2 p-2.5 sm:px-4 sm:py-2 rounded-full bg-white border border-[#E6E2D8] hover:border-[#0C0D10]/40 text-[#6E6D68] hover:text-[#0C0D10] transition-all text-xs"
+                className="flex items-center gap-2 p-2.5 sm:px-4 sm:py-2 rounded-full bg-white border border-[#E6E2D8] hover:border-[#0C0D10]/40 hover:shadow-xs text-[#6E6D68] hover:text-[#0C0D10] transition-all text-[13px]"
                 aria-label="Open Search"
               >
                 <Search className="w-4 h-4 text-[#0C0D10]" />
-                <span className="hidden md:inline font-medium">
+                <span className="hidden xl:inline font-medium">
                   {lang === "bn" ? "খুঁজুন..." : "Search..."}
                 </span>
-                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[9px] font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded text-[#6E6D68]">
+                <kbd className="hidden xl:inline-block px-1.5 py-0.5 text-[10px] font-mono bg-[#FAF9F6] border border-[#E6E2D8] rounded text-[#6E6D68]">
                   ⌘K
                 </kbd>
               </button>
@@ -621,7 +621,7 @@ export default function Navbar() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 8 }}
                       transition={{ duration: 0.2, ease: LUXURY_EASE }}
-                      className="absolute right-0 mt-2.5 w-60 bg-white rounded-2xl shadow-luxury-lg border border-[#E6E2D8] p-2 z-50 text-xs"
+                      className="absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-premium-lg border border-[#E6E2D8] p-2 z-50 text-[13px]"
                     >
                       {authUser ? (
                         <>
@@ -743,7 +743,7 @@ export default function Navbar() {
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setIsCartOpen(true)}
                 style={{ backgroundColor: brandPrimary }}
-                className="relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full hover:opacity-95 text-white font-semibold text-xs shadow-xs transition-all"
+                className="btn-sheen relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full hover:opacity-95 text-white font-semibold text-[13px] shadow-xs transition-all"
                 aria-label="Open Shopping Bag"
               >
                 <ShoppingBag
@@ -962,7 +962,7 @@ export default function Navbar() {
                         ? "প্রোডাক্টের নাম, ক্যাটাগরি বা ব্র্যান্ড লিখুন..."
                         : "Search watches, handloom fashion, organic staples..."
                     }
-                    className="w-full pl-12 pr-36 py-3.5 sm:py-4 rounded-full bg-white border border-[#E6E2D8] focus:border-brand-primary text-sm sm:text-base font-medium text-[#0C0D10] focus:outline-none shadow-xs transition-colors"
+                    className="premium-input w-full pl-12 pr-36 py-3.5 sm:py-4 rounded-full text-[15px] sm:text-base font-medium text-[#0C0D10] transition-colors"
                   />
 
                   <div className="absolute right-2 flex items-center gap-1.5">

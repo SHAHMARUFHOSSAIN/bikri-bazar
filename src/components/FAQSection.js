@@ -63,7 +63,7 @@ export default function FAQSection() {
               >
                 <button
                   onClick={() => setOpenIndex(isOpen ? -1 : idx)}
-                  className="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 font-semibold text-xs sm:text-sm text-[#0C0D10]"
+                  className="w-full px-5 sm:px-6 py-4 sm:py-[18px] text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#0C0D10]"
                   aria-expanded={isOpen}
                 >
                   <span className={isOpen ? "text-brand-primary" : ""}>{faq.q}</span>
@@ -83,7 +83,7 @@ export default function FAQSection() {
                       transition={{ duration: 0.3, ease: LUXURY_EASE }}
                       className="overflow-hidden"
                     >
-                      <div className="px-5 sm:px-6 pb-5 pt-1 text-xs text-[#6E6D68] leading-relaxed border-t border-[#E6E2D8]/60">
+                      <div className="px-5 sm:px-6 pb-5 pt-1 text-sm text-[#6E6D68] leading-relaxed border-t border-[#E6E2D8]/60">
                         {faq.a}
                       </div>
                     </motion.div>

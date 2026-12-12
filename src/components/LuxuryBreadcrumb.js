@@ -10,7 +10,7 @@ export default function LuxuryBreadcrumb({ items = [] }) {
   return (
     <nav
       aria-label="Breadcrumb"
-      className="flex items-center gap-1.5 text-[11px] font-medium text-[#6E6D68] overflow-x-auto whitespace-nowrap pb-1 no-scrollbar"
+      className="flex items-center gap-1.5 text-xs font-medium text-[#6E6D68] overflow-x-auto whitespace-nowrap pb-1 no-scrollbar"
     >
       <Link href="/" className="hover:text-[#0C0D10] transition-colors">
         {lang === "bn" ? "হোম" : "Home"}

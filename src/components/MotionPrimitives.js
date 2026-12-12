@@ -88,20 +88,20 @@ export function LuxurySectionHeader({
           : "md:flex-row md:items-end justify-between gap-4"
       }`}
     >
-      <div className="space-y-2">
+      <div className="space-y-2.5">
         {eyebrow && (
           <div
-            className={`inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] ${
+            className={`inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.22em] ${
               dark ? "text-brand-accentBright" : "text-brand-accent"
             }`}
           >
-            <span className="w-5 h-[1px] bg-current opacity-70" />
+            <span className="w-6 h-[1.5px] bg-gradient-to-r from-transparent to-current opacity-80" />
             <span>{eyebrow}</span>
           </div>
         )}
 
         <h2
-          className={`font-editorial text-2xl sm:text-4xl font-bold tracking-tight leading-[1.12] ${
+          className={`font-editorial text-[1.65rem] sm:text-[2.35rem] font-bold tracking-tight leading-[1.1] ${
             dark ? "text-white" : "text-[#0C0D10]"
           }`}
         >
@@ -110,7 +110,7 @@ export function LuxurySectionHeader({
 
         {subtitle && (
           <p
-            className={`text-xs sm:text-sm font-normal leading-relaxed max-w-xl ${
+            className={`text-sm sm:text-[15px] font-normal leading-relaxed max-w-xl ${
               dark ? "text-stone-300" : "text-[#6E6D68]"
             }`}
           >

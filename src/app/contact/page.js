@@ -56,14 +56,14 @@ export default function ContactPage() {
         <LuxuryBreadcrumb items={[{ label: t("contactUs") }]} />
 
         <RevealSection className="text-center max-w-2xl mx-auto space-y-3">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand-accent">
+          <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accent">
             <Headphones className="w-3.5 h-3.5" />
             <span>{lang === "bn" ? "সার্বক্ষণিক গ্রাহক সেবা" : "24/7 CLIENT CONCIERGE"}</span>
           </span>
           <h1 className="font-serif-luxury text-3xl sm:text-5xl font-semibold text-[#0C0D10] tracking-tight">
             {lang === "bn" ? "আমাদের সাথে যোগাযোগ করুন" : "Get in Touch"}
           </h1>
-          <p className="text-xs sm:text-sm text-[#6E6D68]">
+          <p className="text-[13px] sm:text-sm text-[#6E6D68]">
             {lang === "bn"
               ? "অর্ডার সংক্রান্ত যেকোনো প্রশ্ন, মতামত বা সহায়তায় আমরা সর্বদা প্রস্তুত"
               : "Questions about your order or tailored advice? Our concierge team is ready to assist."}
@@ -84,8 +84,8 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-bold text-sm mb-1">{lang === "bn" ? "WhatsApp অর্ডার ও চ্যাট" : "WhatsApp Order & Chat"}</h3>
-                <p className="text-xs font-bold text-brand-accentBright">{waDisplay}</p>
-                <p className="text-[11px] text-stone-200 mt-0.5">{lang === "bn" ? "সরাসরি মেসেজ করতে ক্লিক করুন" : "Tap to chat directly on WhatsApp"}</p>
+                <p className="text-[13px] font-bold text-brand-accentBright">{waDisplay}</p>
+                <p className="text-xs text-stone-200 mt-0.5">{lang === "bn" ? "সরাসরি মেসেজ করতে ক্লিক করুন" : "Tap to chat directly on WhatsApp"}</p>
               </div>
             </a>
 
@@ -95,8 +95,8 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-[#0C0D10] mb-1">{lang === "bn" ? "হটলাইন নম্বর" : "Hotline Support"}</h3>
-                <a href={`tel:${hotlineDisplay}`} className="text-xs text-[#0C0D10] font-bold hover:underline">{hotlineDisplay}</a>
-                <p className="text-[11px] text-[#6E6D68] mt-0.5">{lang === "bn" ? "সকাল ৯:০০ - রাত ১০:০০ (প্রতিদিন)" : "9:00 AM – 10:00 PM (Daily)"}</p>
+                <a href={`tel:${hotlineDisplay}`} className="text-[13px] text-[#0C0D10] font-bold hover:underline">{hotlineDisplay}</a>
+                <p className="text-xs text-[#6E6D68] mt-0.5">{lang === "bn" ? "সকাল ৯:০০ - রাত ১০:০০ (প্রতিদিন)" : "9:00 AM – 10:00 PM (Daily)"}</p>
               </div>
             </div>
 
@@ -106,8 +106,8 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-[#0C0D10] mb-1">{lang === "bn" ? "ইমেইল সাপোর্ট" : "Email Concierge"}</h3>
-                <a href={`mailto:${emailDisplay}`} className="text-xs text-[#0C0D10] font-bold hover:underline">{emailDisplay}</a>
-                <p className="text-[11px] text-[#6E6D68] mt-0.5">{lang === "bn" ? "২৪ ঘণ্টার মধ্যে দ্রুত উত্তর" : "Response within 24 hours"}</p>
+                <a href={`mailto:${emailDisplay}`} className="text-[13px] text-[#0C0D10] font-bold hover:underline">{emailDisplay}</a>
+                <p className="text-xs text-[#6E6D68] mt-0.5">{lang === "bn" ? "২৪ ঘণ্টার মধ্যে দ্রুত উত্তর" : "Response within 24 hours"}</p>
               </div>
             </div>
 
@@ -117,10 +117,10 @@ export default function ContactPage() {
               </div>
               <div>
                 <h3 className="font-bold text-sm text-[#0C0D10] mb-1">{lang === "bn" ? "প্রধান কার্যালয়" : "Dhaka Flagship Office"}</h3>
-                <p className="text-xs text-[#0C0D10] font-medium">
+                <p className="text-[13px] text-[#0C0D10] font-medium">
                   {addressDisplay}
                 </p>
-                <p className="text-[11px] text-[#6E6D68] mt-0.5">{lang === "bn" ? "বাংলাদেশ" : "Bangladesh"}</p>
+                <p className="text-xs text-[#6E6D68] mt-0.5">{lang === "bn" ? "বাংলাদেশ" : "Bangladesh"}</p>
               </div>
             </div>
           </div>
@@ -135,14 +135,14 @@ export default function ContactPage() {
                 <h3 className="font-serif-luxury text-2xl font-semibold text-[#0C0D10]">
                   {lang === "bn" ? "আপনার বার্তা সফলভাবে পাঠানো হয়েছে!" : "Message Received"}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#6E6D68] max-w-md mx-auto">
+                <p className="text-[13px] sm:text-sm text-[#6E6D68] max-w-md mx-auto">
                   {lang === "bn"
                     ? "আমাদের সাপোর্ট টিম দ্রুততম সময়ের মধ্যে আপনার ফোন নম্বরে অথবা ইমেইলে যোগাযোগ করবে।"
                     : "Our concierge specialists will respond promptly via phone or email."}
                 </p>
                 <button
                   onClick={() => setSubmitted(false)}
-                  className="px-7 py-3 rounded-full bg-brand-primary text-white text-xs font-semibold hover:bg-brand-primary/90 transition-all"
+                  className="px-7 py-3 rounded-full bg-brand-primary text-white text-[13px] font-semibold hover:bg-brand-primary/90 transition-all"
                 >
                   {lang === "bn" ? "আরেকটি বার্তা পাঠান" : "Send Another Message"}
                 </button>
@@ -155,7 +155,7 @@ export default function ContactPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#0C0D10] mb-1.5">
+                    <label className="block text-[13px] font-semibold text-[#0C0D10] mb-1.5">
                       {lang === "bn" ? "আপনার নাম *" : "Your Name *"}
                     </label>
                     <input
@@ -164,12 +164,12 @@ export default function ContactPage() {
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder={lang === "bn" ? "যেমন: তানভীর হাসান" : "e.g. Tanvir Hasan"}
-                      className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-xs focus:outline-none focus:border-brand-primary transition-colors"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-[13px] focus:outline-none focus:border-brand-primary transition-colors"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#0C0D10] mb-1.5">
+                    <label className="block text-[13px] font-semibold text-[#0C0D10] mb-1.5">
                       {lang === "bn" ? "মোবাইল নম্বর *" : "Mobile Number *"}
                     </label>
                     <input
@@ -178,13 +178,13 @@ export default function ContactPage() {
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
                       placeholder="01XXXXXXXXX"
-                      className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-xs focus:outline-none focus:border-brand-primary transition-colors"
+                      className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-[13px] focus:outline-none focus:border-brand-primary transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#0C0D10] mb-1.5">
+                  <label className="block text-[13px] font-semibold text-[#0C0D10] mb-1.5">
                     {lang === "bn" ? "বিষয় (ঐচ্ছিক)" : "Subject (Optional)"}
                   </label>
                   <input
@@ -192,12 +192,12 @@ export default function ContactPage() {
                     value={form.subject}
                     onChange={(e) => setForm({ ...form, subject: e.target.value })}
                     placeholder={lang === "bn" ? "যেমন: অর্ডার ডেলিভারি সংক্রান্ত জিজ্ঞাসা" : "e.g. Order delivery inquiry"}
-                    className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-xs focus:outline-none focus:border-brand-primary transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-[13px] focus:outline-none focus:border-brand-primary transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#0C0D10] mb-1.5">
+                  <label className="block text-[13px] font-semibold text-[#0C0D10] mb-1.5">
                     {lang === "bn" ? "আপনার বার্তা *" : "Your Message *"}
                   </label>
                   <textarea
@@ -206,13 +206,13 @@ export default function ContactPage() {
                     value={form.message}
                     onChange={(e) => setForm({ ...form, message: e.target.value })}
                     placeholder={lang === "bn" ? "আপনার প্রশ্ন বা পরামর্শ বিস্তারিত লিখুন..." : "Write your query or feedback in detail..."}
-                    className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-xs focus:outline-none focus:border-brand-primary transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-[13px] focus:outline-none focus:border-brand-primary transition-colors"
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="px-8 py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-xs flex items-center justify-center gap-2 transition-all"
+                  className="px-8 py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
                 >
                   <Send className="w-3.5 h-3.5 text-brand-accentBright" />
                   <span>{lang === "bn" ? "বার্তা পাঠিয়ে দিন" : "Send Message"}</span>

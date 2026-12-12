@@ -32,27 +32,27 @@ export default function TopBrandsSection() {
             <StaggerItem key={brand.id || brand.name || idx}>
               <Link
                 href={`/products?q=${encodeURIComponent(brand.name)}`}
-                className="group p-4 rounded-2xl bg-white border border-[#E6E2D8] hover:border-brand-primary hover:shadow-xs transition-all flex flex-col items-center justify-center text-center gap-2.5 h-full"
+                className="group card-lift card-gold-top p-4 rounded-2xl bg-white border border-[#E6E2D8] hover:border-brand-accent/50 hover:shadow-luxury-lg flex flex-col items-center justify-center text-center gap-2.5 h-full"
               >
-                <div className="w-12 h-12 rounded-full bg-[#F3F1EC] p-1 flex items-center justify-center overflow-hidden group-hover:scale-105 transition-transform">
+                <div className="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-full bg-[#F3F1EC] ring-1 ring-[#E6E2D8] p-1.5 flex items-center justify-center overflow-hidden group-hover:scale-105 group-hover:ring-brand-accent/40 transition-all">
                   {brand.logo ? (
                     <img
                       src={brand.logo}
                       alt={brand.name}
-                      className="w-full h-full object-cover rounded-full grayscale group-hover:grayscale-0 transition-all duration-300"
+                      className="w-full h-full object-contain rounded-full opacity-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300"
                       loading="lazy"
                     />
                   ) : (
-                    <span className="font-editorial text-base font-extrabold text-brand-primary">
+                    <span className="font-editorial text-xl font-extrabold text-brand-primary">
                       {(brand.name || "B").charAt(0).toUpperCase()}
                     </span>
                   )}
                 </div>
                 <div>
-                  <h4 className="font-semibold text-xs text-[#0C0D10]">
+                  <h4 className="font-semibold text-[13px] sm:text-sm text-[#0C0D10]">
                     {brand.name}
                   </h4>
-                  <span className="text-[10px] text-[#6E6D68] block line-clamp-1 mt-0.5">
+                  <span className="text-[11px] text-[#6E6D68] block line-clamp-1 mt-0.5">
                     {brand.category}
                   </span>
                 </div>

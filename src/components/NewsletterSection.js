@@ -37,21 +37,21 @@ export default function NewsletterSection() {
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-brand-accentBright/15 blur-3xl pointer-events-none" />
 
       <RevealSection className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
-        <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand-accentBright">
-          <span className="w-5 h-[1px] bg-brand-accentBright" />
+        <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accentBright">
+          <span className="w-6 h-[1px] bg-brand-accentBright" />
           <span>{lang === "bn" ? "এক্সক্লুসিভ ক্লাব" : "PRIVATE CLIENT DISPATCH"}</span>
-          <span className="w-5 h-[1px] bg-brand-accentBright" />
+          <span className="w-6 h-[1px] bg-brand-accentBright" />
         </span>
 
-        <h2 className="font-serif-luxury text-3xl sm:text-5xl font-semibold text-white tracking-tight leading-[1.1]">
+        <h2 className="font-serif-luxury text-[2rem] sm:text-5xl font-semibold text-white tracking-tight leading-[1.1]">
           {lang === "bn"
             ? "নতুন কালেকশন ও বিশেষ অফারের আপডেট পান সবার আগে"
             : "Unlock Private Access to Seasonal Releases"}
         </h2>
 
-        <p className="text-xs sm:text-sm text-stone-300 max-w-lg mx-auto font-normal leading-relaxed">
+        <p className="text-sm sm:text-[15px] text-stone-300 max-w-lg mx-auto font-normal leading-relaxed">
           {lang === "bn"
-            ? "আমাদের ফ্রি নিউজলেটারে যোগ দিন এবং আপনার পরবর্তী অর্ডারে পেয়ে যান ফ্ল্যাট ১০% ডিসকাউন্ট ভাউচার।"
+            ? "আমাদের ফ্রি নিউজলেটারে যোগ দিন এবং আপনার পরবর্তী অর্ডারে পেয়ে যান ফ্ল্যাট ১০% ডিসকাউন্ট ভাউচার।"
             : "Subscribe to receive curated product drops, seasonal lookbooks, and an instant 10% welcome privilege."}
         </p>
 
@@ -67,7 +67,7 @@ export default function NewsletterSection() {
                 placeholder={lang === "bn" ? "আপনার ইমেইল লিখুন..." : "Enter your email address..."}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-5 pr-11 py-3.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-stone-400 text-xs sm:text-sm focus:outline-none focus:border-brand-accentBright focus:bg-white/15 transition-colors"
+                className="w-full pl-5 pr-11 py-3.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-brand-accentBright focus:bg-white/15 transition-colors"
               />
               <Mail className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
             </div>

@@ -35,6 +35,7 @@ import {
   Share2,
   Plus,
   Minus,
+  Zap,
   Sparkles,
   ArrowRight,
   HelpCircle,
@@ -59,6 +60,7 @@ export default function ProductDetailPage() {
   const { siteSettings } = useCMS();
   const {
     addToCart,
+    setIsCartOpen,
     toggleWishlist,
     isInWishlist,
     toggleCompare,
@@ -210,6 +212,7 @@ export default function ProductDetailPage() {
   const handleBuyNow = () => {
     if (isOutOfStock) return;
     addToCart(productForCart, quantity, currentVariantSelection);
+    setIsCartOpen(false);
     router.push("/checkout");
   };
 
@@ -287,19 +290,19 @@ export default function ProductDetailPage() {
               {/* Editorial Badges */}
               <div className="absolute top-4 left-4 flex flex-col gap-1.5 items-start pointer-events-none">
                 {product.badge && (
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.16em] bg-white/90 backdrop-blur-md text-[#0C0D10] border border-[#E6E2D8]">
+                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] bg-white/90 backdrop-blur-md text-[#0C0D10] border border-[#E6E2D8]">
                     {product.badge}
                   </span>
                 )}
                 {discountPercent > 0 && (
-                  <span className="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider bg-[#0C0D10] text-white">
+                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#0C0D10] text-white">
                     -{discountPercent}% OFF
                   </span>
                 )}
               </div>
 
               {/* Zoom Hint Pill */}
-              <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E6E2D8] text-[10px] font-semibold text-[#0C0D10] flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none">
+              <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E6E2D8] text-[11px] font-semibold text-[#0C0D10] flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none">
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>{lang === "bn" ? "জুম করতে হোভার বা ক্লিক করুন" : "Hover to zoom • Click to expand"}</span>
               </div>
@@ -358,10 +361,10 @@ export default function ProductDetailPage() {
           <div className="lg:col-span-6 space-y-6 lg:sticky lg:top-28">
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-brand-accent">
                   {product.category}
                 </span>
-                <span className="text-[11px] text-[#6E6D68] font-mono">
+                <span className="text-xs text-[#6E6D68] font-mono">
                   SKU: {(activeDbVariant?.sku || product.sku || product.id).toUpperCase()}
                 </span>
               </div>
@@ -371,13 +374,13 @@ export default function ProductDetailPage() {
               </h1>
 
               {secondaryName && (
-                <p className="text-xs sm:text-sm text-[#6E6D68] font-normal">
+                <p className="text-[13px] sm:text-sm text-[#6E6D68] font-normal">
                   {secondaryName}
                 </p>
               )}
 
               {/* Rating & Live Stock */}
-              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs">
+              <div className="flex flex-wrap items-center gap-4 pt-2 text-[13px]">
                 <div className="flex items-center gap-1.5">
                   <div className="flex items-center text-brand-accent">
                     {[...Array(5)].map((_, i) => (
@@ -415,7 +418,7 @@ export default function ProductDetailPage() {
                   <span className="text-base text-[#6E6D68] line-through">
                     {formatMoney(product.originalPrice)}
                   </span>
-                  <span className="px-3 py-1 rounded-full text-[11px] font-semibold bg-brand-accent/15 text-brand-primary">
+                  <span className="px-3 py-1 rounded-full text-xs font-semibold bg-brand-accent/15 text-brand-primary">
                     {lang === "bn"
                       ? `সাশ্রয় ${formatMoney(savingsAmount)} (${discountPercent}% ছাড়)`
                       : `Save ${formatMoney(savingsAmount)} (${discountPercent}% OFF)`}
@@ -428,7 +431,7 @@ export default function ProductDetailPage() {
             <div className="space-y-5">
               {dbVariants.length > 0 ? (
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#6E6D68] mb-2.5">
+                  <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#6E6D68] mb-2.5">
                     {lang === "bn" ? "ভ্যারিয়েন্ট নির্বাচন করুন:" : "Select Variant:"}{" "}
                     <span className="text-[#0C0D10]">
                       {activeDbVariant?.name || [activeDbVariant?.size, activeDbVariant?.color].filter(Boolean).join(" / ")}
@@ -447,7 +450,7 @@ export default function ProductDetailPage() {
                             setSelectedVariantId(variant.id);
                             setQuantity(1);
                           }}
-                          className={`px-3.5 py-2 rounded-full text-xs font-semibold border transition-all flex items-center gap-2 ${
+                          className={`px-3.5 py-2 rounded-full text-[13px] font-semibold border transition-all flex items-center gap-2 ${
                             isSelected
                               ? "border-brand-primary bg-brand-primary text-white shadow-xs"
                               : variantOutOfStock
@@ -457,7 +460,7 @@ export default function ProductDetailPage() {
                         >
                           <span>{label}</span>
                           {variant.priceOverride ? (
-                            <span className={`text-[10px] ${isSelected ? "text-brand-accentBright" : "text-[#6E6D68]"}`}>
+                            <span className={`text-[11px] ${isSelected ? "text-brand-accentBright" : "text-[#6E6D68]"}`}>
                               {formatMoney(variant.priceOverride)}
                             </span>
                           ) : null}
@@ -469,7 +472,7 @@ export default function ProductDetailPage() {
               ) : (
                 <>
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-[0.16em] text-[#6E6D68] mb-2.5">
+                    <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#6E6D68] mb-2.5">
                       {lang === "bn" ? "কালার:" : "Finish / Color:"}{" "}
                       <span className="text-[#0C0D10]">{selectedColor}</span>
                     </label>
@@ -480,7 +483,7 @@ export default function ProductDetailPage() {
                           <button
                             key={swatch.label}
                             onClick={() => setSelectedColor(swatch.label)}
-                            className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold border transition-all ${
+                            className={`flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-semibold border transition-all ${
                               isSelected
                                 ? "border-brand-primary bg-white shadow-xs text-brand-primary"
                                 : "border-[#E6E2D8] bg-white/60 text-[#6E6D68] hover:border-brand-primary/50"
@@ -500,14 +503,14 @@ export default function ProductDetailPage() {
                   {(product.category === "Men's Fashion" || product.category === "Women's Fashion") && (
                     <div>
                       <div className="flex items-center justify-between mb-2.5">
-                        <label className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6E6D68]">
+                        <label className="text-xs font-bold uppercase tracking-[0.16em] text-[#6E6D68]">
                           {lang === "bn" ? "সাইজ:" : "Size:"}{" "}
                           <span className="text-[#0C0D10]">{selectedSize}</span>
                         </label>
                         <button
                           type="button"
                           onClick={() => setIsSizeGuideOpen(true)}
-                          className="text-[11px] text-brand-primary font-semibold underline hover:text-brand-accent transition-colors"
+                          className="text-xs text-brand-primary font-semibold underline hover:text-brand-accent transition-colors"
                         >
                           {lang === "bn" ? "সাইজ গাইড দেখুন" : "Size Guide"}
                         </button>
@@ -519,7 +522,7 @@ export default function ProductDetailPage() {
                             <button
                               key={size}
                               onClick={() => setSelectedSize(size)}
-                              className={`relative px-4 py-2 rounded-full text-xs font-semibold border transition-colors ${
+                              className={`relative px-4 py-2 rounded-full text-[13px] font-semibold border transition-colors ${
                                 active
                                   ? "text-white border-brand-primary"
                                   : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
@@ -542,68 +545,107 @@ export default function ProductDetailPage() {
                 </>
               )}
 
-              {/* Quantity & Action Buttons */}
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center border border-[#E6E2D8] rounded-full bg-white p-1">
+              {/* Quantity & Primary Conversion Action Dock */}
+              <div className="space-y-2.5 pt-2">
+                <div className="flex items-stretch gap-2.5">
+                  {/* Structured Quantity Stepper */}
+                  <div className="flex items-center border border-[#E6E2D8] rounded-xl bg-white h-12 px-1 shrink-0">
                     <button
+                      type="button"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      disabled={isOutOfStock}
-                      className="p-2 rounded-full hover:bg-[#F3F1EC] text-[#0C0D10] transition-colors disabled:opacity-40"
+                      disabled={isOutOfStock || quantity <= 1}
+                      className="w-9 h-9 rounded-lg hover:bg-[#F3F1EC] text-[#0C0D10] flex items-center justify-center transition-colors disabled:opacity-35"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="px-4 text-xs font-bold text-[#0C0D10]">
+                    <span className="w-9 text-center text-[13px] font-bold tabular-nums text-[#0C0D10]">
                       {quantity}
                     </span>
                     <button
+                      type="button"
                       onClick={() => setQuantity(Math.min(Math.max(1, stockCount), quantity + 1))}
                       disabled={isOutOfStock || quantity >= stockCount}
-                      className="p-2 rounded-full hover:bg-[#F3F1EC] text-[#0C0D10] transition-colors disabled:opacity-40"
+                      className="w-9 h-9 rounded-lg hover:bg-[#F3F1EC] text-[#0C0D10] flex items-center justify-center transition-colors disabled:opacity-35"
                       aria-label="Increase quantity"
                     >
                       <Plus className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
+                  {/* Secondary Action: Add to Cart */}
                   <motion.button
-                    whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
+                    type="button"
+                    whileTap={isOutOfStock ? undefined : { scale: 0.98 }}
+                    whileHover={isOutOfStock ? undefined : { y: -1 }}
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className={`flex-1 py-3.5 px-6 rounded-full font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`flex-1 h-12 sm:h-[52px] px-4 sm:px-5 rounded-2xl font-semibold text-[13px] sm:text-sm flex items-center justify-center gap-2 border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                       isOutOfStock
-                        ? "bg-stone-300 text-stone-600"
+                        ? "bg-stone-100 border-stone-200 text-stone-500"
                         : justAdded
-                        ? "bg-[#153E2F] text-white"
-                        : "bg-brand-primary hover:bg-brand-primary/90 text-white"
+                        ? "bg-[#153E2F] border-[#153E2F] text-white shadow-[0_14px_30px_-16px_rgba(21,62,47,0.75)]"
+                        : "bg-white hover:bg-[#FAF9F6] border-[#0C0D10]/15 hover:border-brand-accent/60 text-[#0C0D10] shadow-xs hover:shadow-[0_16px_34px_-18px_rgba(12,13,16,0.4)]"
                     }`}
                   >
-                    {justAdded ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4 text-brand-accentBright" />}
-                    <span>
+                    <span
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                        justAdded ? "bg-white/15" : "bg-brand-accent/10"
+                      }`}
+                    >
+                      {justAdded ? (
+                        <Check className="w-4 h-4 shrink-0" />
+                      ) : (
+                        <ShoppingBag className="w-4 h-4 shrink-0 text-brand-accent" />
+                      )}
+                    </span>
+                    <span className="truncate">
                       {isOutOfStock
                         ? (lang === "bn" ? "স্টক শেষ" : "Out of Stock")
                         : justAdded
                         ? (lang === "bn" ? "ব্যাগে যুক্ত হয়েছে" : "Added to Bag")
-                        : (lang === "bn" ? "কার্টে যোগ করুন" : "Add to Bag")}
+                        : (lang === "bn" ? "কার্টে যোগ করুন" : "Add to Cart")}
                     </span>
                   </motion.button>
                 </div>
 
+                {/* Primary Hero CTA: Express Buy Now */}
                 <motion.button
-                  whileTap={isOutOfStock ? undefined : { scale: 0.98 }}
+                  type="button"
+                  whileTap={isOutOfStock ? undefined : { scale: 0.99 }}
+                  whileHover={isOutOfStock ? undefined : { y: -1 }}
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  className="w-full py-3.5 px-6 rounded-full bg-brand-accent hover:bg-brand-accent/90 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="btn-sheen relative w-full h-14 sm:h-16 px-5 sm:px-6 rounded-2xl overflow-hidden text-white font-bold text-[13px] sm:text-[15px] flex items-center justify-between gap-3 border border-brand-accent/30 bg-gradient-to-r from-[#0C0D10] via-[#171922] to-[#0C0D10] shadow-[0_20px_45px_-20px_rgba(181,141,61,0.75)] hover:shadow-[0_24px_55px_-18px_rgba(181,141,61,0.9)] transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
-                  <Sparkles className="w-4 h-4" />
-                  <span>
-                    {isOutOfStock
-                      ? (lang === "bn" ? "এই মুহূর্তে স্টক নেই" : "Currently Unavailable")
-                      : (lang === "bn" ? "এখনই অর্ডার করুন (Buy Now)" : "Express Checkout — Buy Now")}
+                  <span className="relative z-10 flex items-center gap-2.5">
+                    <span className="w-9 h-9 rounded-full bg-brand-accent/15 border border-brand-accent/30 flex items-center justify-center shrink-0">
+                      <Zap className="w-4 h-4 text-brand-accentBright" />
+                    </span>
+                    <span className="flex flex-col items-start leading-tight text-left">
+                      <span>
+                        {isOutOfStock
+                          ? (lang === "bn" ? "এই মুহূর্তে স্টক নেই" : "Currently Unavailable")
+                          : (lang === "bn" ? "এখনই অর্ডার করুন" : "Buy Now")}
+                      </span>
+                      {!isOutOfStock && (
+                        <span className="text-[10px] sm:text-[11px] font-medium text-white/55 tracking-wide">
+                          {lang === "bn" ? "এক্সপ্রেস চেকআউট • দ্রুত ডেলিভারি" : "Express Checkout • Fast Delivery"}
+                        </span>
+                      )}
+                    </span>
                   </span>
+                  {!isOutOfStock && (
+                    <span className="relative z-10 flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 sm:px-3 py-1 rounded-lg bg-brand-accent/20 border border-brand-accent/35 text-brand-accentBright font-extrabold text-[13px] sm:text-sm tabular-nums">
+                        {formatMoney(activePrice * quantity)}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-brand-accentBright group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  )}
                 </motion.button>
 
+                {/* Subtle Direct WhatsApp Order */}
                 {(() => {
                   const waHref = getWhatsAppUrl(
                     siteSettings?.whatsappNumber || siteSettings?.hotline || "01712000777",
@@ -614,9 +656,9 @@ export default function ProductDetailPage() {
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full py-3 px-6 rounded-full bg-[#153E2F]/10 hover:bg-[#153E2F]/15 text-[#153E2F] border border-[#153E2F]/25 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all"
+                      className="w-full h-11 px-4 rounded-xl bg-[#153E2F]/5 hover:bg-[#153E2F] text-[#153E2F] hover:text-white border border-[#153E2F]/20 font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <MessageCircle className="w-4 h-4 shrink-0" />
                       <span>{lang === "bn" ? "WhatsApp-এ দ্রুত অর্ডার করুন" : "Order Instantly via WhatsApp"}</span>
                     </a>
                   );
@@ -625,7 +667,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Minimalist Trust Guarantees */}
-            <div className="grid grid-cols-3 gap-3 pt-2 text-[11px]">
+            <div className="grid grid-cols-3 gap-3 pt-2 text-xs">
               <div className="p-3.5 rounded-2xl bg-white border border-[#E6E2D8] space-y-1">
                 <Truck className="w-4 h-4 text-brand-primary" />
                 <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "হোম ডেলিভারি" : "Home Delivery"}</p>
@@ -646,13 +688,13 @@ export default function ProductDetailPage() {
             </div>
 
             <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] space-y-2">
-              <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#6E6D68] block">
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6E6D68] block">
                 {lang === "bn" ? "নিরাপদ পেমেন্ট পার্টনারস ও ভেরিফাইড কুরিয়ার" : "Accepted Payment Partners & Verified Checkout"}
               </span>
               <AcceptedPaymentsStrip compact />
             </div>
 
-            <div className="flex items-center justify-between text-xs text-[#6E6D68] pt-1">
+            <div className="flex items-center justify-between text-[13px] text-[#6E6D68] pt-1">
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-brand-accent" />
                 <span>{lang === "bn" ? "২৪-৪৮ ঘণ্টার মধ্যে দ্রুততম ডেলিভারি" : "Dispatched within 24–48 hours"}</span>
@@ -673,7 +715,7 @@ export default function ProductDetailPage() {
         <div className="p-6 sm:p-9 rounded-3xl bg-brand-primary text-white space-y-5 shadow-luxury transition-colors duration-300">
           <div className="flex items-center gap-2 text-brand-accentBright">
             <Sparkles className="w-4 h-4" />
-            <span className="text-[10px] font-bold uppercase tracking-[0.2em]">
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em]">
               {lang === "bn" ? "বিশেষ বান্ডেল অফার • ১০% অতিরিক্ত ছাড়" : "CURATED PAIRING • EXTRA 10% OFF"}
             </span>
           </div>
@@ -683,8 +725,8 @@ export default function ProductDetailPage() {
               <div className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl border border-white/10">
                 <img src={product.image} alt={product.name} className="w-14 h-16 object-cover rounded-xl bg-white" />
                 <div>
-                  <h5 className="font-semibold text-xs truncate max-w-[160px]">{displayName}</h5>
-                  <span className="text-brand-accentBright font-bold text-xs">{formatMoney(product.price)}</span>
+                  <h5 className="font-semibold text-[13px] truncate max-w-[160px]">{displayName}</h5>
+                  <span className="text-brand-accentBright font-bold text-[13px]">{formatMoney(product.price)}</span>
                 </div>
               </div>
 
@@ -693,27 +735,27 @@ export default function ProductDetailPage() {
               <div className="flex items-center gap-3 bg-white/10 p-3 rounded-2xl border border-white/10">
                 <img src={bundleCompanion.image} alt={bundleCompanion.name} className="w-14 h-16 object-cover rounded-xl bg-white" />
                 <div>
-                  <h5 className="font-semibold text-xs truncate max-w-[160px]">
+                  <h5 className="font-semibold text-[13px] truncate max-w-[160px]">
                     {lang === "bn" ? bundleCompanion.bengaliName : bundleCompanion.name}
                   </h5>
-                  <span className="text-brand-accentBright font-bold text-xs">{formatMoney(bundleCompanion.price)}</span>
+                  <span className="text-brand-accentBright font-bold text-[13px]">{formatMoney(bundleCompanion.price)}</span>
                 </div>
               </div>
             </div>
 
             <div className="flex items-center gap-5 shrink-0">
               <div className="text-right">
-                <p className="text-[11px] text-stone-300">{lang === "bn" ? "বান্ডেল মূল্য:" : "Bundle Total:"}</p>
+                <p className="text-xs text-stone-300">{lang === "bn" ? "বান্ডেল মূল্য:" : "Bundle Total:"}</p>
                 <div className="flex items-baseline gap-2">
                   <span className="font-editorial text-2xl font-bold text-white">{formatMoney(bundleCombinedPrice)}</span>
-                  <span className="text-xs text-stone-300 line-through">{formatMoney(product.price + bundleCompanion.price)}</span>
+                  <span className="text-[13px] text-stone-300 line-through">{formatMoney(product.price + bundleCompanion.price)}</span>
                 </div>
               </div>
 
               <motion.button
                 whileTap={{ scale: 0.96 }}
                 onClick={handleAddBundle}
-                className="px-6 py-3.5 rounded-full bg-white hover:bg-[#FAF9F6] text-brand-primary font-semibold text-xs flex items-center gap-2 transition-all"
+                className="px-6 py-3.5 rounded-full bg-white hover:bg-[#FAF9F6] text-brand-primary font-semibold text-[13px] flex items-center gap-2 transition-all"
               >
                 {bundleAdded ? (
                   <>
@@ -733,7 +775,7 @@ export default function ProductDetailPage() {
 
         {/* Tabbed Specifications / Details / Reviews / Q&A */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-[#E6E2D8] space-y-6">
-          <div className="flex items-center gap-2 border-b border-[#E6E2D8] pb-3 overflow-x-auto text-xs font-semibold no-scrollbar">
+          <div className="flex items-center gap-2 border-b border-[#E6E2D8] pb-3 overflow-x-auto text-[13px] font-semibold no-scrollbar">
             {tabOptions.map((tab) => {
               const active = activeTab === tab.id;
               return (
@@ -770,7 +812,7 @@ export default function ProductDetailPage() {
                   <h4 className="font-editorial text-lg font-bold text-[#0C0D10]">
                     {lang === "bn" ? "প্রোডাক্ট টেকনিক্যাল স্পেসিফিকেশন" : "Technical Specifications"}
                   </h4>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
                     {product.specifications ? (
                       Object.entries(product.specifications).map(([key, val]) => (
                         <div key={key} className="flex justify-between p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8]">
@@ -794,20 +836,20 @@ export default function ProductDetailPage() {
               )}
 
               {activeTab === "description" && (
-                <div className="space-y-5 text-xs sm:text-sm text-[#6E6D68] leading-relaxed">
+                <div className="space-y-5 text-[13px] sm:text-sm text-[#6E6D68] leading-relaxed">
                   <p className="text-[#0C0D10]">{product.description}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-[#E6E2D8]">
                     <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8]">
                       <h5 className="font-bold text-[#0C0D10] mb-1">{lang === "bn" ? "১০০% অরিজিনাল গ্যারান্টি" : "100% Original Guarantee"}</h5>
-                      <p className="text-xs text-[#6E6D68]">{lang === "bn" ? "সরাসরি প্রস্তুতকারক ও অথোরাইজড সোর্স থেকে সংগৃহীত।" : "Directly sourced from verified makers."}</p>
+                      <p className="text-[13px] text-[#6E6D68]">{lang === "bn" ? "সরাসরি প্রস্তুতকারক ও অথোরাইজড সোর্স থেকে সংগৃহীত।" : "Directly sourced from verified makers."}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8]">
                       <h5 className="font-bold text-[#0C0D10] mb-1">{lang === "bn" ? "দ্রুততম হোম ডেলিভারি" : "Express Home Delivery"}</h5>
-                      <p className="text-xs text-[#6E6D68]">{lang === "bn" ? "পাঠাও এবং স্টেডফাস্ট-এর মাধ্যমে দ্রুত ডেলিভারি।" : "Tracked express shipping via Pathao & Steadfast."}</p>
+                      <p className="text-[13px] text-[#6E6D68]">{lang === "bn" ? "পাঠাও এবং স্টেডফাস্ট-এর মাধ্যমে দ্রুত ডেলিভারি।" : "Tracked express shipping via Pathao & Steadfast."}</p>
                     </div>
                     <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8]">
                       <h5 className="font-bold text-[#0C0D10] mb-1">{lang === "bn" ? "সহজ পরিবর্তন সুবিধা" : "7-Day Replacement"}</h5>
-                      <p className="text-xs text-[#6E6D68]">{lang === "bn" ? "ত্রুটিপূর্ণ পণ্যে ঝামেলাহীন রিপ্লেসমেন্ট।" : "Hassle-free replacement for any defect."}</p>
+                      <p className="text-[13px] text-[#6E6D68]">{lang === "bn" ? "ত্রুটিপূর্ণ পণ্যে ঝামেলাহীন রিপ্লেসমেন্ট।" : "Hassle-free replacement for any defect."}</p>
                     </div>
                   </div>
                 </div>
@@ -825,14 +867,14 @@ export default function ProductDetailPage() {
                           <Star key={i} className="w-4 h-4 fill-[#B58D3D]" />
                         ))}
                       </div>
-                      <p className="text-xs text-[#6E6D68]">
+                      <p className="text-[13px] text-[#6E6D68]">
                         {reviewTotalCount > 0
                           ? (lang === "bn" ? `${reviewTotalCount} টি ক্রেতার মতামত` : `Based on ${reviewTotalCount} verified reviews`)
                           : (lang === "bn" ? "এখনো কোনো রিভিউ নেই — প্রথম রিভিউ দিন" : "No reviews yet — be the first to review")}
                       </p>
                     </div>
 
-                    <div className="flex-1 w-full space-y-2 text-xs">
+                    <div className="flex-1 w-full space-y-2 text-[13px]">
                       {[
                         { label: "5 Star", pct: 88 },
                         { label: "4 Star", pct: 10 },
@@ -851,24 +893,24 @@ export default function ProductDetailPage() {
 
                   <div className="space-y-3">
                     {reviewsList.length === 0 ? (
-                      <div className="p-6 rounded-2xl border border-dashed border-[#E6E2D8] bg-[#FAF9F6] text-center text-xs text-[#6E6D68]">
+                      <div className="p-6 rounded-2xl border border-dashed border-[#E6E2D8] bg-[#FAF9F6] text-center text-[13px] text-[#6E6D68]">
                         {lang === "bn"
                           ? "এই পণ্যের জন্য এখনো কোনো অনুমোদিত রিভিউ নেই। পণ্যটি ব্যবহার করে নিচে আপনার মতামত লিখুন।"
                           : "No published customer reviews for this product yet. Share your experience below!"}
                       </div>
                     ) : (
                       reviewsList.map((rv) => (
-                        <div key={rv.id} className="p-5 rounded-2xl border border-[#E6E2D8] space-y-2 text-xs">
+                        <div key={rv.id} className="p-5 rounded-2xl border border-[#E6E2D8] space-y-2 text-[13px]">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-[#0C0D10]">{rv.authorName} {rv.authorLocation ? `(${rv.authorLocation})` : ""}</span>
                               {rv.isVerifiedPurchase && (
-                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
                                   Verified Buyer
                                 </span>
                               )}
                             </div>
-                            <span className="text-[10px] text-[#6E6D68]">
+                            <span className="text-[11px] text-[#6E6D68]">
                               {rv.createdAt ? new Date(rv.createdAt).toLocaleDateString() : "Recent"}
                             </span>
                           </div>
@@ -879,7 +921,7 @@ export default function ProductDetailPage() {
                           </div>
                           <p className="text-[#6E6D68] pt-1 leading-relaxed">&ldquo;{rv.comment}&rdquo;</p>
                           {rv.adminReply && (
-                            <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-[11px]">
+                            <div className="p-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] text-xs">
                               <strong className="text-brand-primary">Official Store Reply:</strong> {rv.adminReply}
                             </div>
                           )}
@@ -901,7 +943,7 @@ export default function ProductDetailPage() {
                       setReviewSubmitted(true);
                       setReviewForm({ authorName: "", rating: 5, comment: "" });
                     }}
-                    className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] space-y-3 text-xs"
+                    className="p-5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] space-y-3 text-[13px]"
                   >
                     <h4 className="font-editorial text-sm font-bold text-[#0C0D10]">
                       {lang === "bn" ? "আপনার রিভিউ লিখুন" : "Write a Product Review"}
@@ -949,7 +991,7 @@ export default function ProductDetailPage() {
               )}
 
               {activeTab === "qa" && (
-                <div className="space-y-3 text-xs">
+                <div className="space-y-3 text-[13px]">
                   <div className="p-4 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] space-y-1.5">
                     <p className="font-bold text-[#0C0D10] flex items-center gap-2">
                       <HelpCircle className="w-4 h-4 text-[#B58D3D]" />
@@ -980,7 +1022,7 @@ export default function ProductDetailPage() {
           <div className="space-y-6 pt-4">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#B58D3D] block">
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#B58D3D] block">
                   {lang === "bn" ? "আরও পছন্দ" : "YOU MAY ALSO LIKE"}
                 </span>
                 <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#0C0D10]">
@@ -990,7 +1032,7 @@ export default function ProductDetailPage() {
 
               <Link
                 href={`/products?cat=${encodeURIComponent(product.category)}`}
-                className="text-xs font-semibold text-[#0C0D10] hover:text-[#B58D3D] flex items-center gap-1"
+                className="text-[13px] font-semibold text-[#0C0D10] hover:text-[#B58D3D] flex items-center gap-1"
               >
                 <span>{lang === "bn" ? "সবগুলো দেখুন" : "View All"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -1050,7 +1092,7 @@ export default function ProductDetailPage() {
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <table className="w-full text-xs text-left">
+              <table className="w-full text-[13px] text-left">
                 <thead>
                   <tr className="border-b border-[#E6E2D8] text-[#6E6D68]">
                     <th className="py-2">Size</th>

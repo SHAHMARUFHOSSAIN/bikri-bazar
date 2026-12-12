@@ -31,44 +31,44 @@ export default function Footer() {
     <footer className="w-full overflow-x-clip bg-brand-primary text-stone-200 pt-12 sm:pt-16 pb-10 sm:pb-12 border-t border-white/10 transition-colors duration-300">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-w-0">
         {/* Top Feature Pillars */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-14 border-b border-white/10 text-xs">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pb-14 border-b border-white/10 text-[13px]">
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
               <Truck className="w-4 h-4" />
             </div>
             <div>
               <span className="font-semibold text-white block">{t("deliveryNationwide")}</span>
-              <span className="text-[11px] text-stone-300">{t("nationwideSub")}</span>
+              <span className="text-xs text-stone-300">{t("nationwideSub")}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
               <RotateCcw className="w-4 h-4" />
             </div>
             <div>
               <span className="font-semibold text-white block">{t("sevenDayReturn")}</span>
-              <span className="text-[11px] text-stone-300">{t("returnSub")}</span>
+              <span className="text-xs text-stone-300">{t("returnSub")}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
               <ShieldCheck className="w-4 h-4" />
             </div>
             <div>
               <span className="font-semibold text-white block">{t("authentic100")}</span>
-              <span className="text-[11px] text-stone-300">{t("authenticSub")}</span>
+              <span className="text-xs text-stone-300">{t("authenticSub")}</span>
             </div>
           </div>
 
           <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-white/5 border border-white/15 text-brand-accentBright flex items-center justify-center shrink-0">
               <Headphones className="w-4 h-4" />
             </div>
             <div>
               <span className="font-semibold text-white block">{t("support247")}</span>
-              <span className="text-[11px] text-stone-300">{t("supportHotline")}</span>
+              <span className="text-xs text-stone-300">{t("supportHotline")}</span>
             </div>
           </div>
         </div>
@@ -137,11 +137,11 @@ export default function Footer() {
               </span>
             </Link>
 
-            <p className="text-xs text-stone-300 leading-relaxed max-w-sm">
+            <p className="text-sm text-stone-300 leading-relaxed max-w-sm">
               {t("footerDesc")}
             </p>
 
-            <div className="space-y-2 text-xs text-stone-200">
+            <div className="space-y-2.5 text-[13px] text-stone-200">
               <div className="flex items-center gap-2.5">
                 <Phone className="w-3.5 h-3.5 text-brand-accentBright shrink-0" />
                 <a href={`tel:${hotlineDisplay}`} className="hover:text-white transition-colors">
@@ -167,10 +167,10 @@ export default function Footer() {
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h4 className="font-bold text-[10px] uppercase tracking-[0.2em] text-brand-accentBright">
+            <h4 className="font-bold text-[11px] uppercase tracking-[0.2em] text-brand-accentBright">
               {t("quickLinks")}
             </h4>
-            <ul className="space-y-2.5 text-xs text-stone-300">
+            <ul className="space-y-2.5 text-[13px] text-stone-300">
               <li><Link href="/products" className="hover:text-white transition-colors">{t("allProducts")}</Link></li>
               <li><Link href="/track-order" className="hover:text-white transition-colors">{t("trackOrder")}</Link></li>
               <li><Link href="/account" className="hover:text-white transition-colors">{lang === "bn" ? "আমার অ্যাকাউন্ট" : "My Account"}</Link></li>
@@ -210,14 +210,14 @@ export default function Footer() {
               {t("safePayment")}
             </h4>
             <FooterPaymentStrip lang={lang} />
-            <p className="text-[11px] text-stone-400 pt-1 leading-relaxed">
+            <p className="text-xs text-stone-400 pt-1 leading-relaxed">
               {lang === "bn" ? "পণ্য যাচাই করে সম্পূর্ণ নিশ্চিন্তে ক্যাশ অন ডেলিভারিতে অথবা ডিজিটাল পেমেন্টে পরিশোধ করুন।" : "Inspect products upon arrival with COD or pay seamlessly via bKash, Nagad, Rocket & Cards."}
             </p>
           </div>
         </div>
 
         {/* Bottom Copyright */}
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-stone-400 gap-3">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-[13px] text-stone-400 gap-3">
           <p>{t("copyright")}</p>
           <p className="flex items-center gap-1.5">
             <span>{t("taglineBottom")}</span>

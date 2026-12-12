@@ -24,7 +24,7 @@ export default function AboutPage() {
 
         {/* Intro */}
         <RevealSection className="max-w-3xl mx-auto text-center space-y-4">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand-accent">
+          <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accent">
             <span className="w-5 h-[1px] bg-brand-accent" />
             <span>{lang === "bn" ? "আমাদের গল্প ও লক্ষ্য" : "OUR STORY & HERITAGE"}</span>
             <span className="w-5 h-[1px] bg-brand-accent" />
@@ -36,7 +36,7 @@ export default function AboutPage() {
               : "Modern Retail Experience, Built for Bangladesh"}
           </h1>
 
-          <p className="text-xs sm:text-base text-[#6E6D68] leading-relaxed">
+          <p className="text-[13px] sm:text-base text-[#6E6D68] leading-relaxed">
             {lang === "bn"
               ? "বিক্রি বাজার (Bikri Bazar) হলো বাংলাদেশের সাধারণ মানুষের বিশ্বস্ত অনলাইন শপিং প্ল্যাটফর্ম। যেখানে গ্যাজেট, ফ্যাশন, অর্গানিক গ্রোসারি এবং দৈনন্দিন জীবনের দরকারি সব পণ্য পাওয়া যায় সেরা মূল্যে ও শতভাগ ক্যাশ অন ডেলিভারি সুবিধায়।"
               : "Bikri Bazar is Bangladesh's curated multi-category marketplace—combining flagship gadgets, artisanal Dhaka fashion, pure organic harvests, and contemporary homeware with nationwide Cash on Delivery."}
@@ -59,13 +59,13 @@ export default function AboutPage() {
                 ? "সহজ, নির্ভেজাল ও দ্রুততম অনলাইন শপিং অভিজ্ঞতা"
                 : "Transparent, Effortless & Reliable E-Commerce"}
             </h3>
-            <p className="text-xs sm:text-sm text-[#6E6D68] leading-relaxed">
+            <p className="text-[13px] sm:text-sm text-[#6E6D68] leading-relaxed">
               {lang === "bn"
                 ? "অনলাইনে কেনাকাটায় প্রতারণা ও অস্বস্তি দূর করতে আমরা নিয়ে এসেছি সরাসরি ক্যাশ অন ডেলিভারি এবং পার্সেল খুলে যাচাই করে মূল্য পরিশোধের সুবিধা। ঢাকা সিটি থেকে শুরু করে প্রত্যন্ত অঞ্চলের প্রতিটি প্রান্তে আমাদের পণ্য পৌঁছে দেওয়া হয় যত্নসহকারে।"
                 : "We eliminate online shopping hesitation with open-box parcel verification before payment. From Dhaka to every district across Bangladesh, every order is dispatched with care."}
             </p>
 
-            <div className="space-y-3 pt-1 text-xs font-semibold text-[#0C0D10]">
+            <div className="space-y-3 pt-1 text-[13px] font-semibold text-[#0C0D10]">
               <div className="flex items-center gap-2.5">
                 <CheckCircle2 className="w-4 h-4 text-[#153E2F] shrink-0" />
                 <span>{lang === "bn" ? "সরাসরি অথেনটিক সোর্স ও নিজস্ব কোয়ালিটি কন্ট্রোল টিম" : "Direct sourcing from verified makers with strict quality audits"}</span>
@@ -83,7 +83,7 @@ export default function AboutPage() {
             <div className="pt-2">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white text-xs font-semibold transition-all group"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white text-[13px] font-semibold transition-all group"
               >
                 <span>{t("exploreAll")}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />

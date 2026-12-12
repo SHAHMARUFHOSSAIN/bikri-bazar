@@ -106,32 +106,44 @@ export default function AIChatAssistant() {
   return (
     <>
       {/* Floating Concierge Controls */}
-      <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-2.5 no-print">
-        <a
-          href={waHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="px-4 py-2 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-xs font-semibold shadow-luxury flex items-center gap-2 transition-transform hover:scale-105"
-          title="WhatsApp Order & Chat"
-        >
-          <MessageCircle className="w-4 h-4" />
-          <span className="hidden sm:inline">{lang === "bn" ? "হোয়াটসঅ্যাপ" : "WhatsApp"}</span>
-        </a>
+      {!isOpen && (
+        <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-3 no-print">
+          <motion.a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            whileHover={{ scale: 1.07 }}
+            whileTap={{ scale: 0.95 }}
+            className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-[#25D366] to-[#0E8C77] shadow-[0_18px_42px_-12px_rgba(18,140,126,0.75)] ring-1 ring-white/40 transition-shadow hover:shadow-[0_22px_52px_-12px_rgba(18,140,126,0.9)]"
+            title="WhatsApp Order & Chat"
+            aria-label="WhatsApp Order & Chat"
+          >
+            <span
+              className="absolute inset-0 rounded-full bg-[#25D366]/50 animate-ping opacity-30"
+              style={{ animationDuration: "2.8s" }}
+            />
+            <MessageCircle className="relative w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
+            <span className="pointer-events-none absolute right-full mr-3 hidden sm:flex items-center whitespace-nowrap rounded-full bg-[#0C0D10] text-white text-[12px] font-semibold px-3.5 py-1.5 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-lg">
+              {lang === "bn" ? "হোয়াটসঅ্যাপ" : "WhatsApp"}
+            </span>
+          </motion.a>
 
-        <motion.button
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.96 }}
-          onClick={() => setIsOpen(!isOpen)}
-          className="relative px-4 py-3 rounded-full bg-brand-primary text-white shadow-luxury-lg border border-white/15 flex items-center gap-2 transition-all"
-          aria-label="Toggle AI Assistant"
-        >
-          <Sparkles className="w-4 h-4 text-brand-accentBright" />
-          <span className="font-semibold text-xs tracking-wide hidden sm:inline">
-            {lang === "bn" ? "AI কনসিয়ার্জ" : "AI Concierge"}
-          </span>
-          <span className="w-2 h-2 bg-emerald-400 rounded-full" />
-        </motion.button>
-      </div>
+          <motion.button
+            whileHover={{ scale: 1.07 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={() => setIsOpen(!isOpen)}
+            className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center bg-brand-primary text-white shadow-luxury-lg ring-2 ring-brand-accent/40 border border-white/10 transition-all"
+            aria-label="Toggle AI Assistant"
+          >
+            <span className="absolute inset-0 rounded-full bg-brand-accent/25 blur-lg -z-10" />
+            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-brand-accentBright" strokeWidth={2} />
+            <span className="absolute top-1 right-1 w-3 h-3 bg-emerald-400 rounded-full ring-2 ring-brand-primary" />
+            <span className="pointer-events-none absolute right-full mr-3 hidden sm:flex items-center whitespace-nowrap rounded-full bg-[#0C0D10] text-white text-[12px] font-semibold px-3.5 py-1.5 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-lg">
+              {lang === "bn" ? "AI কনসিয়ার্জ" : "AI Concierge"}
+            </span>
+          </motion.button>
+        </div>
+      )}
 
       {/* Chat Modal */}
       <AnimatePresence>
@@ -154,7 +166,7 @@ export default function AIChatAssistant() {
                     <span>BIKRI BAZAR CONCIERGE</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   </h4>
-                  <p className="text-[10px] text-stone-300">
+                  <p className="text-[11px] text-stone-300">
                     {lang === "bn" ? "স্মার্ট শপিং অ্যাসিস্ট্যান্ট" : "AI Client Advisor"}
                   </p>
                 </div>
@@ -165,7 +177,7 @@ export default function AIChatAssistant() {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1.5 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-[10px] font-semibold flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1.5 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
                   title="Chat directly on WhatsApp"
                 >
                   <MessageCircle className="w-3 h-3" />
@@ -182,7 +194,7 @@ export default function AIChatAssistant() {
             </div>
 
             {/* Messages */}
-            <div className="flex-1 p-4 overflow-y-auto space-y-3 text-xs">
+            <div className="flex-1 p-4 overflow-y-auto space-y-3 text-[13px]">
               {messages.map((msg, i) => (
                 <div
                   key={i}
@@ -220,7 +232,7 @@ export default function AIChatAssistant() {
                 <button
                   key={idx}
                   onClick={() => handleSend(prompt)}
-                  className="px-3 py-1 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] hover:border-brand-primary text-[#0C0D10] text-[10px] font-medium whitespace-nowrap transition-colors"
+                  className="px-3 py-1 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] hover:border-brand-primary text-[#0C0D10] text-[11px] font-medium whitespace-nowrap transition-colors"
                 >
                   {prompt}
                 </button>
@@ -240,7 +252,7 @@ export default function AIChatAssistant() {
                 value={inputVal}
                 onChange={(e) => setInputVal(e.target.value)}
                 placeholder={lang === "bn" ? "যেকোনো কিছু লিখুন..." : "Ask concierge anything..."}
-                className="flex-1 px-4 py-2.5 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] text-xs focus:outline-none focus:border-brand-primary text-[#0C0D10]"
+                className="flex-1 px-4 py-2.5 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] text-[13px] focus:outline-none focus:border-brand-primary text-[#0C0D10]"
               />
               <button
                 type="submit"

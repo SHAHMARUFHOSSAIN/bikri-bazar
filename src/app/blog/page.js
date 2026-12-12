@@ -19,7 +19,7 @@ export default function BlogPage() {
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 flex-1 w-full space-y-8">
         <LuxuryBreadcrumb items={[{ label: lang === "bn" ? "জার্নাল ও ব্লগ" : "Editorial Journal" }]} />
         <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-brand-accent block">
+          <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accent block">
             BIKRI BAZAR JOURNAL
           </span>
           <h1 className="font-serif-luxury text-3xl sm:text-5xl font-semibold">
@@ -35,15 +35,15 @@ export default function BlogPage() {
               )}
               <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-brand-accent">{post.tags || "Editorial"}</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-brand-accent">{post.tags || "Editorial"}</span>
                   <h2 className="font-editorial text-xl font-bold text-brand-primary">
                     {lang === "bn" ? (post.titleBn || post.titleEn) : post.titleEn}
                   </h2>
-                  <p className="text-xs text-[#6E6D68] leading-relaxed">
+                  <p className="text-[13px] text-[#6E6D68] leading-relaxed">
                     {lang === "bn" ? (post.contentBn || post.contentEn) : post.contentEn}
                   </p>
                 </div>
-                <div className="text-[11px] text-[#6E6D68] pt-3 border-t border-[#E6E2D8]">
+                <div className="text-xs text-[#6E6D68] pt-3 border-t border-[#E6E2D8]">
                   By {post.authorName}
                 </div>
               </div>

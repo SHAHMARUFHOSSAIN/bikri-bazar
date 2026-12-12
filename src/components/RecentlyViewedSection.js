@@ -22,7 +22,7 @@ export default function RecentlyViewedSection() {
           rightElement={
             <Link
               href="/products"
-              className="text-xs font-semibold text-brand-primary hover:text-brand-accent flex items-center gap-1 group transition-colors"
+              className="text-[13px] font-semibold text-brand-primary hover:text-brand-accent flex items-center gap-1 group transition-colors"
             >
               <span>{lang === "bn" ? "আরও পণ্য খুঁজুন" : "Browse Collection"}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />

@@ -58,14 +58,14 @@ export default function ReturnsPolicyPage() {
         <LuxuryBreadcrumb items={[{ label: t("returns") }]} />
 
         <RevealSection className="text-center max-w-3xl mx-auto space-y-3">
-          <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.22em] text-brand-accent">
+          <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accent">
             <RotateCcw className="w-3.5 h-3.5" />
             <span>{lang === "bn" ? "গ্রাহকবান্ধব সেবা নীতি" : "CLIENT CARE POLICY"}</span>
           </span>
           <h1 className="font-serif-luxury text-3xl sm:text-5xl font-semibold text-[#0C0D10] tracking-tight">
             {lang === "bn" ? "৭ দিনের সহজ রিটার্ন ও এক্সচেঞ্জ পলিসি" : "7-Day Effortless Returns"}
           </h1>
-          <p className="text-xs sm:text-base text-[#6E6D68] leading-relaxed">
+          <p className="text-[13px] sm:text-base text-[#6E6D68] leading-relaxed">
             {lang === "bn"
               ? "বিক্রি বাজারে আপনার কেনাকাটা শতভাগ নিরাপদ ও ঝুঁকিমুক্ত। পণ্য পছন্দ না হলে বা সাইজে সমস্যা থাকলে সহজেই রিটার্ন বা এক্সচেঞ্জ করতে পারবেন।"
               : "Shop with complete confidence. If any item has a defect or size mismatch, we guarantee seamless returns and exchanges within 7 days."}
@@ -77,17 +77,17 @@ export default function ReturnsPolicyPage() {
             <StaggerItem key={idx}>
               <div className="bg-white p-6 rounded-3xl border border-[#E6E2D8] hover:border-brand-primary/35 transition-colors flex flex-col justify-between h-full">
                 <div>
-                  <span className="w-10 h-10 rounded-full bg-brand-primary text-brand-accentBright font-mono font-bold text-xs flex items-center justify-center mb-5">
+                  <span className="w-10 h-10 rounded-full bg-brand-primary text-brand-accentBright font-mono font-bold text-[13px] flex items-center justify-center mb-5">
                     {lang === "bn" ? st.num : st.numEn}
                   </span>
                   <h3 className="font-editorial text-base font-bold text-[#0C0D10] mb-2">
                     {st.title}
                   </h3>
-                  <p className="text-xs text-[#6E6D68] leading-relaxed">
+                  <p className="text-[13px] text-[#6E6D68] leading-relaxed">
                     {st.desc}
                   </p>
                 </div>
-                <div className="mt-5 pt-3 border-t border-[#E6E2D8] flex items-center gap-1.5 text-[11px] font-semibold text-[#153E2F]">
+                <div className="mt-5 pt-3 border-t border-[#E6E2D8] flex items-center gap-1.5 text-xs font-semibold text-[#153E2F]">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>{lang === "bn" ? "১০০% সমাধান" : "Guaranteed Resolution"}</span>
                 </div>
@@ -102,7 +102,7 @@ export default function ReturnsPolicyPage() {
             <span>{lang === "bn" ? "রিটার্ন বা এক্সচেঞ্জের শর্তাবলী" : "Return & Exchange Eligibility"}</span>
           </h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#6E6D68]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px] text-[#6E6D68]">
             <div className="p-4 bg-[#FAF9F6] border border-[#E6E2D8] rounded-2xl space-y-1">
               <strong className="text-[#0C0D10] block font-bold">
                 {lang === "bn" ? "১. মূল প্যাকেজিং ও ট্যাগ" : "1. Original Packaging"}
@@ -133,14 +133,14 @@ export default function ReturnsPolicyPage() {
           </div>
 
           <div className="pt-4 border-t border-[#E6E2D8] flex flex-col sm:flex-row items-center justify-between gap-4">
-            <span className="text-xs text-[#6E6D68] font-medium flex items-center gap-1.5">
+            <span className="text-[13px] text-[#6E6D68] font-medium flex items-center gap-1.5">
               <Phone className="w-4 h-4 text-brand-accent" />
               <span>{lang === "bn" ? "যেকোনো সহায়তায় কল করুন: 09612-000777" : "Concierge Hotline: 09612-000777"}</span>
             </span>
 
             <Link
               href="/contact"
-              className="px-7 py-3 rounded-full bg-brand-primary text-white text-xs font-semibold hover:bg-brand-primary/90 transition-all"
+              className="px-7 py-3 rounded-full bg-brand-primary text-white text-[13px] font-semibold hover:bg-brand-primary/90 transition-all"
             >
               {t("contactUs")}
             </Link>

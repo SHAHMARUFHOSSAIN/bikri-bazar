@@ -38,16 +38,18 @@ export default function FeaturedCurations({ products, onAddToCart, onQuickView }
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-w-0">
         {/* Editorial Brand-Primary Drop Header */}
         <RevealSection>
-          <div className="bg-brand-primary text-white rounded-2xl sm:rounded-3xl p-5 sm:p-8 shadow-luxury mb-6 sm:mb-9 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 relative overflow-hidden transition-colors duration-300">
-            <div className="space-y-1.5 sm:space-y-2 text-center lg:text-left relative z-10">
-              <div className="inline-flex items-center gap-2 text-brand-accentBright text-[10px] font-bold uppercase tracking-[0.22em]">
+          <div className="bg-brand-primary text-white rounded-3xl p-5 sm:p-9 shadow-premium-lg mb-6 sm:mb-9 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 relative overflow-hidden transition-colors duration-300">
+            {/* Ambient gold glow */}
+            <div className="aurora-glow -top-24 -right-10 w-72 h-72 opacity-70" />
+            <div className="space-y-2 text-center lg:text-left relative z-10">
+              <div className="inline-flex items-center gap-2 text-brand-accentBright text-[11px] font-bold uppercase tracking-[0.22em]">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>{t("flashSaleTitle")}</span>
               </div>
-              <h3 className="font-serif-luxury text-xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white">
+              <h3 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[2.4rem] font-semibold tracking-tight text-white">
                 {t("flashSaleSub")}
               </h3>
-              <p className="text-xs sm:text-sm text-stone-300 font-normal max-w-xl">
+              <p className="text-[13px] sm:text-sm text-stone-300 font-normal max-w-xl">
                 {t("flashSaleNote")}
               </p>
             </div>
@@ -89,7 +91,7 @@ export default function FeaturedCurations({ products, onAddToCart, onQuickView }
               />
               {/* Subtle Stock Allocation Bar */}
               <div className="mt-2.5 px-1">
-                <div className="flex justify-between text-[10px] font-medium text-[#6E6D68] mb-1">
+                <div className="flex justify-between text-[11px] font-medium text-[#6E6D68] mb-1">
                   <span className="text-[#0C0D10] font-semibold flex items-center gap-1">
                     <Zap className="w-3 h-3 text-brand-accent" />
                     {t("sellingFast")}
@@ -110,10 +112,10 @@ export default function FeaturedCurations({ products, onAddToCart, onQuickView }
         <div className="mt-10 text-center">
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-brand-primary hover:text-brand-accent transition-colors group"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:text-brand-accent transition-colors group"
           >
             <span>{lang === "bn" ? "সব ডিল ও কালেকশন দেখুন" : "View All Limited Drops"}</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </div>

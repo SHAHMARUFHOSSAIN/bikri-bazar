@@ -49,20 +49,20 @@ export default function WhyChooseUs() {
             const Icon = item.icon;
             return (
               <StaggerItem key={idx}>
-                <div className="bg-white p-7 rounded-3xl border border-[#E6E2D8] hover:border-brand-primary/40 hover:shadow-luxury transition-all group h-full flex flex-col justify-between">
+                <div className="bg-white p-7 rounded-3xl border border-[#E6E2D8] hover:border-brand-accent/40 hover:shadow-luxury-lg card-lift group h-full flex flex-col justify-between">
                   <div>
                     <div className="w-12 h-12 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] text-brand-primary flex items-center justify-center mb-6 group-hover:bg-brand-primary group-hover:text-brand-accentBright transition-all duration-300">
                       <Icon className="w-5 h-5" />
                     </div>
-                    <h3 className="font-editorial text-base font-bold text-[#0C0D10] mb-2">
+                    <h3 className="font-editorial text-lg font-bold text-[#0C0D10] mb-2">
                       {item.title}
                     </h3>
-                    <p className="text-xs text-[#6E6D68] leading-relaxed">
+                    <p className="text-sm text-[#6E6D68] leading-relaxed">
                       {item.desc}
                     </p>
                   </div>
-                  <div className="mt-6 pt-4 border-t border-[#E6E2D8] flex items-center gap-1.5 text-[11px] font-semibold text-brand-accent">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
+                  <div className="mt-6 pt-4 border-t border-[#E6E2D8] flex items-center gap-1.5 text-xs font-semibold text-brand-accent">
+                    <CheckCircle2 className="w-4 h-4" />
                     <span>{lang === "bn" ? "যাচাইকৃত সুবিধা" : "Verified Standard"}</span>
                   </div>
                 </div>

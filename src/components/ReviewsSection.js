@@ -57,16 +57,16 @@ export default function ReviewsSection() {
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {reviewsData.map((rev, idx) => (
             <StaggerItem key={idx}>
-              <div className="bg-[#FAF9F6] rounded-3xl p-7 border border-[#E6E2D8] hover:border-brand-primary/35 hover:shadow-luxury flex flex-col justify-between transition-all h-full">
+              <div className="bg-[#FAF9F6] rounded-3xl p-7 border border-[#E6E2D8] hover:border-brand-accent/40 hover:shadow-luxury-lg card-lift flex flex-col justify-between h-full">
                 <div>
                   <div className="flex items-center gap-1 text-brand-accent mb-4">
                     {[...Array(rev.rating || 5)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-brand-accent text-brand-accent" />
+                      <Star key={i} className="w-4 h-4 fill-brand-accent text-brand-accent" />
                     ))}
-                    <span className="text-[11px] font-bold text-[#0C0D10] ml-1.5">5.0</span>
+                    <span className="text-xs font-bold text-[#0C0D10] ml-1.5">5.0</span>
                   </div>
 
-                  <p className="font-serif-luxury text-lg sm:text-xl text-[#0C0D10] leading-relaxed mb-7">
+                  <p className="font-serif-luxury text-xl sm:text-[1.35rem] text-[#0C0D10] leading-relaxed mb-7">
                     &ldquo;{rev.quote}&rdquo;
                   </p>
                 </div>
@@ -79,11 +79,11 @@ export default function ReviewsSection() {
                     loading="lazy"
                   />
                   <div>
-                    <h4 className="font-semibold text-xs sm:text-sm text-[#0C0D10] flex items-center gap-1.5">
+                    <h4 className="font-semibold text-sm text-[#0C0D10] flex items-center gap-1.5">
                       <span>{rev.author}</span>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#153E2F]" />
+                      <CheckCircle2 className="w-4 h-4 text-[#153E2F]" />
                     </h4>
-                    <p className="text-[11px] text-[#6E6D68]">{rev.role} • {rev.location}</p>
+                    <p className="text-xs text-[#6E6D68]">{rev.role} • {rev.location}</p>
                   </div>
                 </div>
               </div>
