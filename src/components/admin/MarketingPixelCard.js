@@ -15,6 +15,9 @@ export default function MarketingPixelCard({ onToast }) {
     metaTestEventCode: "",
     fbDomainVerification: "",
     ga4MeasurementId: "",
+    tiktokPixelId: "",
+    tiktokAccessToken: "",
+    tiktokTestEventCode: "",
   });
 
   useEffect(() => {
@@ -29,6 +32,9 @@ export default function MarketingPixelCard({ onToast }) {
             metaTestEventCode: parsed.metaTestEventCode || "",
             fbDomainVerification: parsed.fbDomainVerification || "",
             ga4MeasurementId: parsed.ga4MeasurementId || "",
+            tiktokPixelId: parsed.tiktokPixelId || "",
+            tiktokAccessToken: parsed.tiktokAccessToken || "",
+            tiktokTestEventCode: parsed.tiktokTestEventCode || "",
           });
         }
       })
@@ -46,6 +52,9 @@ export default function MarketingPixelCard({ onToast }) {
         metaTestEventCode: tags.metaTestEventCode.trim(),
         fbDomainVerification: tags.fbDomainVerification.trim(),
         ga4MeasurementId: tags.ga4MeasurementId.trim(),
+        tiktokPixelId: tags.tiktokPixelId.trim(),
+        tiktokAccessToken: tags.tiktokAccessToken.trim(),
+        tiktokTestEventCode: tags.tiktokTestEventCode.trim(),
       };
       const res = await fetch("/api/cms", {
         method: "POST",
@@ -57,7 +66,7 @@ export default function MarketingPixelCard({ onToast }) {
       });
       if (res.ok) {
         await refreshCMS?.();
-        onToast?.("Meta Pixel & Tracking settings saved to MySQL", "success");
+        onToast?.("Meta, TikTok & GA4 Tracking settings saved to MySQL", "success");
       } else {
         const d = await res.json().catch(() => ({}));
         onToast?.(d.error || "Failed to save tracking settings", "error");
@@ -74,20 +83,20 @@ export default function MarketingPixelCard({ onToast }) {
   return (
     <form
       onSubmit={handleSave}
-      className="bg-white dark:bg-[#16181D] p-6 rounded-3xl border space-y-4 text-xs"
+      className="bg-white dark:bg-[#16181D] p-6 rounded-3xl border space-y-5 text-xs"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-editorial text-base font-bold flex items-center gap-2">
             <Activity className="w-4 h-4 text-brand-accent" />
-            <span>Meta (Facebook) Pixel, Conversions API & Domain Verification</span>
+            <span>Meta Pixel, TikTok Pixel & Server Events API</span>
           </h3>
           <p className="text-[#6E6D68] mt-0.5">
             Automatically fires <code className="font-mono">PageView</code>,{" "}
             <code className="font-mono">ViewContent</code>,{" "}
             <code className="font-mono">AddToCart</code>,{" "}
             <code className="font-mono">InitiateCheckout</code>, and{" "}
-            <code className="font-mono">Purchase</code> (with server-side CAPI deduplication).
+            <code className="font-mono">Purchase / CompletePayment</code> (with server-side deduplication).
           </p>
         </div>
         <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold border border-emerald-200 dark:border-emerald-800">
@@ -101,7 +110,7 @@ export default function MarketingPixelCard({ onToast }) {
           <label className="font-semibold block mb-1">Meta Pixel / Dataset ID</label>
           <input
             type="text"
-            placeholder="e.g. 123456789012345"
+            placeholder="e.g. 1678600420478216"
             value={tags.metaPixelId}
             onChange={(e) => setTags({ ...tags, metaPixelId: e.target.value })}
             className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
@@ -165,11 +174,60 @@ export default function MarketingPixelCard({ onToast }) {
         </div>
       </div>
 
+      {/* TikTok Ads Pixel & Events API Section */}
+      <div className="pt-4 border-t space-y-3">
+        <div>
+          <h4 className="font-bold text-sm text-[#0C0D10] dark:text-white">
+            TikTok Ads Pixel & Events API (CompletePayment Tracking)
+          </h4>
+          <p className="text-[11px] text-[#6E6D68]">
+            Paste your TikTok Pixel ID & optional Events API token from TikTok Ads Manager → Tools → Events → Web Events.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <div>
+            <label className="font-semibold block mb-1">TikTok Pixel ID</label>
+            <input
+              type="text"
+              placeholder="e.g. CXXXXXXXXXXXXXXX"
+              value={tags.tiktokPixelId}
+              onChange={(e) => setTags({ ...tags, tiktokPixelId: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="font-semibold block mb-1">
+              TikTok Events API Token <span className="font-normal text-[#6E6D68]">(Optional CAPI)</span>
+            </label>
+            <input
+              type="password"
+              placeholder="TikTok Access Token"
+              value={tags.tiktokAccessToken}
+              onChange={(e) => setTags({ ...tags, tiktokAccessToken: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="font-semibold block mb-1">
+              TikTok Test Event Code <span className="font-normal text-[#6E6D68]">(Clear after testing)</span>
+            </label>
+            <input
+              type="text"
+              placeholder="e.g. TEST9988"
+              value={tags.tiktokTestEventCode}
+              onChange={(e) => setTags({ ...tags, tiktokTestEventCode: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t">
         <span className="text-[11px] text-[#6E6D68]">
-          Note: For instant FB domain check on SSR HTML, you can also set{" "}
-          <code className="font-mono">NEXT_PUBLIC_FB_DOMAIN_VERIFICATION</code> in{" "}
-          <code className="font-mono">.env</code> or verify via DNS TXT.
+          Note: Remember to clear Test Event Codes once Meta & TikTok test events verify cleanly.
         </span>
         <button
           type="submit"
@@ -177,7 +235,7 @@ export default function MarketingPixelCard({ onToast }) {
           className="px-6 py-2.5 rounded-full bg-brand-primary text-white font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
         >
           <Check className="w-4 h-4 text-brand-accentBright" />
-          <span>{saving ? "Saving..." : "Save Pixel & CAPI Settings"}</span>
+          <span>{saving ? "Saving..." : "Save All Pixel & API Settings"}</span>
         </button>
       </div>
     </form>

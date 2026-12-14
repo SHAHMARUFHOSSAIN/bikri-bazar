@@ -3,7 +3,7 @@ import prisma from "@/lib/server/prisma";
 import { getSessionUser, requireStaffPermission } from "@/lib/server/auth";
 import { formatOrderDto, roundMoney } from "@/lib/server/formatters";
 import { sanitizeText, checkRateLimit, getClientIp, logAdminActivity } from "@/lib/server/security";
-import { sendMetaCapiPurchase } from "@/lib/server/metaCapi";
+import { sendMetaCapiPurchase, sendTikTokCapiPurchase } from "@/lib/server/metaCapi";
 
 export async function GET(req) {
   try {
@@ -350,6 +350,16 @@ export async function POST(req) {
       userAgent: req.headers.get("user-agent") || undefined,
       fbp: sanitizeText(body.fbp, 120) || undefined,
       fbc: sanitizeText(body.fbc, 200) || undefined,
+    });
+
+    void sendTikTokCapiPurchase({
+      settings,
+      order: createdOrder,
+      eventId: sanitizeText(body.eventId, 100) || createdOrder.orderNumber,
+      eventSourceUrl: sanitizeText(body.eventSourceUrl, 500) || req.headers.get("referer") || undefined,
+      clientIp: ip,
+      userAgent: req.headers.get("user-agent") || undefined,
+      ttp: sanitizeText(body.ttp, 200) || undefined,
     });
 
     return NextResponse.json({ order: formatOrderDto(createdOrder) }, { status: 201 });

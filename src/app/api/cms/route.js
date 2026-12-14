@@ -47,7 +47,13 @@ export async function GET() {
         try {
           const parsed = JSON.parse(publicTagsJson);
           if (parsed && typeof parsed === "object") {
-            const { metaCapiToken, metaTestEventCode, ...publicTags } = parsed;
+            const {
+              metaCapiToken,
+              metaTestEventCode,
+              tiktokAccessToken,
+              tiktokTestEventCode,
+              ...publicTags
+            } = parsed;
             publicTagsJson = JSON.stringify(publicTags);
           }
         } catch {}

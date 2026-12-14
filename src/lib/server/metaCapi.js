@@ -110,3 +110,82 @@ export async function sendMetaCapiPurchase({
     return false;
   }
 }
+
+/**
+ * Dispatches a server-side CompletePayment event to TikTok Events API v1.3
+ * using the same eventId as browser TikTok Pixel for deduplication.
+ */
+export async function sendTikTokCapiPurchase({
+  settings,
+  order,
+  eventId,
+  eventSourceUrl,
+  clientIp,
+  userAgent,
+  ttp,
+}) {
+  try {
+    const tags = parseTags(settings?.marketingTagsJson);
+    const pixelCode = String(tags.tiktokPixelId || "").trim();
+    const accessToken = String(tags.tiktokAccessToken || "").trim();
+    const testEventCode = String(tags.tiktokTestEventCode || "").trim();
+    if (!pixelCode || !accessToken || !order) return false;
+
+    const normPhone = normalizeBdPhone(order.customerPhone);
+    const phoneHash = normPhone ? sha256Lower(`+${normPhone}`) : undefined;
+    const emailHash = order.customerEmail ? sha256Lower(order.customerEmail) : undefined;
+    const items = Array.isArray(order.items) ? order.items : [];
+
+    const payload = {
+      event_source: "web",
+      event_source_id: pixelCode,
+      ...(testEventCode ? { test_event_code: testEventCode } : {}),
+      data: [
+        {
+          event: "CompletePayment",
+          event_time: Math.floor(Date.now() / 1000),
+          event_id: eventId || order.orderNumber,
+          user: {
+            ...(phoneHash ? { phone: phoneHash } : {}),
+            ...(emailHash ? { email: emailHash } : {}),
+            ...(clientIp ? { ip: clientIp } : {}),
+            ...(userAgent ? { user_agent: userAgent } : {}),
+            ...(ttp ? { ttp } : {}),
+          },
+          ...(eventSourceUrl ? { page: { url: eventSourceUrl } } : {}),
+          properties: {
+            currency: "BDT",
+            value: Number(order.total || 0),
+            order_id: order.orderNumber,
+            content_type: "product",
+            contents: items.map((i) => ({
+              content_id: String(i.productId || i.sku || ""),
+              content_name: i.productName || undefined,
+              quantity: Number(i.quantity || 1),
+              price: Number(i.unitPrice || 0),
+            })),
+          },
+        },
+      ],
+    };
+
+    const res = await fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Token": accessToken,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text().catch(() => "");
+      console.warn("TikTok Events API error:", res.status, errText);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn("TikTok Events API dispatch warning:", err?.message || err);
+    return false;
+  }
+}

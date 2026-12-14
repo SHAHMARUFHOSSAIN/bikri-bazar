@@ -143,7 +143,7 @@ export default function CartDrawer({
 
     setIsSubmitting(true);
     const eventId = generateEventId("purchase");
-    const { fbp, fbc } = getMetaBrowserCookies();
+    const { fbp, fbc, ttp } = getMetaBrowserCookies();
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -160,6 +160,7 @@ export default function CartDrawer({
           eventId,
           fbp,
           fbc,
+          ttp,
           eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
           items: cart.map((i) => ({
             productId: i.id,
