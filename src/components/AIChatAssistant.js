@@ -33,75 +33,82 @@ export default function AIChatAssistant() {
     {
       sender: "bot",
       text: initialBotMessage,
-      time: "Just now"
-    }
+      time: "Just now",
+    },
   ]);
+  const [isTyping, setIsTyping] = useState(false);
 
   const quickPrompts = lang === "bn" ? [
     "আজকের সেরা অফার দেখান",
     "ডেলিভারি চার্জ ও সময় কত?",
     "অর্ডার কীভাবে ট্র্যাক করব?",
-    "ক্যাশ অন ডেলিভারি সুবিধা আছে?"
+    "ক্যাশ অন ডেলিভারি সুবিধা আছে?",
   ] : [
     "Today's curated deals",
     "Delivery fee & timeline",
     "How to track my order",
-    "Cash on Delivery policy"
+    "Cash on Delivery policy",
   ];
 
-  const handleSend = (userText) => {
-    const textToSend = userText || inputVal;
-    if (!textToSend.trim()) return;
+  const handleSend = async (userText) => {
+    const textToSend = (userText || inputVal).trim();
+    if (!textToSend || isTyping) return;
 
     const userMsg = {
       sender: "user",
       text: textToSend,
-      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
     setInputVal("");
+    setIsTyping(true);
 
-    setTimeout(() => {
-      let botReply = "";
-      const lower = textToSend.toLowerCase();
-
-      if (lower.includes("ডিল") || lower.includes("deal") || lower.includes("offer") || lower.includes("অফার")) {
-        botReply = lang === "bn"
-          ? "আজকের সেরা অফার: Ultra T900 Pro Max স্মার্টওয়াচ মাত্র ৳১,৪৫০ এবং পিওর সুন্দরবনের খলিশা মধু মাত্র ৳৯৫০! কুপন কোড 'BIKRI10' ব্যবহার করে আরো ১০% বিশেষ ছাড় পান।"
-          : "Featured Drops: Ultra T900 Pro Max Smartwatch at ৳1,450 and Pure Sundarban Wild Honey at ৳950. Apply code 'BIKRI10' for 10% OFF.";
-      } else if (lower.includes("ডেলিভারি") || lower.includes("delivery") || lower.includes("charge") || lower.includes("চার্জ")) {
-        botReply = lang === "bn"
-          ? "ঢাকা সিটির ভেতরে ডেলিভারি চার্জ মাত্র ৳৬০ (২৪-৪৮ ঘণ্টায় ডেলিভারি) এবং ঢাকার বাইরে ৳১২০ (২-৩ কার্যদিবস)। ৳১,৫০০+ অর্ডারে ফ্রি ডেলিভারি!"
-          : "Inside Dhaka ৳60 (24–48h) and Nationwide outside Dhaka ৳120 (2–3 business days). Complimentary delivery on orders of ৳1,500+.";
-      } else if (lower.includes("ট্র্যাক") || lower.includes("track") || lower.includes("অর্ডার") || lower.includes("order")) {
-        botReply = lang === "bn"
-          ? "আপনার অর্ডার ট্র্যাক করতে উপরের মেনু থেকে 'Track Order' পেজে গিয়ে অর্ডার আইডি (যেমন: BB-2041) অথবা মোবাইল নম্বর দিন।"
-          : "Visit our Track Order page from the header and enter your Order ID (e.g. BB-2041) or mobile number for real-time courier updates.";
-      } else if (lower.includes("ক্যাশ") || lower.includes("cod") || lower.includes("পেমেন্ট") || lower.includes("payment")) {
-        botReply = lang === "bn"
-          ? "বিক্রি বাজারে ১০০% ওপেন-বক্স ক্যাশ অন ডেলিভারি সুবিধা রয়েছে। পাশাপাশি বিকাশ, নগদ ও কার্ডেও পেমেন্ট করতে পারবেন।"
-          : "Open-box Cash on Delivery is available across 64 districts, alongside bKash, Nagad, Rocket, and Visa/Mastercard.";
-      } else {
-        botReply = lang === "bn"
-          ? `ধন্যবাদ! আমাদের হটলাইন ${hotlineDisplay} অথবা নিচের/উপরের WhatsApp বাটনে ক্লিক করে সরাসরি মেসেজ করতে পারেন।`
-          : `Thank you for reaching out! You can reach our concierge hotline at ${hotlineDisplay} or message us directly on WhatsApp anytime.`;
-      }
-
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: textToSend,
+          lang,
+          history: nextMessages.slice(-6),
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const reply =
+        data?.reply ||
+        (lang === "bn"
+          ? `ধন্যবাদ! দ্রুত সহায়তার জন্য হটলাইন ${hotlineDisplay} বা WhatsApp-এ মেসেজ করতে পারেন।`
+          : `Thank you! Reach our hotline ${hotlineDisplay} or message us directly on WhatsApp.`);
       setMessages((prev) => [
         ...prev,
         {
           sender: "bot",
-          text: botReply,
-          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-        }
+          text: reply,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
       ]);
-    }, 550);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          sender: "bot",
+          text:
+            lang === "bn"
+              ? `দুঃখিত, সাময়িক সংযোগ সমস্যা হয়েছে। সরাসরি WhatsApp-এ মেসেজ করুন অথবা কল করুন ${hotlineDisplay}।`
+              : `Connection hiccup. Please message us on WhatsApp or call ${hotlineDisplay}.`,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
+    } finally {
+      setIsTyping(false);
+    }
   };
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isOpen]);
+  }, [messages, isOpen, isTyping]);
 
   return (
     <>
@@ -206,13 +213,31 @@ export default function AIChatAssistant() {
                     </div>
                   )}
                   <div
-                    className={`max-w-[80%] p-3.5 rounded-2xl leading-relaxed ${
+                    className={`max-w-[82%] p-3.5 rounded-2xl leading-relaxed ${
                       msg.sender === "user"
                         ? "bg-brand-primary text-white rounded-br-none"
                         : "bg-white text-[#0C0D10] border border-[#E6E2D8] rounded-bl-none"
                     }`}
                   >
-                    <p>{msg.text}</p>
+                    <div className="whitespace-pre-line break-words">
+                      {String(msg.text || "")
+                        .split(/(https?:\/\/[^\s]+)/g)
+                        .map((part, idx) =>
+                          /^https?:\/\//.test(part) ? (
+                            <a
+                              key={idx}
+                              href={part}
+                              className={`underline font-semibold ${
+                                msg.sender === "user" ? "text-emerald-200" : "text-emerald-700"
+                              }`}
+                            >
+                              {part}
+                            </a>
+                          ) : (
+                            <span key={idx}>{part}</span>
+                          )
+                        )}
+                    </div>
                     <span
                       className={`text-[9px] block text-right mt-1 ${
                         msg.sender === "user" ? "text-stone-300" : "text-[#6E6D68]"
@@ -223,6 +248,16 @@ export default function AIChatAssistant() {
                   </div>
                 </div>
               ))}
+              {isTyping && (
+                <div className="flex gap-2 justify-start">
+                  <div className="w-6 h-6 rounded-full bg-brand-primary text-brand-accentBright flex items-center justify-center shrink-0 mt-0.5">
+                    <Bot className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="px-4 py-2.5 rounded-2xl bg-white border border-[#E6E2D8] text-xs text-[#6E6D68] animate-pulse">
+                    {lang === "bn" ? "টাইপ করছে..." : "Typing..."}
+                  </div>
+                </div>
+              )}
               <div ref={messagesEndRef} />
             </div>
 

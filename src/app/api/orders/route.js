@@ -4,6 +4,7 @@ import { getSessionUser, requireStaffPermission } from "@/lib/server/auth";
 import { formatOrderDto, roundMoney } from "@/lib/server/formatters";
 import { sanitizeText, checkRateLimit, getClientIp, logAdminActivity } from "@/lib/server/security";
 import { sendMetaCapiPurchase, sendTikTokCapiPurchase } from "@/lib/server/metaCapi";
+import { bookOrderWithCourier, parseCourierConfig } from "@/lib/server/courierBooking";
 
 export async function GET(req) {
   try {
@@ -418,7 +419,32 @@ export async function POST(req) {
       } catch {}
     })();
 
-    return NextResponse.json({ order: formatOrderDto(createdOrder) }, { status: 201 });
+    // Auto-book with Steadfast immediately on checkout if admin enabled ON_ORDER mode
+    let responseOrder = createdOrder;
+    try {
+      const sfCfg = await prisma.courierPartnerConfig.findUnique({ where: { code: "STEADFAST" } });
+      const sfMeta = parseCourierConfig(sfCfg?.configJson);
+      if (sfCfg?.isEnabled && !sfCfg?.isSandbox && sfMeta.autoBookMode === "ON_ORDER") {
+        const booked = await bookOrderWithCourier({
+          orderIdOrNumber: createdOrder.id,
+          courierCode: "STEADFAST",
+          userId: null,
+          targetStatus: "CONFIRMED",
+          allowSandbox: false,
+        });
+        if (booked?.bookedLive) {
+          const refreshed = await prisma.order.findUnique({
+            where: { id: createdOrder.id },
+            include: { items: true, statusHistory: true, transactions: true, shipments: true },
+          });
+          if (refreshed) responseOrder = refreshed;
+        }
+      }
+    } catch (sfErr) {
+      console.warn("Steadfast ON_ORDER auto-book skipped/failed:", sfErr?.message);
+    }
+
+    return NextResponse.json({ order: formatOrderDto(responseOrder) }, { status: 201 });
   } catch (err) {
     console.error("POST /api/orders error:", err);
     return NextResponse.json({ error: err?.message || "Order placement failed." }, { status: 400 });

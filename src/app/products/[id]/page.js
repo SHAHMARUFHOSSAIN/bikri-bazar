@@ -616,31 +616,31 @@ export default function ProductDetailPage() {
                   whileHover={isOutOfStock ? undefined : { y: -1 }}
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  className="btn-sheen relative w-full h-14 sm:h-16 px-5 sm:px-6 rounded-2xl overflow-hidden text-white font-bold text-[13px] sm:text-[15px] flex items-center justify-between gap-3 border border-brand-accent/30 bg-gradient-to-r from-[#0C0D10] via-[#171922] to-[#0C0D10] shadow-[0_20px_45px_-20px_rgba(181,141,61,0.75)] hover:shadow-[0_24px_55px_-18px_rgba(181,141,61,0.9)] transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="btn-sheen relative w-full h-14 sm:h-16 px-5 sm:px-6 rounded-2xl overflow-hidden text-white font-bold text-[13px] sm:text-[15px] flex items-center justify-between gap-3 border border-emerald-400/50 bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] shadow-[0_18px_40px_-14px_rgba(5,150,105,0.7)] hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
                   <span className="relative z-10 flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-full bg-brand-accent/15 border border-brand-accent/30 flex items-center justify-center shrink-0">
-                      <Zap className="w-4 h-4 text-brand-accentBright" />
+                    <span className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                      <Zap className="w-4 h-4 text-white" />
                     </span>
                     <span className="flex flex-col items-start leading-tight text-left">
                       <span>
                         {isOutOfStock
                           ? (lang === "bn" ? "এই মুহূর্তে স্টক নেই" : "Currently Unavailable")
-                          : (lang === "bn" ? "এখনই অর্ডার করুন" : "Buy Now")}
+                          : (lang === "bn" ? "এখনই অর্ডার করুন • Buy Now" : "Buy Now • Order Instantly")}
                       </span>
                       {!isOutOfStock && (
-                        <span className="text-[10px] sm:text-[11px] font-medium text-white/55 tracking-wide">
-                          {lang === "bn" ? "এক্সপ্রেস চেকআউট • দ্রুত ডেলিভারি" : "Express Checkout • Fast Delivery"}
+                        <span className="text-[10px] sm:text-[11px] font-medium text-emerald-100 tracking-wide">
+                          {lang === "bn" ? "ক্লিক করলেই চেকআউট • ক্যাশ অন ডেলিভারি" : "Express Checkout • Cash on Delivery"}
                         </span>
                       )}
                     </span>
                   </span>
                   {!isOutOfStock && (
                     <span className="relative z-10 flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 sm:px-3 py-1 rounded-lg bg-brand-accent/20 border border-brand-accent/35 text-brand-accentBright font-extrabold text-[13px] sm:text-sm tabular-nums">
+                      <span className="px-2.5 sm:px-3 py-1 rounded-lg bg-white text-[#047857] font-extrabold text-[13px] sm:text-sm tabular-nums shadow-xs">
                         {formatMoney(activePrice * quantity)}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-brand-accentBright group-hover:translate-x-1 transition-transform" />
+                      <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
                     </span>
                   )}
                 </motion.button>

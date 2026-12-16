@@ -71,11 +71,22 @@ export default function OrdersEnterpriseManager({ onToast }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status }),
     });
+    const json = await res.json().catch(() => ({}));
     if (res.ok) {
-      const json = await res.json();
-      onToast?.(`Order ${orderNumber} updated to ${status}`, "success");
+      if (json.courierAutoBooked) {
+        onToast?.(
+          `Confirmed & Auto-Booked Steadfast! Tracking: ${json.courierAutoBooked.trackingNumber}`,
+          "success"
+        );
+      } else if (json.courierWarning) {
+        onToast?.(`Order updated to ${status}, but Steadfast warning: ${json.courierWarning}`, "error");
+      } else {
+        onToast?.(`Order ${orderNumber} updated to ${status}`, "success");
+      }
       if (detailOrder?.orderNumber === orderNumber) setDetailOrder(json.order);
       loadOrders();
+    } else {
+      onToast?.(json.error || "Failed to update status", "error");
     }
   };
 
@@ -91,7 +102,10 @@ export default function OrdersEnterpriseManager({ onToast }) {
     });
     const data = await res.json();
     if (res.ok) {
-      onToast?.(`Booked ${courierCode}: Tracking ${data.shipment.trackingNumber}`, "success");
+      onToast?.(
+        `${data.bookedLive ? "LIVE " : ""}Booked ${courierCode}: Tracking ${data.trackingNumber || data.shipment?.trackingNumber}`,
+        "success"
+      );
       loadOrders();
     } else {
       onToast?.(data.error || "Courier booking failed", "error");

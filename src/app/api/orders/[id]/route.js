@@ -3,6 +3,7 @@ import prisma from "@/lib/server/prisma";
 import { getSessionUser, requireStaffPermission } from "@/lib/server/auth";
 import { formatOrderDto, roundMoney } from "@/lib/server/formatters";
 import { sanitizeText, logAdminActivity, getClientIp } from "@/lib/server/security";
+import { bookOrderWithCourier, parseCourierConfig } from "@/lib/server/courierBooking";
 
 export async function GET(_req, { params }) {
   try {
@@ -281,7 +282,52 @@ export async function PATCH(req, { params }) {
       ipAddress: getClientIp(req),
     });
 
-    return NextResponse.json({ order: formatOrderDto(updated) });
+    let finalOrder = updated;
+    let courierAutoBooked = null;
+    let courierWarning = null;
+
+    if (nextStatus === "CONFIRMED" && order.status !== "CONFIRMED" && !updated.trackingNumber) {
+      try {
+        const sfCfg = await prisma.courierPartnerConfig.findUnique({ where: { code: "STEADFAST" } });
+        const sfMeta = parseCourierConfig(sfCfg?.configJson);
+        if (sfCfg?.isEnabled && !sfCfg?.isSandbox && sfMeta.autoBookMode === "ON_CONFIRM") {
+          const booked = await bookOrderWithCourier({
+            orderIdOrNumber: updated.id,
+            courierCode: "STEADFAST",
+            userId: sessionUser?.id || null,
+            targetStatus: "CONFIRMED",
+            allowSandbox: false,
+          });
+          if (booked?.bookedLive) {
+            courierAutoBooked = {
+              courier: booked.courierName,
+              trackingNumber: booked.trackingNumber,
+              consignmentId: booked.consignmentId,
+            };
+            const refreshed = await prisma.order.findUnique({
+              where: { id: updated.id },
+              include: {
+                items: true,
+                statusHistory: { orderBy: { createdAt: "asc" } },
+                notes: { orderBy: { createdAt: "desc" } },
+                transactions: true,
+                refunds: true,
+                shipments: true,
+              },
+            });
+            if (refreshed) finalOrder = refreshed;
+          }
+        }
+      } catch (sfErr) {
+        courierWarning = sfErr?.message || "Steadfast auto-booking failed.";
+      }
+    }
+
+    return NextResponse.json({
+      order: formatOrderDto(finalOrder),
+      courierAutoBooked,
+      courierWarning,
+    });
   } catch (err) {
     console.error("PATCH /api/orders/[id] error:", err);
     return NextResponse.json({ error: "Failed to update order." }, { status: 500 });

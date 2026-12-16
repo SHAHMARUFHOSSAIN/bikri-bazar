@@ -781,28 +781,38 @@ export default function CheckoutPage() {
 
                   <motion.button
                     type="button"
-                    whileTap={{ scale: 0.99 }}
+                    whileTap={{ scale: 0.985 }}
+                    whileHover={{ y: -1 }}
                     disabled={isSubmitting}
                     onClick={handlePlaceOrder}
-                    className="w-full h-12 sm:h-[52px] px-5 rounded-xl bg-brand-primary hover:bg-brand-primary/95 disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-[13px] sm:text-sm flex items-center justify-between gap-3 shadow-sm transition-all group"
+                    className="btn-sheen relative w-full h-14 px-5 rounded-2xl overflow-hidden bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-[15px] flex items-center justify-between gap-3 shadow-[0_14px_34px_-8px_rgba(5,150,105,0.65)] ring-2 ring-emerald-400/40 transition-all group"
                   >
-                    <span className="flex items-center gap-2">
-                      <Lock className="w-4 h-4 text-brand-accentBright shrink-0" />
-                      <span>
-                        {isSubmitting
-                          ? lang === "bn"
-                            ? "অর্ডার প্রসেস হচ্ছে..."
-                            : "Processing Order..."
-                          : lang === "bn"
-                          ? "অর্ডার নিশ্চিত করুন"
-                          : "Confirm & Place Order"}
+                    <span className="flex items-center gap-2.5">
+                      <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                      </span>
+                      <span className="flex flex-col items-start leading-tight text-left">
+                        <span>
+                          {isSubmitting
+                            ? lang === "bn"
+                              ? "অর্ডার প্রসেস হচ্ছে..."
+                              : "Processing Order..."
+                            : lang === "bn"
+                            ? "এখনই অর্ডার কনফার্ম করুন"
+                            : "Confirm Order • Buy Now"}
+                        </span>
+                        {!isSubmitting && (
+                          <span className="text-[10px] font-medium text-emerald-100">
+                            {lang === "bn" ? "ক্লিক করেই অর্ডার সম্পন্ন করুন" : "Click to complete your order"}
+                          </span>
+                        )}
                       </span>
                     </span>
                     <span className="flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 py-0.5 rounded-lg bg-white/10 text-brand-accentBright font-bold text-[13px] tabular-nums">
+                      <span className="px-3 py-1 rounded-xl bg-white text-[#047857] font-extrabold text-[13px] tabular-nums shadow-xs">
                         {formatMoney(grandTotal)}
                       </span>
-                      <ArrowRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform" />
+                      <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
                     </span>
                   </motion.button>
 
@@ -837,18 +847,19 @@ export default function CheckoutPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handlePlaceOrder}
-              className="flex-1 max-w-[230px] h-11 px-4 rounded-xl bg-brand-primary hover:bg-brand-primary/95 disabled:opacity-60 text-white font-semibold text-[13px] flex items-center justify-center gap-2 shadow-sm transition-all"
+              className="flex-1 max-w-[240px] h-12 px-4 rounded-xl bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] hover:brightness-110 disabled:opacity-60 text-white font-bold text-[13px] flex items-center justify-center gap-2 shadow-[0_10px_25px_-6px_rgba(5,150,105,0.65)] ring-1 ring-emerald-400/50 transition-all"
             >
-              <Lock className="w-3.5 h-3.5 text-brand-accentBright shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
               <span>
                 {isSubmitting
                   ? lang === "bn"
                     ? "অপেক্ষা করুন..."
                     : "Processing..."
                   : lang === "bn"
-                  ? "অর্ডার নিশ্চিত করুন"
-                  : "Place Order"}
+                  ? "অর্ডার কনফার্ম করুন"
+                  : "Buy Now • Order"}
               </span>
+              <ArrowRight className="w-3.5 h-3.5 text-white shrink-0" />
             </button>
           </div>
         </div>

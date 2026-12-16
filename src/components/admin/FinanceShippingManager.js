@@ -12,6 +12,17 @@ export default function FinanceShippingManager({ initialSection = "payments", on
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [expenseForm, setExpenseForm] = useState({ title: "", category: "MARKETING", amount: "", notes: "" });
+  const [sfConfig, setSfConfig] = useState({
+    apiKey: "",
+    secretKey: "",
+    isSandbox: true,
+    isEnabled: true,
+    autoBookMode: "OFF",
+    defaultNote: "",
+    hasCredentials: false,
+    apiKeyPreview: "",
+  });
+  const [savingSf, setSavingSf] = useState(false);
 
   useEffect(() => {
     setSection(initialSection);
@@ -23,7 +34,22 @@ export default function FinanceShippingManager({ initialSection = "payments", on
       if (res.ok) setPayData(await res.json());
     } else if (section === "shipping") {
       const res = await fetch("/api/shipping?scope=admin");
-      if (res.ok) setShipData(await res.json());
+      if (res.ok) {
+        const json = await res.json();
+        setShipData(json);
+        const sf = (json.couriers || []).find((c) => c.code === "STEADFAST");
+        if (sf) {
+          setSfConfig((prev) => ({
+            ...prev,
+            isSandbox: Boolean(sf.isSandbox),
+            isEnabled: Boolean(sf.isEnabled),
+            autoBookMode: sf.configMeta?.autoBookMode || "OFF",
+            defaultNote: sf.configMeta?.defaultNote || "",
+            hasCredentials: Boolean(sf.configMeta?.hasApiKey && sf.configMeta?.hasSecretKey),
+            apiKeyPreview: sf.configMeta?.apiKeyPreview || "",
+          }));
+        }
+      }
     } else if (section === "reports") {
       const qs = new URLSearchParams();
       if (dateFrom) qs.set("from", dateFrom);
@@ -201,13 +227,148 @@ export default function FinanceShippingManager({ initialSection = "payments", on
               <div key={c.id} className="p-5 rounded-3xl bg-white dark:bg-[#16181D] border space-y-1 text-xs">
                 <div className="flex justify-between font-bold text-sm">
                   <span>{c.name}</span>
-                  <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">{c.isSandbox ? "Sandbox" : "Live"}</span>
+                  <span className={`text-[10px] px-2 py-0.5 rounded font-bold ${c.isSandbox ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800"}`}>
+                    {c.isSandbox ? "Sandbox" : "Live API"}
+                  </span>
                 </div>
                 <div className="text-[#6E6D68]">{c.nameBn} • {c.hotline}</div>
                 <div className="text-[11px] text-[#6E6D68]">{c.tagline}</div>
               </div>
             ))}
           </div>
+
+          {/* Steadfast Courier Live API & Auto-Book Configuration */}
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setSavingSf(true);
+              try {
+                const res = await fetch("/api/shipping", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    action: "save_courier_config",
+                    code: "STEADFAST",
+                    apiKey: sfConfig.apiKey,
+                    secretKey: sfConfig.secretKey,
+                    isSandbox: sfConfig.isSandbox,
+                    isEnabled: sfConfig.isEnabled,
+                    autoBookMode: sfConfig.autoBookMode,
+                    defaultNote: sfConfig.defaultNote,
+                  }),
+                });
+                const json = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  setSfConfig((prev) => ({ ...prev, apiKey: "", secretKey: "" }));
+                  onToast?.("Steadfast API & Auto-Booking settings saved!", "success");
+                  loadData();
+                } else {
+                  onToast?.(json.error || "Failed to save Steadfast settings", "error");
+                }
+              } finally {
+                setSavingSf(false);
+              }
+            }}
+            className="bg-white dark:bg-[#16181D] rounded-3xl p-6 border border-[#E6E2D8] dark:border-white/10 space-y-4 text-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E6E2D8] dark:border-white/10">
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-brand-accent block">
+                  PACKZY API V1 • AUTO PARCEL ENTRY
+                </span>
+                <h3 className="font-editorial text-base font-bold">
+                  Steadfast Courier Live Auto-Booking Settings
+                </h3>
+                <p className="text-[11px] text-[#6E6D68] mt-0.5">
+                  Paste your Api-Key & Secret-Key from Steadfast Merchant Portal (portal.packzy.com / steadfast.com.bd → API) to auto-create parcels.
+                </p>
+              </div>
+              <span
+                className={`px-3 py-1 rounded-full text-[11px] font-bold border ${
+                  !sfConfig.isSandbox && sfConfig.hasCredentials
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-amber-50 text-amber-800 border-amber-200"
+                }`}
+              >
+                {!sfConfig.isSandbox && sfConfig.hasCredentials
+                  ? `LIVE (${sfConfig.autoBookMode})`
+                  : sfConfig.hasCredentials
+                  ? "KEYS SAVED (SANDBOX)"
+                  : "NOT CONFIGURED"}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div>
+                <label className="font-semibold block mb-1">
+                  Steadfast Api-Key{" "}
+                  {sfConfig.apiKeyPreview && (
+                    <span className="text-[10px] font-mono text-emerald-600">({sfConfig.apiKeyPreview})</span>
+                  )}
+                </label>
+                <input
+                  type="text"
+                  placeholder={sfConfig.hasCredentials ? "Saved (enter only to replace)" : "Paste Api-Key"}
+                  value={sfConfig.apiKey}
+                  onChange={(e) => setSfConfig({ ...sfConfig, apiKey: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">Steadfast Secret-Key</label>
+                <input
+                  type="password"
+                  placeholder={sfConfig.hasCredentials ? "•••••••••••• (saved)" : "Paste Secret-Key"}
+                  value={sfConfig.secretKey}
+                  onChange={(e) => setSfConfig({ ...sfConfig, secretKey: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">Auto-Book Timing</label>
+                <select
+                  value={sfConfig.autoBookMode}
+                  onChange={(e) => setSfConfig({ ...sfConfig, autoBookMode: e.target.value })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-semibold"
+                >
+                  <option value="OFF">Manual Click Only</option>
+                  <option value="ON_CONFIRM">Auto-Book When Confirmed (Recommended)</option>
+                  <option value="ON_ORDER">Auto-Book Immediately on Customer Order</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="font-semibold block mb-1">API Mode</label>
+                <select
+                  value={sfConfig.isSandbox ? "SANDBOX" : "LIVE"}
+                  onChange={(e) => setSfConfig({ ...sfConfig, isSandbox: e.target.value === "SANDBOX" })}
+                  className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-semibold"
+                >
+                  <option value="SANDBOX">Sandbox (Test Tracking Only)</option>
+                  <option value="LIVE">Live API (Real Steadfast Consignment)</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <input
+                type="text"
+                placeholder="Optional default courier note (e.g. Call before delivery / Open box allowed)"
+                value={sfConfig.defaultNote}
+                onChange={(e) => setSfConfig({ ...sfConfig, defaultNote: e.target.value })}
+                className="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5"
+              />
+              <button
+                type="submit"
+                disabled={savingSf}
+                className="px-6 py-2.5 rounded-full bg-brand-primary text-white font-semibold hover:opacity-90 disabled:opacity-60"
+              >
+                {savingSf ? "Saving..." : "Save Steadfast Settings"}
+              </button>
+            </div>
+          </form>
 
           <div className="bg-white dark:bg-[#16181D] rounded-3xl border overflow-hidden">
             <div className="p-4 border-b font-editorial font-bold text-sm">Active Shipments & Tracking Consignments</div>

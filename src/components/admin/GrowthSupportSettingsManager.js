@@ -5,6 +5,7 @@ import { Tag, Star, Megaphone, Headphones, ShieldAlert, Settings, Download, Acti
 import { formatPrice } from "@/lib/utils";
 import { useCMS } from "@/context/CMSContext";
 import MarketingPixelCard from "./MarketingPixelCard";
+import AiMessagingCard from "./AiMessagingCard";
 
 export default function GrowthSupportSettingsManager({ initialSection = "coupons", onToast }) {
   const { refreshCMS } = useCMS();
@@ -162,6 +163,7 @@ export default function GrowthSupportSettingsManager({ initialSection = "coupons
       {section === "marketing" && (
         <div className="space-y-6">
           <MarketingPixelCard onToast={onToast} />
+          <AiMessagingCard onToast={onToast} />
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form
             onSubmit={async (e) => {
