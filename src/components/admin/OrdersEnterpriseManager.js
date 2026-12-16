@@ -119,8 +119,15 @@ export default function OrdersEnterpriseManager({ onToast }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ ids: selectedIds, status }),
     });
+    const data = await res.json().catch(() => ({}));
     if (res.ok) {
-      onToast?.(`Updated ${selectedIds.length} orders to ${status}`, "success");
+      if (data.warnings?.length) {
+        onToast?.(`Bulk updated, Steadfast warning: ${data.warnings[0]}`, "error");
+      } else if (data.bookedCount > 0) {
+        onToast?.(`Confirmed ${selectedIds.length} orders & auto-booked ${data.bookedCount} with Steadfast!`, "success");
+      } else {
+        onToast?.(`Updated ${selectedIds.length} orders to ${status}`, "success");
+      }
       setSelectedIds([]);
       loadOrders();
     }

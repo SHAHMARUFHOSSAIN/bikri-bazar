@@ -23,6 +23,8 @@ export default function FinanceShippingManager({ initialSection = "payments", on
     apiKeyPreview: "",
   });
   const [savingSf, setSavingSf] = useState(false);
+  const [testingSf, setTestingSf] = useState(false);
+  const [sfTestResult, setSfTestResult] = useState(null);
 
   useEffect(() => {
     setSection(initialSection);
@@ -352,6 +354,18 @@ export default function FinanceShippingManager({ initialSection = "payments", on
               </div>
             </div>
 
+            {sfTestResult && (
+              <div
+                className={`p-3 rounded-xl border text-xs font-semibold ${
+                  sfTestResult.ok
+                    ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                    : "bg-rose-50 text-rose-700 border-rose-200"
+                }`}
+              >
+                {sfTestResult.message}
+              </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <input
                 type="text"
@@ -360,13 +374,51 @@ export default function FinanceShippingManager({ initialSection = "payments", on
                 onChange={(e) => setSfConfig({ ...sfConfig, defaultNote: e.target.value })}
                 className="flex-1 min-w-[220px] px-3.5 py-2 rounded-xl border bg-[#FAF9F6] dark:bg-white/5"
               />
-              <button
-                type="submit"
-                disabled={savingSf}
-                className="px-6 py-2.5 rounded-full bg-brand-primary text-white font-semibold hover:opacity-90 disabled:opacity-60"
-              >
-                {savingSf ? "Saving..." : "Save Steadfast Settings"}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  disabled={testingSf}
+                  onClick={async () => {
+                    setTestingSf(true);
+                    setSfTestResult(null);
+                    try {
+                      const res = await fetch("/api/shipping", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                          action: "test_steadfast",
+                          apiKey: sfConfig.apiKey,
+                          secretKey: sfConfig.secretKey,
+                        }),
+                      });
+                      const json = await res.json().catch(() => ({}));
+                      if (res.ok && json.success) {
+                        setSfTestResult({
+                          ok: true,
+                          message: `Steadfast Connected! Current Balance: ৳${json.currentBalance ?? 0}`,
+                        });
+                      } else {
+                        setSfTestResult({
+                          ok: false,
+                          message: `Steadfast Error: ${json.error || "Connection failed"}`,
+                        });
+                      }
+                    } finally {
+                      setTestingSf(false);
+                    }
+                  }}
+                  className="px-4 py-2.5 rounded-full border border-[#E6E2D8] dark:border-white/15 font-semibold hover:border-brand-primary disabled:opacity-60"
+                >
+                  {testingSf ? "Testing..." : "Test Connection"}
+                </button>
+                <button
+                  type="submit"
+                  disabled={savingSf}
+                  className="px-6 py-2.5 rounded-full bg-brand-primary text-white font-semibold hover:opacity-90 disabled:opacity-60"
+                >
+                  {savingSf ? "Saving..." : "Save Steadfast Settings"}
+                </button>
+              </div>
             </div>
           </form>
 

@@ -12,11 +12,43 @@ export function parseCourierConfig(raw) {
   }
 }
 
+const BN_DIGIT_MAP = { "০": "0", "১": "1", "২": "2", "৩": "3", "৪": "4", "৫": "5", "৬": "6", "৭": "7", "৮": "8", "৯": "9" };
+
 export function normalizeBdPhone11(phone) {
-  const digits = String(phone || "").replace(/\D/g, "");
+  const ascii = String(phone || "").replace(/[০-৯]/g, (d) => BN_DIGIT_MAP[d] ?? d);
+  const digits = ascii.replace(/\D/g, "");
   if (digits.startsWith("8801") && digits.length === 13) return `0${digits.slice(3)}`;
   if (digits.startsWith("1") && digits.length === 10) return `0${digits}`;
   return digits;
+}
+
+export async function testSteadfastConnection({ apiKey, secretKey }) {
+  if (!apiKey || !secretKey) {
+    throw new Error("Both Api-Key and Secret-Key are required.");
+  }
+  const res = await fetch("https://portal.packzy.com/api/v1/get_balance", {
+    method: "GET",
+    headers: {
+      "Api-Key": String(apiKey).trim(),
+      "Secret-Key": String(secretKey).trim(),
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+  });
+  const raw = await res.text();
+  let data = {};
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = {};
+  }
+  if (!res.ok || (data?.status && Number(data.status) !== 200)) {
+    throw new Error(data?.message || raw.slice(0, 180) || `Steadfast HTTP ${res.status}`);
+  }
+  return {
+    status: Number(data?.status || 200),
+    currentBalance: Number(data?.current_balance ?? 0),
+  };
 }
 
 async function createSteadfastConsignment({ order, apiKey, secretKey, defaultNote = "" }) {
@@ -65,11 +97,19 @@ async function createSteadfastConsignment({ order, apiKey, secretKey, defaultNot
     body: JSON.stringify(payload),
   });
 
-  const data = await res.json().catch(() => ({}));
+  const raw = await res.text();
+  let data = {};
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    data = {};
+  }
+
   if (!res.ok || (data?.status && Number(data.status) !== 200 && !data?.consignment)) {
     const errMsg =
       data?.message ||
       (data?.errors ? JSON.stringify(data.errors) : null) ||
+      raw.slice(0, 180) ||
       `Steadfast HTTP ${res.status}`;
     throw new Error(`Steadfast API error: ${errMsg}`);
   }

@@ -441,7 +441,24 @@ export async function POST(req) {
         }
       }
     } catch (sfErr) {
-      console.warn("Steadfast ON_ORDER auto-book skipped/failed:", sfErr?.message);
+      const msg = sfErr?.message || "Steadfast auto-booking failed.";
+      console.warn("Steadfast ON_ORDER auto-book skipped/failed:", msg);
+      void Promise.allSettled([
+        prisma.orderNote.create({
+          data: {
+            orderId: createdOrder.id,
+            authorName: "Steadfast Auto-Book",
+            note: `Auto-book failed: ${msg}`,
+            isInternal: true,
+          },
+        }),
+        prisma.errorLog.create({
+          data: {
+            source: "STEADFAST_ON_ORDER",
+            message: `${createdOrder.orderNumber}: ${msg}`,
+          },
+        }),
+      ]);
     }
 
     return NextResponse.json({ order: formatOrderDto(responseOrder) }, { status: 201 });
@@ -485,8 +502,9 @@ export async function PATCH(req) {
       return NextResponse.json({ error: "Order IDs and target status required." }, { status: 400 });
     }
 
-    await prisma.$transaction(async (tx) => {
+    const updatedOrders = await prisma.$transaction(async (tx) => {
       const orders = await tx.order.findMany({ where: { orderNumber: { in: ids } } });
+      const changed = [];
       for (const ord of orders) {
         if (ord.status === status) continue;
         await tx.order.update({ where: { id: ord.id }, data: { status } });
@@ -499,18 +517,44 @@ export async function PATCH(req) {
             changedById: user.id,
           },
         });
+        changed.push(ord);
       }
+      return changed;
     });
+
+    let bookedCount = 0;
+    const warnings = [];
+    if (status === "CONFIRMED" && updatedOrders.length > 0) {
+      const sfCfg = await prisma.courierPartnerConfig.findUnique({ where: { code: "STEADFAST" } });
+      const sfMeta = parseCourierConfig(sfCfg?.configJson);
+      if (sfCfg?.isEnabled && !sfCfg?.isSandbox && sfMeta.autoBookMode === "ON_CONFIRM") {
+        for (const ord of updatedOrders) {
+          if (ord.trackingNumber) continue;
+          try {
+            const booked = await bookOrderWithCourier({
+              orderIdOrNumber: ord.id,
+              courierCode: "STEADFAST",
+              userId: user.id,
+              targetStatus: "CONFIRMED",
+              allowSandbox: false,
+            });
+            if (booked?.bookedLive) bookedCount += 1;
+          } catch (sfErr) {
+            warnings.push(`${ord.orderNumber}: ${sfErr?.message || "Failed"}`);
+          }
+        }
+      }
+    }
 
     await logAdminActivity({
       userId: user.id,
       action: "BULK_ORDER_STATUS",
       entityType: "Order",
-      details: { count: ids.length, status },
+      details: { count: ids.length, status, bookedCount },
       ipAddress: getClientIp(req),
     });
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ success: true, bookedCount, warnings });
   } catch (err) {
     console.error("PATCH /api/orders error:", err);
     return NextResponse.json({ error: "Bulk order update failed." }, { status: 500 });

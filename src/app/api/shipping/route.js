@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/server/prisma";
 import { requireStaffPermission } from "@/lib/server/auth";
 import { sanitizeText, logAdminActivity, getClientIp } from "@/lib/server/security";
-import { bookOrderWithCourier, parseCourierConfig } from "@/lib/server/courierBooking";
+import { bookOrderWithCourier, parseCourierConfig, testSteadfastConnection } from "@/lib/server/courierBooking";
 
 function maskCourierForAdmin(c) {
   const cfg = parseCourierConfig(c.configJson);
@@ -156,6 +156,15 @@ export async function POST(req) {
       });
 
       return NextResponse.json({ courier: maskCourierForAdmin(courier) });
+    }
+
+    if (action === "test_steadfast") {
+      const existing = await prisma.courierPartnerConfig.findUnique({ where: { code: "STEADFAST" } });
+      const prevCfg = parseCourierConfig(existing?.configJson);
+      const apiKey = sanitizeText(body.apiKey || "", 200) || prevCfg.apiKey || "";
+      const secretKey = sanitizeText(body.secretKey || "", 200) || prevCfg.secretKey || "";
+      const result = await testSteadfastConnection({ apiKey, secretKey });
+      return NextResponse.json({ success: true, ...result });
     }
 
     if (action === "update_courier" && body.id) {
