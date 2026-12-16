@@ -46,12 +46,16 @@ export async function GET(req) {
     if (errorResponse) return errorResponse;
 
     const status = sanitizeText(searchParams.get("status") || "", 40);
+    const source = sanitizeText(searchParams.get("source") || "", 30).toUpperCase();
     const q = sanitizeText(searchParams.get("q") || "", 120);
     const page = Math.max(1, Number(searchParams.get("page") || 1));
     const limit = Math.min(200, Math.max(1, Number(searchParams.get("limit") || 50)));
 
     const where = { deletedAt: null };
     if (status && status !== "ALL") where.status = status;
+    if (source && source !== "ALL") {
+      where.source = source === "DIRECT" ? { in: ["DIRECT", "WEB"] } : source;
+    }
     if (q) {
       where.OR = [
         { orderNumber: { contains: q } },
@@ -110,6 +114,31 @@ export async function POST(req) {
     const paymentMethod = sanitizeText(body.paymentMethod, 80) || "Cash on Delivery";
     const couponCode = sanitizeText(body.couponCode, 40).toUpperCase() || null;
     const rawItems = Array.isArray(body.items) ? body.items : [];
+
+    const rawSource = sanitizeText(body.orderSource || body.source || "", 24).toUpperCase();
+    const utmSource = sanitizeText(body.utmSource || "", 80).toLowerCase();
+    const utmCampaign = sanitizeText(body.utmCampaign || "", 120);
+    const eventSourceUrl = sanitizeText(body.eventSourceUrl || "", 500).toLowerCase();
+    const visitorSessionId = sanitizeText(body.visitorSessionId || "", 80);
+    const deviceType = ["MOBILE", "DESKTOP", "TABLET"].includes(String(body.deviceType || "").toUpperCase())
+      ? String(body.deviceType).toUpperCase()
+      : "MOBILE";
+
+    let orderSource = "DIRECT";
+    if (["META", "TIKTOK", "GOOGLE", "WHATSAPP", "OTHER", "DIRECT"].includes(rawSource)) {
+      orderSource = rawSource;
+    }
+    if (orderSource === "DIRECT") {
+      if (utmSource.includes("meta") || utmSource.includes("fb") || utmSource.includes("ig") || eventSourceUrl.includes("utm_source=meta") || eventSourceUrl.includes("fbclid=")) {
+        orderSource = "META";
+      } else if (utmSource.includes("tiktok") || eventSourceUrl.includes("utm_source=tiktok") || eventSourceUrl.includes("ttclid=")) {
+        orderSource = "TIKTOK";
+      } else if (utmSource.includes("google") || eventSourceUrl.includes("utm_source=google") || eventSourceUrl.includes("gclid=")) {
+        orderSource = "GOOGLE";
+      } else if (utmSource.includes("whatsapp") || eventSourceUrl.includes("utm_source=whatsapp")) {
+        orderSource = "WHATSAPP";
+      }
+    }
 
     if (!customerName || !customerPhone || !address || rawItems.length === 0) {
       return NextResponse.json(
@@ -282,13 +311,14 @@ export async function POST(req) {
           // Never mark paid without verification; non-COD stays PENDING_VERIFICATION until gateway callback/admin verifies
           paymentStatus: isCod ? "UNPAID" : "PENDING_VERIFICATION",
           status: "PENDING",
+          source: orderSource,
           items: { create: preparedItems },
           statusHistory: {
             create: [
               {
                 fromStatus: null,
                 toStatus: "PENDING",
-                note: `Order placed via checkout (${paymentMethod}). Total weight ~${Math.round(totalWeightGrams)}g`,
+                note: `Order placed via checkout (${paymentMethod}) • Source: ${orderSource}${utmCampaign ? ` (${utmCampaign})` : ""}. Total weight ~${Math.round(totalWeightGrams)}g`,
                 changedById: sessionUser?.id || null,
               },
             ],
@@ -361,6 +391,32 @@ export async function POST(req) {
       userAgent: req.headers.get("user-agent") || undefined,
       ttp: sanitizeText(body.ttp, 200) || undefined,
     });
+
+    // Update first-party real-time funnel stats (best-effort, non-blocking)
+    void (async () => {
+      try {
+        const sid = visitorSessionId || `ord_${createdOrder.orderNumber}`;
+        const firstItem = createdOrder.items?.[0];
+        if (visitorSessionId) {
+          await prisma.visitorSession.updateMany({
+            where: { sessionId: visitorSessionId },
+            data: { hasOrdered: true, lastSeenAt: new Date() },
+          });
+        }
+        await prisma.analyticsEvent.create({
+          data: {
+            sessionId: sid,
+            eventType: "PURCHASE",
+            source: orderSource,
+            path: "/checkout",
+            productId: firstItem?.productId || null,
+            productName: firstItem?.productName ? `${createdOrder.orderNumber} • ${firstItem.productName}` : createdOrder.orderNumber,
+            value: Number(createdOrder.total || 0),
+            deviceType,
+          },
+        });
+      } catch {}
+    })();
 
     return NextResponse.json({ order: formatOrderDto(createdOrder) }, { status: 201 });
   } catch (err) {

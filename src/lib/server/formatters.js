@@ -116,6 +116,7 @@ export function formatOrderDto(o) {
     courierPartner: o.courierPartner || "",
     trackingNumber: o.trackingNumber || "",
     consignmentId: o.consignmentId || "",
+    source: o.source || "WEB",
     date: o.createdAt ? new Date(o.createdAt).toISOString().split("T")[0] : "",
     createdAt: o.createdAt,
     statusHistory: o.statusHistory || [],

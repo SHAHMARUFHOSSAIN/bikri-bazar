@@ -87,13 +87,22 @@ export default function OverviewDashboard({ onNavigateTab }) {
             Store Performance & Financial Summary
           </h2>
         </div>
-        <button
-          onClick={fetchAnalytics}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E6E2D8] dark:border-white/15 bg-white dark:bg-[#16181D] text-xs font-semibold hover:border-brand-primary transition-colors"
-        >
-          <RefreshCw className="w-3.5 h-3.5" />
-          <span>Refresh Live Data</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => onNavigateTab?.("analytics")}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition-colors"
+          >
+            <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+            <span>Live Visitors & Ad Ratio</span>
+          </button>
+          <button
+            onClick={fetchAnalytics}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E6E2D8] dark:border-white/15 bg-white dark:bg-[#16181D] text-xs font-semibold hover:border-brand-primary transition-colors"
+          >
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span>Refresh Live Data</span>
+          </button>
+        </div>
       </div>
 
       {/* Primary KPI Grid */}

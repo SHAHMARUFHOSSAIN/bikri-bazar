@@ -30,11 +30,13 @@ import {
   CheckCircle2,
   AlertCircle,
   ChevronRight,
+  Activity,
 } from "lucide-react";
 import { useLanguage } from "../../context/LanguageContext";
 import { useCMS } from "../../context/CMSContext";
 import AdminAuthGate from "../../components/admin/AdminAuthGate";
 import OverviewDashboard from "../../components/admin/OverviewDashboard";
+import LiveAnalyticsManager from "../../components/admin/LiveAnalyticsManager";
 import ProductsEnterpriseManager from "../../components/admin/ProductsEnterpriseManager";
 import OrdersEnterpriseManager from "../../components/admin/OrdersEnterpriseManager";
 import InventoryEnterpriseManager from "../../components/admin/InventoryEnterpriseManager";
@@ -45,6 +47,7 @@ import CMSManager from "../../components/admin/CMSManager";
 
 const NAV_ITEMS = [
   { id: "overview", label: "Dashboard & KPIs", perm: "dashboard.view", icon: TrendingUp },
+  { id: "analytics", label: "Live Analytics & Ads", perm: "dashboard.view", icon: Activity },
   { id: "products", label: "Products, Categories & Brands", perm: "products.manage", icon: Package },
   { id: "orders", label: "Orders & Invoices", perm: "orders.manage", icon: ShoppingBag },
   { id: "inventory", label: "Inventory & Warehouses", perm: "inventory.manage", icon: AlertTriangle },
@@ -358,6 +361,7 @@ export default function AdminDashboard() {
           {/* Active Tab Module Content */}
           <main className="flex-1 p-4 sm:p-8 max-w-[1440px] w-full mx-auto">
             {activeTab === "overview" && <OverviewDashboard onNavigateTab={setActiveTab} />}
+            {activeTab === "analytics" && <LiveAnalyticsManager onNavigateTab={setActiveTab} />}
             {activeTab === "products" && <ProductsEnterpriseManager onToast={showToast} />}
             {activeTab === "orders" && <OrdersEnterpriseManager onToast={showToast} />}
             {activeTab === "inventory" && <InventoryEnterpriseManager onToast={showToast} />}

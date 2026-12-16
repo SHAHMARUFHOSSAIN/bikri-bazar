@@ -1,3 +1,5 @@
+import { sendAnalyticsPing } from "./attribution";
+
 export function parseMarketingTags(rawJson) {
   if (!rawJson) return {};
   if (typeof rawJson === "object") return rawJson;
@@ -27,6 +29,24 @@ export function getMetaBrowserCookies() {
 export function trackMetaEvent(eventName, params = {}, eventId = null) {
   if (typeof window === "undefined") return;
   try {
+    const analyticsMap = {
+      ViewContent: "VIEW_CONTENT",
+      AddToCart: "ADD_TO_CART",
+      InitiateCheckout: "INITIATE_CHECKOUT",
+    };
+    const analyticsType = analyticsMap[eventName];
+    if (analyticsType) {
+      const ids = Array.isArray(params.content_ids) ? params.content_ids : [];
+      sendAnalyticsPing({
+        action: "event",
+        eventType: analyticsType,
+        path: window.location.pathname || "/",
+        productId: ids[0] ? String(ids[0]) : undefined,
+        productName: params.content_name ? String(params.content_name) : undefined,
+        value: params.value !== undefined ? Number(params.value) : undefined,
+      });
+    }
+
     if (typeof window.fbq === "function") {
       if (eventId) {
         window.fbq("track", eventName, params, { eventID: eventId });

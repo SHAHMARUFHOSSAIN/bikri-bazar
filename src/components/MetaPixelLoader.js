@@ -4,6 +4,46 @@ import { useEffect, useRef, Suspense } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useCMS } from "../context/CMSContext";
 import { parseMarketingTags } from "../lib/metaPixel";
+import { captureAttribution, sendAnalyticsPing } from "../lib/attribution";
+
+function StorefrontAnalyticsTracker() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const lastAnalyticsPathRef = useRef("");
+  const query = searchParams?.toString() || "";
+  const fullPath = query ? `${pathname}?${query}` : pathname;
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!pathname || pathname.startsWith("/admin")) return;
+
+    const attr = captureAttribution(searchParams, pathname);
+    if (lastAnalyticsPathRef.current !== fullPath) {
+      lastAnalyticsPathRef.current = fullPath;
+      sendAnalyticsPing({
+        action: "pageview",
+        eventType: "PAGE_VIEW",
+        path: pathname,
+        source: attr.source,
+        utmSource: attr.utmSource,
+        utmMedium: attr.utmMedium,
+        utmCampaign: attr.utmCampaign,
+        title: typeof document !== "undefined" ? document.title : "",
+        referrer: typeof document !== "undefined" ? document.referrer || "" : "",
+      });
+    }
+
+    const timer = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "visible") {
+        sendAnalyticsPing({ action: "heartbeat", path: pathname });
+      }
+    }, 30000);
+
+    return () => clearInterval(timer);
+  }, [pathname, fullPath, searchParams]);
+
+  return null;
+}
 
 function PixelRouteTracker({ metaPixelId, ga4MeasurementId, tiktokPixelId }) {
   const pathname = usePathname();
@@ -172,15 +212,18 @@ export default function MetaPixelLoader() {
     meta.setAttribute("content", code);
   }, [tags.fbDomainVerification]);
 
-  if (!tags.metaPixelId && !tags.ga4MeasurementId && !tags.tiktokPixelId) return null;
+  const hasExternalTags = Boolean(tags.metaPixelId || tags.ga4MeasurementId || tags.tiktokPixelId);
 
   return (
     <Suspense fallback={null}>
-      <PixelRouteTracker
-        metaPixelId={tags.metaPixelId}
-        ga4MeasurementId={tags.ga4MeasurementId}
-        tiktokPixelId={tags.tiktokPixelId}
-      />
+      <StorefrontAnalyticsTracker />
+      {hasExternalTags && (
+        <PixelRouteTracker
+          metaPixelId={tags.metaPixelId}
+          ga4MeasurementId={tags.ga4MeasurementId}
+          tiktokPixelId={tags.tiktokPixelId}
+        />
+      )}
     </Suspense>
   );
 }

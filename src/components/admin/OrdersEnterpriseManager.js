@@ -35,6 +35,7 @@ export default function OrdersEnterpriseManager({ onToast }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState("ALL");
+  const [sourceFilter, setSourceFilter] = useState("ALL");
   const [q, setQ] = useState("");
   const [selectedIds, setSelectedIds] = useState([]);
   const [detailOrder, setDetailOrder] = useState(null);
@@ -48,7 +49,9 @@ export default function OrdersEnterpriseManager({ onToast }) {
   const loadOrders = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/orders?status=${statusFilter}&q=${encodeURIComponent(q)}&limit=100`);
+      const res = await fetch(
+        `/api/orders?status=${statusFilter}&source=${sourceFilter}&q=${encodeURIComponent(q)}&limit=100`
+      );
       const data = await res.json();
       if (res.ok) setOrders(data.orders || []);
     } catch {
@@ -60,7 +63,7 @@ export default function OrdersEnterpriseManager({ onToast }) {
 
   useEffect(() => {
     loadOrders();
-  }, [statusFilter, q]);
+  }, [statusFilter, sourceFilter, q]);
 
   const updateOrderStatus = async (orderNumber, status) => {
     const res = await fetch(`/api/orders/${orderNumber}`, {
@@ -307,15 +310,30 @@ export default function OrdersEnterpriseManager({ onToast }) {
 
       {/* Search & Bulk Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#16181D] p-4 rounded-2xl border border-[#E6E2D8] dark:border-white/10">
-        <div className="relative flex-1 min-w-[240px] max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6D68]" />
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search Order #, Customer Name, Phone, Tracking..."
-            className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 text-xs focus:outline-none focus:border-brand-primary"
-          />
+        <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
+          <div className="relative flex-1 min-w-[220px] max-w-md">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6E6D68]" />
+            <input
+              type="text"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search Order #, Customer Name, Phone, Tracking..."
+              className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 text-xs focus:outline-none focus:border-brand-primary"
+            />
+          </div>
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            className="px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 text-xs font-semibold focus:outline-none focus:border-brand-primary"
+            title="Filter by Ad / Traffic Source"
+          >
+            <option value="ALL">All Sources</option>
+            <option value="META">Meta Ads</option>
+            <option value="TIKTOK">TikTok Ads</option>
+            <option value="DIRECT">Direct / Organic</option>
+            <option value="GOOGLE">Google</option>
+            <option value="WHATSAPP">WhatsApp</option>
+          </select>
         </div>
 
         {selectedIds.length > 0 && (
@@ -377,6 +395,16 @@ export default function OrdersEnterpriseManager({ onToast }) {
               ) : (
                 orders.map((o) => {
                   const isSel = selectedIds.includes(o.orderNumber);
+                  const src = (o.source || "WEB").toUpperCase();
+                  const srcLabel = src === "META" ? "Meta Ads" : src === "TIKTOK" ? "TikTok Ads" : src === "GOOGLE" ? "Google" : src === "WHATSAPP" ? "WhatsApp" : "Direct";
+                  const srcCls =
+                    src === "META"
+                      ? "bg-blue-50 text-blue-700 border-blue-200"
+                      : src === "TIKTOK"
+                      ? "bg-pink-50 text-pink-700 border-pink-200"
+                      : src === "GOOGLE"
+                      ? "bg-amber-50 text-amber-700 border-amber-200"
+                      : "bg-stone-100 text-stone-600 border-stone-200";
                   return (
                     <tr key={o.orderNumber} className="hover:bg-[#FAF9F6]/60 dark:hover:bg-white/5">
                       <td className="px-4 py-3">
@@ -387,6 +415,9 @@ export default function OrdersEnterpriseManager({ onToast }) {
                       <td className="px-4 py-3">
                         <div className="font-mono font-bold">{o.orderNumber}</div>
                         <div className="text-[10px] text-[#6E6D68]">{o.date}</div>
+                        <span className={`mt-1 inline-block px-2 py-0.5 rounded-full text-[9px] font-bold border ${srcCls}`}>
+                          {srcLabel}
+                        </span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold">{o.customerName}</div>

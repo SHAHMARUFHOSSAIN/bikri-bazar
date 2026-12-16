@@ -17,6 +17,7 @@ import { bdDivisions, bdDistrictsByDivision, localPaymentMethods } from "../../l
 import { LUXURY_EASE } from "../../components/MotionPrimitives";
 import { PaymentPartnerIcon, AcceptedPaymentsStrip } from "../../components/PaymentBadges";
 import { trackMetaEvent, generateEventId, getMetaBrowserCookies } from "../../lib/metaPixel";
+import { getStoredAttribution, getOrCreateVisitorSessionId, detectDeviceType } from "../../lib/attribution";
 import {
   ShoppingBag,
   Truck,
@@ -201,6 +202,9 @@ export default function CheckoutPage() {
     setCheckoutError("");
     const eventId = generateEventId("purchase");
     const { fbp, fbc, ttp } = getMetaBrowserCookies();
+    const attr = getStoredAttribution();
+    const visitorSessionId = getOrCreateVisitorSessionId();
+    const deviceType = detectDeviceType();
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -220,6 +224,12 @@ export default function CheckoutPage() {
           fbp,
           fbc,
           ttp,
+          orderSource: attr.source,
+          utmSource: attr.utmSource,
+          utmMedium: attr.utmMedium,
+          utmCampaign: attr.utmCampaign,
+          visitorSessionId,
+          deviceType,
           eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
           items: cart.map((i) => ({
             productId: i.id,

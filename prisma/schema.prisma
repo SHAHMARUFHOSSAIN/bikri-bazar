@@ -464,6 +464,7 @@ model Order {
   @@index([customerPhone])
   @@index([status])
   @@index([paymentStatus])
+  @@index([source])
   @@index([createdAt])
 }
 
@@ -913,3 +914,54 @@ model ExpenseRecord {
   @@index([expenseDate])
   @@index([category])
 }
+
+// ==========================================
+// 8. REAL-TIME VISITOR ANALYTICS & ATTRIBUTION
+// ==========================================
+
+model VisitorSession {
+  id                   String   @id @default(cuid())
+  sessionId            String   @unique
+  source               String   @default("DIRECT") // META | TIKTOK | GOOGLE | WHATSAPP | DIRECT | OTHER
+  utmSource            String?
+  utmMedium            String?
+  utmCampaign          String?
+  landingPath          String
+  currentPath          String
+  currentTitle         String?
+  deviceType           String   @default("MOBILE") // MOBILE | DESKTOP | TABLET
+  referrer             String?  @db.Text
+  ipAddress            String?
+  country              String?
+  pageViews            Int      @default(1)
+  hasViewedProduct     Boolean  @default(false)
+  hasAddedToCart       Boolean  @default(false)
+  hasInitiatedCheckout Boolean  @default(false)
+  hasOrdered           Boolean  @default(false)
+  lastProductName      String?
+  startedAt            DateTime @default(now())
+  lastSeenAt           DateTime @default(now())
+
+  @@index([lastSeenAt])
+  @@index([source])
+  @@index([startedAt])
+}
+
+model AnalyticsEvent {
+  id          String   @id @default(cuid())
+  sessionId   String
+  eventType   String   // PAGE_VIEW | VIEW_CONTENT | ADD_TO_CART | INITIATE_CHECKOUT | PURCHASE
+  source      String   @default("DIRECT")
+  path        String
+  productId   String?
+  productName String?
+  value       Float?
+  deviceType  String   @default("MOBILE")
+  createdAt   DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([eventType])
+  @@index([source])
+  @@index([sessionId])
+}
+
