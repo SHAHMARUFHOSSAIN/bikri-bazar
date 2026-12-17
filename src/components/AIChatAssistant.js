@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
 import { useCMS } from "../context/CMSContext";
 import { getWhatsAppUrl } from "../lib/utils";
-import { Sparkles, MessageCircle, X, Send, Bot } from "lucide-react";
+import { Sparkles, X, Send, Bot } from "lucide-react";
+import WhatsAppIcon from "./WhatsAppIcon";
 import { LUXURY_EASE } from "./MotionPrimitives";
 
 export default function AIChatAssistant() {
@@ -114,22 +115,22 @@ export default function AIChatAssistant() {
     <>
       {/* Floating Concierge Controls */}
       {!isOpen && (
-        <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 flex flex-col items-end gap-3 no-print">
+        <div className="fixed bottom-[70px] sm:bottom-6 right-2.5 sm:right-6 z-30 flex flex-col items-end gap-2 sm:gap-3 no-print">
           <motion.a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             whileHover={{ scale: 1.07 }}
             whileTap={{ scale: 0.95 }}
-            className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-[#25D366] to-[#0E8C77] shadow-[0_18px_42px_-12px_rgba(18,140,126,0.75)] ring-1 ring-white/40 transition-shadow hover:shadow-[0_22px_52px_-12px_rgba(18,140,126,0.9)]"
+            className="group relative w-10 h-10 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-white bg-gradient-to-br from-[#25D366] to-[#128C7E] shadow-[0_10px_24px_-8px_rgba(18,140,126,0.75)] ring-1 ring-white/50 transition-shadow hover:shadow-[0_18px_36px_-10px_rgba(18,140,126,0.9)]"
             title="WhatsApp Order & Chat"
             aria-label="WhatsApp Order & Chat"
           >
             <span
-              className="absolute inset-0 rounded-full bg-[#25D366]/50 animate-ping opacity-30"
+              className="hidden sm:block absolute inset-0 rounded-full bg-[#25D366]/45 animate-ping opacity-25"
               style={{ animationDuration: "2.8s" }}
             />
-            <MessageCircle className="relative w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
+            <WhatsAppIcon className="relative w-5 h-5 sm:w-7 sm:h-7" />
             <span className="pointer-events-none absolute right-full mr-3 hidden sm:flex items-center whitespace-nowrap rounded-full bg-[#0C0D10] text-white text-[12px] font-semibold px-3.5 py-1.5 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-lg">
               {lang === "bn" ? "হোয়াটসঅ্যাপ" : "WhatsApp"}
             </span>
@@ -139,12 +140,11 @@ export default function AIChatAssistant() {
             whileHover={{ scale: 1.07 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => setIsOpen(!isOpen)}
-            className="group relative w-14 h-14 sm:w-16 sm:h-16 rounded-full flex items-center justify-center bg-brand-primary text-white shadow-luxury-lg ring-2 ring-brand-accent/40 border border-white/10 transition-all"
+            className="group relative w-10 h-10 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-brand-primary text-white shadow-luxury ring-1 sm:ring-2 ring-brand-accent/40 border border-white/15 transition-all"
             aria-label="Toggle AI Assistant"
           >
-            <span className="absolute inset-0 rounded-full bg-brand-accent/25 blur-lg -z-10" />
-            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-brand-accentBright" strokeWidth={2} />
-            <span className="absolute top-1 right-1 w-3 h-3 bg-emerald-400 rounded-full ring-2 ring-brand-primary" />
+            <Sparkles className="w-4 h-4 sm:w-6 sm:h-6 text-brand-accentBright" strokeWidth={2} />
+            <span className="absolute top-0.5 right-0.5 w-2.5 h-2.5 bg-emerald-400 rounded-full ring-2 ring-brand-primary" />
             <span className="pointer-events-none absolute right-full mr-3 hidden sm:flex items-center whitespace-nowrap rounded-full bg-[#0C0D10] text-white text-[12px] font-semibold px-3.5 py-1.5 opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-lg">
               {lang === "bn" ? "AI কনসিয়ার্জ" : "AI Concierge"}
             </span>
@@ -160,7 +160,7 @@ export default function AIChatAssistant() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
             transition={{ duration: 0.3, ease: LUXURY_EASE }}
-            className="fixed bottom-24 sm:bottom-20 right-4 sm:right-6 z-50 w-[92vw] sm:w-[380px] h-[510px] bg-[#FAF9F6] rounded-3xl shadow-luxury-lg border border-[#E6E2D8] flex flex-col overflow-hidden"
+            className="fixed bottom-20 sm:bottom-20 right-3 sm:right-6 z-50 w-[92vw] sm:w-[380px] h-[480px] sm:h-[510px] bg-[#FAF9F6] rounded-3xl shadow-luxury-lg border border-[#E6E2D8] flex flex-col overflow-hidden"
           >
             {/* Header */}
             <div className="bg-brand-primary p-4 text-white flex items-center justify-between">
@@ -184,10 +184,10 @@ export default function AIChatAssistant() {
                   href={waHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-2.5 py-1.5 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                  className="px-2.5 py-1.5 rounded-full bg-[#153E2F] hover:bg-[#1b4e3b] text-white text-[11px] font-semibold flex items-center gap-1.5 transition-colors"
                   title="Chat directly on WhatsApp"
                 >
-                  <MessageCircle className="w-3 h-3" />
+                  <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366]" />
                   <span>WhatsApp</span>
                 </a>
                 <button

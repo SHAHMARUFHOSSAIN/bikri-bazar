@@ -42,29 +42,48 @@ import {
   Check,
   ZoomIn,
   X,
-  MessageCircle,
   Play
 } from "lucide-react";
+import WhatsAppIcon from "../../../components/WhatsAppIcon";
 
-function getYouTubeEmbedUrl(url) {
-  if (!url) return "";
+function getVideoEmbedInfo(url) {
+  if (!url) return { type: "none", src: "" };
+  const clean = String(url).trim();
+  const lower = clean.toLowerCase();
+
+  // Direct uploaded or MP4/WebM/MOV files play natively inline
+  if (
+    lower.startsWith("/api/uploads/") ||
+    lower.startsWith("/uploads/") ||
+    /\.(mp4|webm|mov)(\?.*)?$/i.test(lower)
+  ) {
+    return { type: "native", src: clean };
+  }
+
   try {
-    const u = new URL(url);
+    const u = new URL(clean);
     if (u.hostname.includes("youtu.be")) {
       const id = u.pathname.replace(/\//g, "");
-      return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : "";
+      if (id) return { type: "iframe", src: `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` };
     }
     if (u.hostname.includes("youtube.com")) {
       const v = u.searchParams.get("v");
-      if (v) return `https://www.youtube.com/embed/${v}?autoplay=1&rel=0`;
+      if (v) return { type: "iframe", src: `https://www.youtube.com/embed/${v}?autoplay=1&rel=0` };
       if (u.pathname.includes("/shorts/")) {
         const id = u.pathname.split("/shorts/")[1]?.split("/")[0];
-        return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : "";
+        if (id) return { type: "iframe", src: `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` };
       }
-      if (u.pathname.includes("/embed/")) return url;
+      if (u.pathname.includes("/embed/")) return { type: "iframe", src: clean };
+    }
+    if (u.hostname.includes("facebook.com") || u.hostname.includes("fb.watch")) {
+      return {
+        type: "iframe",
+        src: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(clean)}&show_text=false&autoplay=1`,
+      };
     }
   } catch {}
-  return "";
+
+  return { type: "native", src: clean };
 }
 
 const COLOR_SWATCHES = [
@@ -299,26 +318,45 @@ export default function ProductDetailPage() {
             >
               {showVideo && product.videoUrl ? (
                 (() => {
-                  const ytUrl = getYouTubeEmbedUrl(product.videoUrl);
-                  if (ytUrl) {
-                    return (
-                      <iframe
-                        src={ytUrl}
-                        title={product.name}
-                        className="w-full h-full bg-black"
-                        allow="autoplay; encrypted-media; picture-in-picture"
-                        allowFullScreen
-                      />
-                    );
-                  }
+                  const info = getVideoEmbedInfo(product.videoUrl);
                   return (
-                    <video
-                      src={product.videoUrl}
-                      controls
-                      autoPlay
-                      playsInline
-                      className="w-full h-full object-contain bg-black"
-                    />
+                    <div className="relative w-full h-full bg-black">
+                      {info.type === "iframe" ? (
+                        <iframe
+                          src={info.src}
+                          title={product.name}
+                          className="w-full h-full bg-black"
+                          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                          allowFullScreen
+                        />
+                      ) : (
+                        <video
+                          src={info.src}
+                          controls
+                          autoPlay
+                          playsInline
+                          preload="auto"
+                          onLoadedData={(e) => {
+                            const vid = e.currentTarget;
+                            vid.play().catch(() => {
+                              vid.muted = true;
+                              vid.play().catch(() => {});
+                            });
+                          }}
+                          className="w-full h-full object-contain bg-black"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setShowVideo(false);
+                        }}
+                        className="absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black text-white text-[11px] font-bold border border-white/25 backdrop-blur-md"
+                      >
+                        ← {lang === "bn" ? "ছবি দেখুন" : "Back to Photo"}
+                      </button>
+                    </div>
                   );
                 })()
               ) : (
@@ -360,6 +398,23 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
+              {/* Center Play Button Overlay on Image when Product Video exists */}
+              {!showVideo && product.videoUrl && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowVideo(true);
+                    setIsZoomed(false);
+                  }}
+                  aria-label="Play Product Video"
+                  className="absolute inset-0 m-auto w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/55 hover:bg-emerald-600/90 text-white border-2 border-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-0.5 shadow-2xl transition-all hover:scale-105"
+                >
+                  <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-white translate-x-0.5" />
+                  <span className="text-[9px] font-bold uppercase tracking-wider">Video</span>
+                </button>
+              )}
+
               {/* Zoom Hint / Video Switch Pill */}
               {!showVideo && (
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
@@ -375,10 +430,10 @@ export default function ProductDetailPage() {
                         setShowVideo(true);
                         setIsZoomed(false);
                       }}
-                      className="pointer-events-auto ml-auto px-3.5 py-1.5 rounded-full bg-brand-primary/95 hover:bg-brand-primary text-white text-[11px] font-bold flex items-center gap-1.5 shadow-lg border border-white/20"
+                      className="pointer-events-auto ml-auto px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-lg border border-white/30"
                     >
-                      <Play className="w-3.5 h-3.5 fill-brand-accentBright text-brand-accentBright" />
-                      <span>{lang === "bn" ? "ভিডিও দেখুন" : "Watch Video"}</span>
+                      <Play className="w-3.5 h-3.5 fill-white text-white" />
+                      <span>{lang === "bn" ? "ভিডিও প্লে করুন" : "Play Video"}</span>
                     </button>
                   )}
                 </div>
@@ -755,7 +810,7 @@ export default function ProductDetailPage() {
                       rel="noopener noreferrer"
                       className="w-full h-11 px-4 rounded-xl bg-[#153E2F]/5 hover:bg-[#153E2F] text-[#153E2F] hover:text-white border border-[#153E2F]/20 font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
                     >
-                      <MessageCircle className="w-4 h-4 shrink-0" />
+                      <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#25D366]" />
                       <span>{lang === "bn" ? "WhatsApp-এ দ্রুত অর্ডার করুন" : "Order Instantly via WhatsApp"}</span>
                     </a>
                   );

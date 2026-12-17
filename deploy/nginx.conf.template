@@ -3,8 +3,8 @@ server {
     listen [::]:80;
     server_name __DOMAIN__ www.__DOMAIN__;
 
-    # Allow product/banner image uploads and backup restores without 413 error
-    client_max_body_size 15M;
+    # Allow product/banner images and MP4 product video uploads without 413 error
+    client_max_body_size 30M;
 
     location / {
         proxy_pass http://127.0.0.1:3000;

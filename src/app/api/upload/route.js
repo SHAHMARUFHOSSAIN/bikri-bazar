@@ -55,7 +55,7 @@ export async function POST(req) {
     await fs.writeFile(path.join(uploadDir, safeName), buffer);
 
     return NextResponse.json({
-      url: `/uploads/${safeName}`,
+      url: `/api/uploads/${safeName}`,
       fileName: safeName,
       uploadedBy: user.id,
       mediaType: isVideo ? "video" : "image",

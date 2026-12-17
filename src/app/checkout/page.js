@@ -439,22 +439,19 @@ export default function CheckoutPage() {
                     </div>
                   </div>
 
-                  {/* Quick 1-Tap Delivery Zone */}
-                  <div className="rounded-2xl border border-[#E6E2D8] bg-[#FAF9F6] p-3">
-                    <div className="flex items-center justify-between gap-2 mb-2">
+                  {/* Clear Delivery Zone & District Selection */}
+                  <div className="rounded-2xl border border-[#E6E2D8] bg-[#FAF9F6] p-3.5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#0C0D10]">
-                        {lang === "bn" ? "ডেলিভারি এরিয়া বাছাই করুন *" : "Delivery Area *"}
+                        {lang === "bn" ? "ডেলিভারি এরিয়া ও জেলা নির্বাচন করুন *" : "Delivery Area & District *"}
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setShowDistrictPicker(!showDistrictPicker)}
-                        className="text-[11px] font-semibold text-brand-accent hover:underline"
-                      >
-                        {showDistrictPicker
-                          ? (lang === "bn" ? "লুকান" : "Hide District")
-                          : (lang === "bn" ? `জেলা: ${district.split(" ")[0]} (বদলান)` : `District: ${district.split(" ")[0]}`)}
-                      </button>
+                      <span className="text-[11px] font-bold text-emerald-700">
+                        {isFreeDelivery
+                          ? (lang === "bn" ? "ফ্রি ডেলিভারি" : "Free Delivery")
+                          : `${lang === "bn" ? "চার্জ:" : "Fee:"} ${formatMoney(baseDeliveryFee)}`}
+                      </span>
                     </div>
+
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
@@ -488,32 +485,41 @@ export default function CheckoutPage() {
                       </button>
                     </div>
 
-                    {showDistrictPicker && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-3 mt-2.5 border-t border-[#E6E2D8] text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
+                      <div>
+                        <label className="block font-semibold text-[#0C0D10] mb-1">
+                          {lang === "bn" ? "বিভাগ (Division) *" : "Division *"}
+                        </label>
                         <select
                           value={division}
                           onChange={(e) => {
-                            setDivision(e.target.value);
-                            const newDists = bdDistrictsByDivision[e.target.value] || [];
+                            const nextDiv = e.target.value;
+                            setDivision(nextDiv);
+                            const newDists = bdDistrictsByDivision[nextDiv] || [];
                             if (newDists.length > 0) setDistrict(newDists[0]);
                           }}
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#E6E2D8] bg-white font-medium"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#D6D1C4] bg-white text-[#0C0D10] font-semibold focus:outline-none focus:border-emerald-600"
                         >
                           {bdDivisions.map((d) => (
                             <option key={d} value={d}>{d}</option>
                           ))}
                         </select>
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-[#0C0D10] mb-1">
+                          {lang === "bn" ? "জেলা নির্বাচন করুন (District) *" : "Select District *"}
+                        </label>
                         <select
                           value={district}
                           onChange={(e) => setDistrict(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#E6E2D8] bg-white font-medium"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#D6D1C4] bg-white text-[#0C0D10] font-semibold focus:outline-none focus:border-emerald-600"
                         >
                           {availableDistricts.map((dst) => (
                             <option key={dst} value={dst}>{dst}</option>
                           ))}
                         </select>
                       </div>
-                    )}
+                    </div>
                   </div>
 
                   <div className="text-[13px]">

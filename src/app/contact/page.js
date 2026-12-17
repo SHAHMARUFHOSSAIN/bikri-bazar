@@ -9,7 +9,8 @@ import WishlistDrawer from "../../components/WishlistDrawer";
 import AIChatAssistant from "../../components/AIChatAssistant";
 import MobileBottomNav from "../../components/MobileBottomNav";
 import { RevealSection } from "../../components/MotionPrimitives";
-import { Phone, Mail, MapPin, Send, CheckCircle2, Headphones, MessageCircle } from "lucide-react";
+import { Phone, Mail, MapPin, Send, CheckCircle2, Headphones } from "lucide-react";
+import WhatsAppIcon from "../../components/WhatsAppIcon";
 import { useLanguage } from "../../context/LanguageContext";
 import { useCMS } from "../../context/CMSContext";
 import { getWhatsAppUrl } from "../../lib/utils";
@@ -79,8 +80,8 @@ export default function ContactPage() {
               rel="noopener noreferrer"
               className="bg-[#153E2F] text-white p-6 rounded-3xl border border-[#153E2F] hover:opacity-95 transition-opacity flex items-start gap-4"
             >
-              <div className="w-11 h-11 rounded-2xl bg-white/10 border border-white/20 text-white flex items-center justify-center shrink-0">
-                <MessageCircle className="w-5 h-5" />
+              <div className="w-11 h-11 rounded-2xl bg-[#25D366] text-white flex items-center justify-center shrink-0">
+                <WhatsAppIcon className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="font-bold text-sm mb-1">{lang === "bn" ? "WhatsApp অর্ডার ও চ্যাট" : "WhatsApp Order & Chat"}</h3>
