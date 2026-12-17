@@ -42,8 +42,30 @@ import {
   Check,
   ZoomIn,
   X,
-  MessageCircle
+  MessageCircle,
+  Play
 } from "lucide-react";
+
+function getYouTubeEmbedUrl(url) {
+  if (!url) return "";
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("youtu.be")) {
+      const id = u.pathname.replace(/\//g, "");
+      return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : "";
+    }
+    if (u.hostname.includes("youtube.com")) {
+      const v = u.searchParams.get("v");
+      if (v) return `https://www.youtube.com/embed/${v}?autoplay=1&rel=0`;
+      if (u.pathname.includes("/shorts/")) {
+        const id = u.pathname.split("/shorts/")[1]?.split("/")[0];
+        return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : "";
+      }
+      if (u.pathname.includes("/embed/")) return url;
+    }
+  } catch {}
+  return "";
+}
 
 const COLOR_SWATCHES = [
   { label: "Obsidian Black", bn: "কালো", hex: "#141519" },
@@ -74,6 +96,7 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState(null);
   const [catalogList, setCatalogList] = useState(initialProducts);
   const [selectedImage, setSelectedImage] = useState("");
+  const [showVideo, setShowVideo] = useState(false);
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -196,9 +219,13 @@ export default function ProductDetailPage() {
     setZoomOrigin({ x, y });
   };
 
+  const isFashionCategory =
+    product.category === "Men's Fashion" || product.category === "Women's Fashion";
   const currentVariantSelection = activeDbVariant
     ? { id: activeDbVariant.id, color: activeDbVariant.color, size: activeDbVariant.size }
-    : { color: selectedColor, size: selectedSize };
+    : isFashionCategory
+    ? { color: selectedColor, size: selectedSize }
+    : undefined;
 
   const productForCart = { ...product, price: activePrice };
 
@@ -242,7 +269,7 @@ export default function ProductDetailPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#0C0D10] flex flex-col justify-between pb-16 sm:pb-0">
+    <div className="min-h-screen bg-[#FAF9F6] text-[#0C0D10] flex flex-col justify-between pb-24 lg:pb-0">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 w-full space-y-12">
@@ -256,97 +283,153 @@ export default function ProductDetailPage() {
         />
 
         {/* Product Hero: Large Editorial Gallery + Interactive Configurator */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left: High-Res Interactive Zoom Gallery */}
-          <div className="lg:col-span-6 space-y-4">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-12 items-start">
+          {/* Left: High-Res Interactive Zoom Gallery + Video */}
+          <div className="lg:col-span-6 space-y-3">
             <div
-              onMouseEnter={() => setIsZoomed(true)}
+              onMouseEnter={() => !showVideo && setIsZoomed(true)}
               onMouseLeave={() => setIsZoomed(false)}
               onMouseMove={handleMouseMoveZoom}
-              onClick={() => setIsLightboxOpen(true)}
-              className="relative aspect-[4/5] rounded-3xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] shadow-xs cursor-zoom-in group"
+              onClick={() => {
+                if (!showVideo) setIsLightboxOpen(true);
+              }}
+              className={`relative aspect-square sm:aspect-[4/5] max-h-[340px] sm:max-h-none rounded-3xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] shadow-xs group ${
+                showVideo ? "" : "cursor-zoom-in"
+              }`}
             >
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={selectedImage}
-                  initial={{ opacity: 0.4 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0.4 }}
-                  transition={{ duration: 0.3 }}
-                  src={selectedImage}
-                  alt={product.name}
-                  style={
-                    isZoomed
-                      ? {
-                          transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
-                          transform: "scale(1.65)",
-                        }
-                      : undefined
+              {showVideo && product.videoUrl ? (
+                (() => {
+                  const ytUrl = getYouTubeEmbedUrl(product.videoUrl);
+                  if (ytUrl) {
+                    return (
+                      <iframe
+                        src={ytUrl}
+                        title={product.name}
+                        className="w-full h-full bg-black"
+                        allow="autoplay; encrypted-media; picture-in-picture"
+                        allowFullScreen
+                      />
+                    );
                   }
-                  className="w-full h-full object-cover transition-transform duration-200 ease-out"
-                />
-              </AnimatePresence>
+                  return (
+                    <video
+                      src={product.videoUrl}
+                      controls
+                      autoPlay
+                      playsInline
+                      className="w-full h-full object-contain bg-black"
+                    />
+                  );
+                })()
+              ) : (
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={selectedImage}
+                    initial={{ opacity: 0.4 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0.4 }}
+                    transition={{ duration: 0.3 }}
+                    src={selectedImage}
+                    alt={product.name}
+                    style={
+                      isZoomed
+                        ? {
+                            transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+                            transform: "scale(1.65)",
+                          }
+                        : undefined
+                    }
+                    className="w-full h-full object-cover transition-transform duration-200 ease-out"
+                  />
+                </AnimatePresence>
+              )}
 
               {/* Editorial Badges */}
-              <div className="absolute top-4 left-4 flex flex-col gap-1.5 items-start pointer-events-none">
-                {product.badge && (
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] bg-white/90 backdrop-blur-md text-[#0C0D10] border border-[#E6E2D8]">
-                    {product.badge}
-                  </span>
-                )}
-                {discountPercent > 0 && (
-                  <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#0C0D10] text-white">
-                    -{discountPercent}% OFF
-                  </span>
-                )}
-              </div>
+              {!showVideo && (
+                <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-1.5 items-start pointer-events-none">
+                  {product.badge && (
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] bg-white/90 backdrop-blur-md text-[#0C0D10] border border-[#E6E2D8]">
+                      {product.badge}
+                    </span>
+                  )}
+                  {discountPercent > 0 && (
+                    <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#0C0D10] text-white">
+                      -{discountPercent}% OFF
+                    </span>
+                  )}
+                </div>
+              )}
 
-              {/* Zoom Hint Pill */}
-              <div className="absolute bottom-4 left-4 px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E6E2D8] text-[11px] font-semibold text-[#0C0D10] flex items-center gap-1.5 opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none">
-                <ZoomIn className="w-3.5 h-3.5" />
-                <span>{lang === "bn" ? "জুম করতে হোভার বা ক্লিক করুন" : "Hover to zoom • Click to expand"}</span>
-              </div>
+              {/* Zoom Hint / Video Switch Pill */}
+              {!showVideo && (
+                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                  <div className="hidden sm:flex px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E6E2D8] text-[11px] font-semibold text-[#0C0D10] items-center gap-1.5">
+                    <ZoomIn className="w-3.5 h-3.5" />
+                    <span>{lang === "bn" ? "জুম করতে হোভার বা ক্লিক করুন" : "Hover to zoom • Click to expand"}</span>
+                  </div>
+                  {product.videoUrl && (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setShowVideo(true);
+                        setIsZoomed(false);
+                      }}
+                      className="pointer-events-auto ml-auto px-3.5 py-1.5 rounded-full bg-brand-primary/95 hover:bg-brand-primary text-white text-[11px] font-bold flex items-center gap-1.5 shadow-lg border border-white/20"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-brand-accentBright text-brand-accentBright" />
+                      <span>{lang === "bn" ? "ভিডিও দেখুন" : "Watch Video"}</span>
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Wishlist & Compare Buttons */}
-              <div className="absolute top-4 right-4 flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
-                <motion.button
-                  whileTap={{ scale: 0.85 }}
-                  onClick={() => toggleWishlist(product)}
-                  className={`p-2.5 rounded-full shadow-xs backdrop-blur-md border transition-all ${
-                    isFavorited
-                      ? "bg-white text-rose-600 border-rose-200"
-                      : "bg-white/90 text-[#0C0D10] border-[#E6E2D8] hover:text-rose-600"
-                  }`}
-                  title={isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
-                  aria-label="Toggle Wishlist"
-                >
-                  <Heart className={`w-4 h-4 ${isFavorited ? "fill-rose-600" : ""}`} />
-                </motion.button>
+              {!showVideo && (
+                <div className="absolute top-3 right-3 sm:top-4 sm:right-4 flex flex-col gap-2" onClick={(e) => e.stopPropagation()}>
+                  <motion.button
+                    whileTap={{ scale: 0.85 }}
+                    onClick={() => toggleWishlist(product)}
+                    className={`p-2.5 rounded-full shadow-xs backdrop-blur-md border transition-all ${
+                      isFavorited
+                        ? "bg-white text-rose-600 border-rose-200"
+                        : "bg-white/90 text-[#0C0D10] border-[#E6E2D8] hover:text-rose-600"
+                    }`}
+                    title={isFavorited ? "Remove from Wishlist" : "Add to Wishlist"}
+                    aria-label="Toggle Wishlist"
+                  >
+                    <Heart className={`w-4 h-4 ${isFavorited ? "fill-rose-600" : ""}`} />
+                  </motion.button>
 
-                <motion.button
-                  whileTap={{ scale: 0.85 }}
-                  onClick={() => toggleCompare(product)}
-                  className={`p-2.5 rounded-full shadow-xs backdrop-blur-md border transition-all ${
-                    isCompared
-                      ? "bg-brand-primary text-white border-brand-primary"
-                      : "bg-white/90 text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
-                  }`}
-                  title="Compare"
-                  aria-label="Compare Product"
-                >
-                  <BarChart2 className="w-4 h-4" />
-                </motion.button>
-              </div>
+                  <motion.button
+                    whileTap={{ scale: 0.85 }}
+                    onClick={() => toggleCompare(product)}
+                    className={`p-2.5 rounded-full shadow-xs backdrop-blur-md border transition-all ${
+                      isCompared
+                        ? "bg-brand-primary text-white border-brand-primary"
+                        : "bg-white/90 text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
+                    }`}
+                    title="Compare"
+                    aria-label="Compare Product"
+                  >
+                    <BarChart2 className="w-4 h-4" />
+                  </motion.button>
+                </div>
+              )}
             </div>
 
-            {/* Thumbnail Strip */}
-            <div className="flex items-center gap-3">
+            {/* Thumbnail Strip (Images + Optional Product Video) */}
+            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-0.5">
               {galleryImages.map((imgUrl, idx) => (
                 <button
                   key={idx}
-                  onClick={() => setSelectedImage(imgUrl)}
-                  className={`w-20 h-24 rounded-2xl overflow-hidden border-2 bg-[#F3F1EC] transition-all ${
-                    selectedImage === imgUrl
+                  type="button"
+                  onClick={() => {
+                    setShowVideo(false);
+                    setSelectedImage(imgUrl);
+                  }}
+                  className={`w-16 h-16 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border-2 bg-[#F3F1EC] shrink-0 transition-all ${
+                    !showVideo && selectedImage === imgUrl
                       ? "border-brand-primary shadow-xs"
                       : "border-transparent opacity-65 hover:opacity-100"
                   }`}
@@ -354,6 +437,22 @@ export default function ProductDetailPage() {
                   <img src={imgUrl} alt={`View ${idx + 1}`} className="w-full h-full object-cover" />
                 </button>
               ))}
+
+              {product.videoUrl && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowVideo(true);
+                    setIsZoomed(false);
+                  }}
+                  className={`w-16 h-16 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border-2 bg-[#0C0D10] text-white shrink-0 flex flex-col items-center justify-center gap-1 transition-all ${
+                    showVideo ? "border-emerald-500 ring-2 ring-emerald-400/40" : "border-transparent opacity-85 hover:opacity-100"
+                  }`}
+                >
+                  <Play className="w-5 h-5 fill-white text-white" />
+                  <span className="text-[10px] font-bold uppercase tracking-wider">Video</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -469,7 +568,7 @@ export default function ProductDetailPage() {
                     })}
                   </div>
                 </div>
-              ) : (
+              ) : isFashionCategory ? (
                 <>
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-[0.16em] text-[#6E6D68] mb-2.5">
@@ -500,50 +599,48 @@ export default function ProductDetailPage() {
                     </div>
                   </div>
 
-                  {(product.category === "Men's Fashion" || product.category === "Women's Fashion") && (
-                    <div>
-                      <div className="flex items-center justify-between mb-2.5">
-                        <label className="text-xs font-bold uppercase tracking-[0.16em] text-[#6E6D68]">
-                          {lang === "bn" ? "সাইজ:" : "Size:"}{" "}
-                          <span className="text-[#0C0D10]">{selectedSize}</span>
-                        </label>
-                        <button
-                          type="button"
-                          onClick={() => setIsSizeGuideOpen(true)}
-                          className="text-xs text-brand-primary font-semibold underline hover:text-brand-accent transition-colors"
-                        >
-                          {lang === "bn" ? "সাইজ গাইড দেখুন" : "Size Guide"}
-                        </button>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        {["M (40)", "L (42)", "XL (44)", "XXL (46)"].map((size) => {
-                          const active = selectedSize === size;
-                          return (
-                            <button
-                              key={size}
-                              onClick={() => setSelectedSize(size)}
-                              className={`relative px-4 py-2 rounded-full text-[13px] font-semibold border transition-colors ${
-                                active
-                                  ? "text-white border-brand-primary"
-                                  : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
-                              }`}
-                            >
-                              {active && (
-                                <motion.span
-                                  layoutId="productSizeActivePill"
-                                  transition={{ duration: 0.25, ease: LUXURY_EASE }}
-                                  className="absolute inset-0 bg-brand-primary rounded-full z-0"
-                                />
-                              )}
-                              <span className="relative z-10">{size}</span>
-                            </button>
-                          );
-                        })}
-                      </div>
+                  <div>
+                    <div className="flex items-center justify-between mb-2.5">
+                      <label className="text-xs font-bold uppercase tracking-[0.16em] text-[#6E6D68]">
+                        {lang === "bn" ? "সাইজ:" : "Size:"}{" "}
+                        <span className="text-[#0C0D10]">{selectedSize}</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => setIsSizeGuideOpen(true)}
+                        className="text-xs text-brand-primary font-semibold underline hover:text-brand-accent transition-colors"
+                      >
+                        {lang === "bn" ? "সাইজ গাইড দেখুন" : "Size Guide"}
+                      </button>
                     </div>
-                  )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      {["M (40)", "L (42)", "XL (44)", "XXL (46)"].map((size) => {
+                        const active = selectedSize === size;
+                        return (
+                          <button
+                            key={size}
+                            onClick={() => setSelectedSize(size)}
+                            className={`relative px-4 py-2 rounded-full text-[13px] font-semibold border transition-colors ${
+                              active
+                                ? "text-white border-brand-primary"
+                                : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
+                            }`}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="productSizeActivePill"
+                                transition={{ duration: 0.25, ease: LUXURY_EASE }}
+                                className="absolute inset-0 bg-brand-primary rounded-full z-0"
+                              />
+                            )}
+                            <span className="relative z-10">{size}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
                 </>
-              )}
+              ) : null}
 
               {/* Quantity & Primary Conversion Action Dock */}
               <div className="space-y-2.5 pt-2">
@@ -1123,7 +1220,40 @@ export default function ProductDetailPage() {
       />
       <CompareModal />
       <AIChatAssistant />
-      <MobileBottomNav />
+
+      {/* Mobile Sticky Express Buy Now Bar */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E6E2D8] px-4 py-2.5 shadow-luxury">
+        <div className="max-w-xl mx-auto flex items-center justify-between gap-2.5">
+          <div className="min-w-0">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6D68] block">
+              {lang === "bn" ? "মূল্য (ক্যাশ অন)" : "Price (COD)"}
+            </span>
+            <span className="font-editorial text-lg font-bold text-[#047857] tabular-nums">
+              {formatMoney(activePrice * quantity)}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            className="h-11 px-3.5 rounded-xl border border-[#0C0D10]/20 bg-[#FAF9F6] text-[#0C0D10] font-semibold text-xs flex items-center gap-1.5 shrink-0 disabled:opacity-40"
+            aria-label="Add to Cart"
+          >
+            <ShoppingBag className="w-4 h-4 text-brand-accent" />
+            <span>{justAdded ? (lang === "bn" ? "যুক্ত" : "Added") : (lang === "bn" ? "কার্ট" : "Cart")}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleBuyNow}
+            disabled={isOutOfStock}
+            className="flex-1 h-11 px-4 rounded-xl bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] text-white font-bold text-[13px] flex items-center justify-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(5,150,105,0.6)] disabled:opacity-50"
+          >
+            <Zap className="w-4 h-4 shrink-0" />
+            <span>{isOutOfStock ? (lang === "bn" ? "স্টক শেষ" : "Sold Out") : (lang === "bn" ? "এখনই অর্ডার করুন" : "Buy Now")}</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -703,8 +703,46 @@ export default function ProductsEnterpriseManager({ onToast }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-semibold block mb-1">Product Video URL (Optional)</label>
-                  <input type="text" placeholder="https://..." value={form.videoUrl} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} className="w-full px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
+                  <label className="font-semibold block mb-1">
+                    Product Video URL / Upload MP4 <span className="font-normal text-[#6E6D68]">(Shown in Gallery)</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="https://... or upload MP4"
+                      value={form.videoUrl}
+                      onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
+                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10"
+                    />
+                    <label className="px-3 py-2 rounded-xl bg-brand-primary text-white font-semibold cursor-pointer inline-flex items-center gap-1 shrink-0 hover:opacity-90">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>MP4</span>
+                      <input
+                        type="file"
+                        accept="video/mp4,video/webm,video/quicktime"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const fd = new FormData();
+                          fd.append("file", f);
+                          onToast?.("Uploading product video...", "success");
+                          try {
+                            const r = await fetch("/api/upload", { method: "POST", body: fd });
+                            const d = await r.json().catch(() => ({}));
+                            if (r.ok && d.url) {
+                              setForm((prev) => ({ ...prev, videoUrl: d.url }));
+                              onToast?.("Video uploaded!", "success");
+                            } else {
+                              onToast?.(d.error || "Video upload failed", "error");
+                            }
+                          } catch {
+                            onToast?.("Video upload failed", "error");
+                          }
+                        }}
+                      />
+                    </label>
+                  </div>
                 </div>
                 <div>
                   <label className="font-semibold block mb-1">Weight (grams) / Unit</label>
