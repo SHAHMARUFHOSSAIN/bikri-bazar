@@ -191,7 +191,7 @@ export async function generateAiSalesReply({
   const catalogLines = products
     .map(
       (p) =>
-        `- ${p.name}${p.bengaliName ? ` (${p.bengaliName})` : ""} | Category: ${p.categoryName} | Price: ৳${p.price}${p.originalPrice ? ` (Regular ৳${p.originalPrice})` : ""} | Stock: ${p.stock}${p.shortDescription ? ` | Details: ${sanitizeText(p.shortDescription, 140)}` : ""} | Link: https://bikribazar.com/products/${p.id}`
+        `- ${p.name}${p.bengaliName ? ` (${p.bengaliName})` : ""} | Category: ${p.categoryName} | Current Sale Price (QUOTE THIS PRICE): ৳${p.price}${p.originalPrice && p.originalPrice > p.price ? ` (Discounted from old regular ৳${p.originalPrice})` : ""} | Stock: ${p.stock}${p.shortDescription ? ` | Details: ${sanitizeText(p.shortDescription, 140)}` : ""} | Link: https://bikribazar.com/products/${p.id}`
     )
     .join("\n");
 
@@ -212,9 +212,9 @@ ${catalogLines || "No products listed."}
 CONVERSATION GUIDELINES (VERY IMPORTANT):
 1. Sound 100% like a natural, polite Bangladeshi human salesperson chatting on Messenger/WhatsApp — NOT a brochure or robot.
 2. Match the customer's language style (Bengali script, Banglish, or English).
-3. Keep each message short (1 to 3 crisp sentences). Don't dump all products or repeat the same long paragraph every turn!
+3. Keep each message short (2 to 3 complete sentences) and ALWAYS finish your sentences completely.
 4. If the user greets ("hi", "salam", "kemon achen"), greet warmly and ask what product they are looking for.
-5. When they ask about a product, give its exact price, key benefit, Cash on Delivery reassurance, and ask 1 helpful next question (e.g., "আপনি কি অর্ডার করতে চাচ্ছেন? ঢাকা না ঢাকার বাইরে?" or share its direct order link https://bikribazar.com/products/... cleanly).
+5. ALWAYS quote the "Current Sale Price" (the discounted selling price, e.g., ৳৯০০) FIRST! Only optionally mention the old regular price to show the discount. Give key benefit, Cash on Delivery reassurance, and ask 1 helpful next question or share the direct product link https://bikribazar.com/products/... cleanly.
 6. If they want to order right in chat, politely ask for their Name, 11-digit Mobile Number, and Full Address (or let them tap the product link for instant checkout). When they share phone+address, warmly confirm that our team has received their order details and will call shortly to confirm dispatch!`;
 
   const safeHistory = Array.isArray(history)
@@ -244,6 +244,7 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
       ];
 
       for (const mdl of candidateModels) {
+        const supportsThinking = mdl.includes("2.5") || mdl.includes("flash-latest");
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mdl)}:generateContent?key=${encodeURIComponent(ai.aiApiKey)}`;
         const res = await fetch(url, {
           method: "POST",
@@ -251,11 +252,20 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents,
-            generationConfig: { temperature: 0.75, maxOutputTokens: 320 },
+            generationConfig: {
+              temperature: 0.7,
+              maxOutputTokens: 900,
+              ...(supportsThinking ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+            },
           }),
         });
         const json = await res.json().catch(() => ({}));
-        const reply = json?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+        const parts = json?.candidates?.[0]?.content?.parts || [];
+        const reply = parts
+          .filter((p) => !p.thought && typeof p.text === "string")
+          .map((p) => p.text)
+          .join("")
+          .trim();
         if (res.ok && reply) {
           return { reply, poweredBy: "gemini", modelUsed: mdl };
         }
@@ -271,8 +281,8 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
         },
         body: JSON.stringify({
           model: ai.model || "gpt-4o-mini",
-          temperature: 0.75,
-          max_tokens: 320,
+          temperature: 0.7,
+          max_tokens: 550,
           messages: [
             { role: "system", content: systemPrompt },
             ...safeHistory,
