@@ -50,11 +50,23 @@ export async function PUT(req) {
     const body = await req.json();
     const { smsCfg, ai: prev } = await getAiAgentConfig();
 
+    const rawKey = sanitizeText(body.aiApiKey || "", 300) || prev.aiApiKey;
+    let provider = body.provider === "gemini" ? "gemini" : "openai";
+    if (String(rawKey).startsWith("AIza")) provider = "gemini";
+    else if (String(rawKey).startsWith("sk-")) provider = "openai";
+
+    let model = sanitizeText(body.model || "", 60);
+    if (provider === "gemini" && (!model || !model.toLowerCase().startsWith("gemini-"))) {
+      model = "gemini-2.5-flash";
+    } else if (provider === "openai" && (!model || model.toLowerCase().startsWith("gemini-"))) {
+      model = "gpt-4o-mini";
+    }
+
     const nextAi = {
       enabled: body.enabled !== undefined ? Boolean(body.enabled) : prev.enabled,
-      provider: body.provider === "gemini" ? "gemini" : "openai",
-      model: sanitizeText(body.model || "", 60) || (body.provider === "gemini" ? "gemini-2.0-flash" : "gpt-4o-mini"),
-      aiApiKey: sanitizeText(body.aiApiKey || "", 300) || prev.aiApiKey,
+      provider,
+      model,
+      aiApiKey: rawKey,
       salesPersona: sanitizeText(body.salesPersona ?? prev.salesPersona, 1500),
       autoReplyMessenger:
         body.autoReplyMessenger !== undefined ? Boolean(body.autoReplyMessenger) : prev.autoReplyMessenger,
@@ -84,6 +96,7 @@ export async function PUT(req) {
       entityType: "SiteSettings",
       details: {
         provider: nextAi.provider,
+        model: nextAi.model,
         autoReplyMessenger: nextAi.autoReplyMessenger,
         autoReplyWhatsapp: nextAi.autoReplyWhatsapp,
       },
@@ -128,8 +141,14 @@ export async function POST(req) {
     const lang = body.lang === "en" ? "en" : "bn";
     const history = Array.isArray(body.history) ? body.history : [];
 
-    const result = await generateAiSalesReply({ message, history, lang });
-    return NextResponse.json(result);
+    const result = await generateAiSalesReply({ message, history, lang, channel: "WEB" });
+    if (body.testMode) {
+      const user = await getSessionUser();
+      if (canManageAi(user)) {
+        return NextResponse.json(result);
+      }
+    }
+    return NextResponse.json({ reply: result.reply, poweredBy: result.poweredBy });
   } catch (err) {
     console.error("POST /api/chat error:", err);
     return NextResponse.json({ error: "Failed to generate reply." }, { status: 500 });

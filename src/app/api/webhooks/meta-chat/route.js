@@ -1,7 +1,34 @@
 import { NextResponse } from "next/server";
+import prisma from "@/lib/server/prisma";
 import { generateAiSalesReply, getAiAgentConfig } from "@/lib/server/aiSalesAgent";
+import { sanitizeText } from "@/lib/server/security";
 
 export const dynamic = "force-dynamic";
+
+const chatMemory = globalThis.__bbMetaChatMemory || new Map();
+if (!globalThis.__bbMetaChatMemory) {
+  globalThis.__bbMetaChatMemory = chatMemory;
+}
+
+function getConversationHistory(key) {
+  const entry = chatMemory.get(key);
+  if (!entry) return [];
+  if (Date.now() - entry.updatedAt > 2 * 60 * 60_000) {
+    chatMemory.delete(key);
+    return [];
+  }
+  return entry.turns || [];
+}
+
+function pushConversationTurn(key, userText, botReply) {
+  const prev = getConversationHistory(key);
+  const next = [
+    ...prev,
+    { role: "user", content: userText },
+    { role: "assistant", content: botReply },
+  ].slice(-8);
+  chatMemory.set(key, { updatedAt: Date.now(), turns: next });
+}
 
 export async function GET(req) {
   try {
@@ -21,7 +48,7 @@ export async function GET(req) {
 }
 
 async function sendMessengerReply({ pageAccessToken, recipientId, text }) {
-  await fetch(
+  const res = await fetch(
     `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`,
     {
       method: "POST",
@@ -33,10 +60,16 @@ async function sendMessengerReply({ pageAccessToken, recipientId, text }) {
       }),
     }
   );
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    void prisma.errorLog
+      .create({ data: { source: "META_MESSENGER_SEND", message: sanitizeText(`HTTP ${res.status}: ${body}`, 500) } })
+      .catch(() => {});
+  }
 }
 
 async function sendWhatsAppReply({ phoneNumberId, accessToken, to, text }) {
-  await fetch(
+  const res = await fetch(
     `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`,
     {
       method: "POST",
@@ -52,6 +85,12 @@ async function sendWhatsAppReply({ phoneNumberId, accessToken, to, text }) {
       }),
     }
   );
+  if (!res.ok) {
+    const body = await res.text().catch(() => "");
+    void prisma.errorLog
+      .create({ data: { source: "META_WHATSAPP_SEND", message: sanitizeText(`HTTP ${res.status}: ${body}`, 500) } })
+      .catch(() => {});
+  }
 }
 
 export async function POST(req) {
@@ -71,8 +110,17 @@ export async function POST(req) {
           const senderId = ev?.sender?.id;
           const text = ev?.message?.text;
           if (!senderId || !text || ev?.message?.is_echo) continue;
-          const { reply } = await generateAiSalesReply({ message: text, lang: "bn" });
+          const memKey = `fb:${senderId}`;
+          const history = getConversationHistory(memKey);
+          const { reply } = await generateAiSalesReply({
+            message: text,
+            history,
+            lang: "bn",
+            channel: "MESSENGER",
+            senderId,
+          });
           if (reply) {
+            pushConversationTurn(memKey, text, reply);
             await sendMessengerReply({
               pageAccessToken: ai.fbPageAccessToken,
               recipientId: senderId,
@@ -98,8 +146,17 @@ export async function POST(req) {
             const from = msg?.from;
             const text = msg?.text?.body;
             if (!from || !text) continue;
-            const { reply } = await generateAiSalesReply({ message: text, lang: "bn" });
+            const memKey = `wa:${from}`;
+            const history = getConversationHistory(memKey);
+            const { reply } = await generateAiSalesReply({
+              message: text,
+              history,
+              lang: "bn",
+              channel: "WHATSAPP",
+              senderId: from,
+            });
             if (reply) {
+              pushConversationTurn(memKey, text, reply);
               await sendWhatsAppReply({
                 phoneNumberId: ai.waPhoneNumberId,
                 accessToken: ai.waAccessToken,

@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { Phone, Mail, MapPin, ShieldCheck, Truck, RotateCcw, Headphones, Heart, MessageCircle } from "lucide-react";
+import { Phone, Mail, MapPin, ShieldCheck, Truck, RotateCcw, Headphones, Heart } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useCMS } from "../context/CMSContext";
 import { getWhatsAppUrl } from "../lib/utils";
 import { FooterPaymentStrip } from "./PaymentBadges";
+import WhatsAppIcon from "./WhatsAppIcon";
 
 export default function Footer() {
   const { lang, t } = useLanguage();
@@ -149,7 +150,7 @@ export default function Footer() {
                 </a>
               </div>
               <div className="flex items-center gap-2.5">
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <WhatsAppIcon className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
                 <a href={waHref} target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
                   {lang === "bn" ? `WhatsApp অর্ডার ও চ্যাট: ${waNumber}` : `WhatsApp Order & Chat: ${waNumber}`}
                 </a>

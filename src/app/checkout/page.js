@@ -133,8 +133,6 @@ export default function CheckoutPage() {
   const discountAmount = appliedCoupon ? Number(appliedCoupon.discountAmount || 0) : 0;
   const grandTotal = Math.max(0, cartSubtotal - discountAmount + deliveryFee);
 
-  const availableDistricts = bdDistrictsByDivision[division] || bdDistrictsByDivision["Dhaka (ঢাকা)"];
-
   const handleApplyCoupon = async (e) => {
     e.preventDefault();
     setCouponError("");
@@ -485,40 +483,37 @@ export default function CheckoutPage() {
                       </button>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs pt-1">
-                      <div>
-                        <label className="block font-semibold text-[#0C0D10] mb-1">
-                          {lang === "bn" ? "বিভাগ (Division) *" : "Division *"}
-                        </label>
-                        <select
-                          value={division}
-                          onChange={(e) => {
-                            const nextDiv = e.target.value;
-                            setDivision(nextDiv);
-                            const newDists = bdDistrictsByDivision[nextDiv] || [];
-                            if (newDists.length > 0) setDistrict(newDists[0]);
-                          }}
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#D6D1C4] bg-white text-[#0C0D10] font-semibold focus:outline-none focus:border-emerald-600"
-                        >
-                          {bdDivisions.map((d) => (
-                            <option key={d} value={d}>{d}</option>
-                          ))}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block font-semibold text-[#0C0D10] mb-1">
-                          {lang === "bn" ? "জেলা নির্বাচন করুন (District) *" : "Select District *"}
-                        </label>
-                        <select
-                          value={district}
-                          onChange={(e) => setDistrict(e.target.value)}
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#D6D1C4] bg-white text-[#0C0D10] font-semibold focus:outline-none focus:border-emerald-600"
-                        >
-                          {availableDistricts.map((dst) => (
-                            <option key={dst} value={dst}>{dst}</option>
-                          ))}
-                        </select>
-                      </div>
+                    <div className="space-y-1.5 pt-1 text-xs">
+                      <label className="block font-bold text-[#0C0D10]">
+                        {lang === "bn" ? "আপনার জেলা বেছে নিন (৬৪ জেলা) *" : "Select Your District (All 64 Districts) *"}
+                      </label>
+                      <select
+                        value={district}
+                        onChange={(e) => {
+                          const nextDist = e.target.value;
+                          setDistrict(nextDist);
+                          const matchedDiv = bdDivisions.find((div) =>
+                            (bdDistrictsByDivision[div] || []).includes(nextDist)
+                          );
+                          if (matchedDiv) setDivision(matchedDiv);
+                        }}
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-[#D6D1C4] bg-white text-[#0C0D10] font-semibold focus:outline-none focus:border-emerald-600"
+                      >
+                        {bdDivisions.map((div) => (
+                          <optgroup key={div} label={div}>
+                            {(bdDistrictsByDivision[div] || []).map((dst) => (
+                              <option key={dst} value={dst}>
+                                {dst}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      <p className="text-[11px] text-[#6E6D68]">
+                        {lang === "bn"
+                          ? "আপনার জেলা সিলেক্ট করলে ডেলিভারি চার্জ অটোমেটিক আপডেট হবে।"
+                          : "Delivery fee updates automatically based on your district."}
+                      </p>
                     </div>
                   </div>
 

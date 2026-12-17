@@ -7,10 +7,13 @@ export default function AiMessagingCard({ onToast }) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [copiedWebhook, setCopiedWebhook] = useState(false);
+  const [testMsg, setTestMsg] = useState("আসসালামু আলাইকুম, LED হেডলাইটের দাম কত?");
+  const [testingAi, setTestingAi] = useState(false);
+  const [testResult, setTestResult] = useState(null);
   const [form, setForm] = useState({
     enabled: true,
-    provider: "openai",
-    model: "gpt-4o-mini",
+    provider: "gemini",
+    model: "gemini-2.5-flash",
     aiApiKey: "",
     salesPersona: "",
     autoReplyMessenger: false,
@@ -125,13 +128,13 @@ export default function AiMessagingCard({ onToast }) {
               setForm({
                 ...form,
                 provider: p,
-                model: p === "gemini" ? "gemini-2.0-flash" : "gpt-4o-mini",
+                model: p === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini",
               });
             }}
             className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-semibold"
           >
+            <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
             <option value="openai">OpenAI (ChatGPT gpt-4o-mini)</option>
-            <option value="gemini">Google Gemini (gemini-2.0-flash)</option>
           </select>
         </div>
 
@@ -141,7 +144,7 @@ export default function AiMessagingCard({ onToast }) {
             type="text"
             value={form.model}
             onChange={(e) => setForm({ ...form, model: e.target.value })}
-            placeholder="gpt-4o-mini or gemini-2.0-flash"
+            placeholder="gemini-2.5-flash or gpt-4o-mini"
             className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
           />
         </div>
@@ -155,7 +158,7 @@ export default function AiMessagingCard({ onToast }) {
             type="password"
             value={form.aiApiKey}
             onChange={(e) => setForm({ ...form, aiApiKey: e.target.value })}
-            placeholder={form.hasAiApiKey ? "•••••••••••• (saved)" : "Paste OpenAI sk-... or Gemini AIza..."}
+            placeholder={form.hasAiApiKey ? "•••••••••••• (saved)" : "Paste Gemini AIza... or OpenAI sk-..."}
             className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
           />
         </div>
@@ -170,6 +173,59 @@ export default function AiMessagingCard({ onToast }) {
           placeholder="Instructions for how the AI speaks to buyers and closes sales..."
           className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5"
         />
+      </div>
+
+      {/* Live AI Brain Test Box */}
+      <div className="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 space-y-2.5">
+        <div className="flex flex-wrap items-center gap-2">
+          <input
+            type="text"
+            value={testMsg}
+            onChange={(e) => setTestMsg(e.target.value)}
+            placeholder="Test what the AI replies to a customer..."
+            className="flex-1 min-w-[200px] px-3 py-2 rounded-xl border bg-white dark:bg-[#16181D] text-xs"
+          />
+          <button
+            type="button"
+            disabled={testingAi}
+            onClick={async () => {
+              setTestingAi(true);
+              setTestResult(null);
+              try {
+                const res = await fetch("/api/chat", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ message: testMsg, lang: "bn", testMode: true }),
+                });
+                const d = await res.json().catch(() => ({}));
+                setTestResult(d);
+              } finally {
+                setTestingAi(false);
+              }
+            }}
+            className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold disabled:opacity-60"
+          >
+            {testingAi ? "Testing..." : "Test AI Reply"}
+          </button>
+        </div>
+        {testResult && (
+          <div className="p-2.5 rounded-xl bg-white dark:bg-[#16181D] border text-xs space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                  testResult.poweredBy === "gemini" || testResult.poweredBy === "openai"
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-amber-100 text-amber-800"
+                }`}
+              >
+                {testResult.poweredBy === "gemini" || testResult.poweredBy === "openai"
+                  ? `LIVE AI: ${testResult.poweredBy.toUpperCase()} (${testResult.modelUsed || ""})`
+                  : `FALLBACK: ${testResult.aiError || "No live LLM response"}`}
+              </span>
+            </div>
+            <p className="text-[#0C0D10] dark:text-white whitespace-pre-line">{testResult.reply}</p>
+          </div>
+        )}
       </div>
 
       {/* Meta Messenger & WhatsApp Cloud Webhook */}
