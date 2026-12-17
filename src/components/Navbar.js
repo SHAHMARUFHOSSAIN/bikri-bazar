@@ -274,20 +274,20 @@ export default function Navbar() {
         </div>
 
         {/* Main Header Container */}
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
-          <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
+          <div className="flex items-center justify-between gap-1.5 sm:gap-4 min-w-0">
             {/* Brand Mark Lockup (Follows Uploaded or Default Luxury Emblem) */}
-            <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 flex-1 lg:flex-initial">
+            <Link href="/" className="flex items-center gap-1.5 sm:gap-3 group min-w-0 flex-1 lg:flex-initial">
               {siteSettings.logoUrl ? (
                 <motion.div
                   whileHover={{ scale: 1.03 }}
                   transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                  className="h-9 sm:h-11 px-1.5 rounded-xl bg-white border border-[#E6E2D8] flex items-center justify-center shadow-2xs overflow-hidden shrink-0 max-w-[82px] sm:max-w-[140px]"
+                  className="h-8 sm:h-11 px-1 sm:px-1.5 rounded-xl bg-white border border-[#E6E2D8] flex items-center justify-center shadow-2xs overflow-hidden shrink-0 max-w-[52px] sm:max-w-[140px]"
                 >
                   <img
                     src={siteSettings.logoUrl}
                     alt={brandTitle}
-                    className="h-7 sm:h-9 w-auto object-contain"
+                    className="h-6 sm:h-9 w-auto object-contain"
                   />
                 </motion.div>
               ) : (
@@ -300,7 +300,7 @@ export default function Navbar() {
                     borderColor: brandPrimary,
                     boxShadow: `0 0 0 1px ${brandAccent}4D`,
                   }}
-                  className="relative w-9 h-9 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center shadow-xs border overflow-hidden shrink-0"
+                  className="relative w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-xs border overflow-hidden shrink-0"
                 >
                   {/* Custom Minimalist Luxury Bag + Monogram Mark */}
                   <svg
@@ -338,19 +338,19 @@ export default function Navbar() {
               />
 
               {/* Brand Wordmark Matching the Logo */}
-              <div className="flex flex-col justify-center min-w-0">
-                <div className="flex items-baseline gap-1.5 leading-[1.22] min-w-0">
+              <div className="flex flex-col justify-center min-w-0 overflow-hidden">
+                <div className="flex items-baseline leading-[1.22] min-w-0">
                   {(() => {
                     const words = brandTitle.trim().split(/\s+/);
                     if (words.length >= 2) {
                       const lastWord = words.pop();
                       const firstPart = words.join(" ");
                       return (
-                        <span className="font-editorial text-[16px] sm:text-[23px] font-extrabold tracking-tight flex items-baseline gap-1 sm:gap-1.5 truncate">
-                          <span style={{ color: brandPrimary }} className="transition-colors truncate">
+                        <span className="font-editorial text-[13px] min-[380px]:text-[14.5px] sm:text-[23px] font-extrabold tracking-[-0.03em] sm:tracking-tight inline-flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
+                          <span style={{ color: brandPrimary }} className="transition-colors">
                             {firstPart}
                           </span>
-                          <span style={{ color: brandAccent }} className="transition-colors shrink-0">
+                          <span style={{ color: brandAccent }} className="transition-colors">
                             {lastWord}
                           </span>
                         </span>
@@ -359,7 +359,7 @@ export default function Navbar() {
                     return (
                     <span
                       style={{ color: brandPrimary }}
-                      className="font-editorial text-[16px] sm:text-[23px] font-extrabold tracking-tight transition-colors truncate"
+                      className="font-editorial text-[13px] min-[380px]:text-[14.5px] sm:text-[23px] font-extrabold tracking-[-0.03em] sm:tracking-tight transition-colors whitespace-nowrap"
                     >
                       {brandTitle}
                     </span>
@@ -566,7 +566,7 @@ export default function Navbar() {
             </nav>
 
             {/* Action Icons & Search Overlay Trigger */}
-            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex items-center gap-1 sm:gap-2 shrink-0">
               {/* Smart Search Pill Button */}
               <button
                 onClick={() => setIsSearchOpen(true)}
@@ -743,7 +743,7 @@ export default function Navbar() {
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setIsCartOpen(true)}
                 style={{ backgroundColor: brandPrimary }}
-                className="btn-sheen relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full hover:opacity-95 text-white font-semibold text-[13px] shadow-xs transition-all shrink-0"
+                className="btn-sheen relative flex items-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full hover:opacity-95 text-white font-semibold text-[13px] shadow-xs transition-all shrink-0"
                 aria-label="Open Shopping Bag"
               >
                 <ShoppingBag
