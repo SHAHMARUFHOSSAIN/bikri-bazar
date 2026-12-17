@@ -1,34 +1,13 @@
 import { NextResponse } from "next/server";
-import prisma from "@/lib/server/prisma";
 import { generateAiSalesReply, getAiAgentConfig } from "@/lib/server/aiSalesAgent";
-import { sanitizeText } from "@/lib/server/security";
+import {
+  getThreadHistoryForAi,
+  recordIncomingChat,
+  recordOutgoingChat,
+  sendMetaOutgoingMessage,
+} from "@/lib/server/chatInbox";
 
 export const dynamic = "force-dynamic";
-
-const chatMemory = globalThis.__bbMetaChatMemory || new Map();
-if (!globalThis.__bbMetaChatMemory) {
-  globalThis.__bbMetaChatMemory = chatMemory;
-}
-
-function getConversationHistory(key) {
-  const entry = chatMemory.get(key);
-  if (!entry) return [];
-  if (Date.now() - entry.updatedAt > 2 * 60 * 60_000) {
-    chatMemory.delete(key);
-    return [];
-  }
-  return entry.turns || [];
-}
-
-function pushConversationTurn(key, userText, botReply) {
-  const prev = getConversationHistory(key);
-  const next = [
-    ...prev,
-    { role: "user", content: userText },
-    { role: "assistant", content: botReply },
-  ].slice(-8);
-  chatMemory.set(key, { updatedAt: Date.now(), turns: next });
-}
 
 export async function GET(req) {
   try {
@@ -47,52 +26,6 @@ export async function GET(req) {
   }
 }
 
-async function sendMessengerReply({ pageAccessToken, recipientId, text }) {
-  const res = await fetch(
-    `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recipient: { id: recipientId },
-        messaging_type: "RESPONSE",
-        message: { text: String(text).slice(0, 1900) },
-      }),
-    }
-  );
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    void prisma.errorLog
-      .create({ data: { source: "META_MESSENGER_SEND", message: sanitizeText(`HTTP ${res.status}: ${body}`, 500) } })
-      .catch(() => {});
-  }
-}
-
-async function sendWhatsAppReply({ phoneNumberId, accessToken, to, text }) {
-  const res = await fetch(
-    `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`,
-    {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        to,
-        type: "text",
-        text: { body: String(text).slice(0, 4000) },
-      }),
-    }
-  );
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    void prisma.errorLog
-      .create({ data: { source: "META_WHATSAPP_SEND", message: sanitizeText(`HTTP ${res.status}: ${body}`, 500) } })
-      .catch(() => {});
-  }
-}
-
 export async function POST(req) {
   try {
     const body = await req.json().catch(() => null);
@@ -102,67 +35,109 @@ export async function POST(req) {
 
     const { ai } = await getAiAgentConfig();
 
-    // Facebook Page Messenger Incoming Events
-    if (body.object === "page" && ai.autoReplyMessenger && ai.fbPageAccessToken) {
+    // Facebook Page Messenger Incoming Events — always log to Admin Inbox
+    if (body.object === "page") {
       for (const entry of body.entry) {
         const events = Array.isArray(entry.messaging) ? entry.messaging : [];
         for (const ev of events) {
           const senderId = ev?.sender?.id;
           const text = ev?.message?.text;
           if (!senderId || !text || ev?.message?.is_echo) continue;
-          const memKey = `fb:${senderId}`;
-          const history = getConversationHistory(memKey);
-          const { reply } = await generateAiSalesReply({
-            message: text,
-            history,
-            lang: "bn",
+
+          const { thread, shouldAutoReply } = await recordIncomingChat({
             channel: "MESSENGER",
-            senderId,
-          });
-          if (reply) {
-            pushConversationTurn(memKey, text, reply);
-            await sendMessengerReply({
-              pageAccessToken: ai.fbPageAccessToken,
-              recipientId: senderId,
-              text: reply,
-            }).catch((err) => console.warn("Messenger reply failed:", err?.message));
+            externalId: senderId,
+            source: "META",
+            text,
+            externalMsgId: ev?.message?.mid || null,
+            fbPageAccessToken: ai.fbPageAccessToken,
+          }).catch(() => ({ thread: null, shouldAutoReply: true }));
+
+          if (ai.autoReplyMessenger && ai.fbPageAccessToken && shouldAutoReply) {
+            const history = thread ? await getThreadHistoryForAi(thread.id, 8).catch(() => []) : [];
+            const { reply } = await generateAiSalesReply({
+              message: text,
+              history: history.slice(0, -1),
+              lang: "bn",
+              channel: "MESSENGER",
+              senderId,
+            });
+            if (reply) {
+              const sent = await sendMetaOutgoingMessage({
+                channel: "MESSENGER",
+                externalId: senderId,
+                text: reply,
+                aiConfig: ai,
+              }).catch(() => ({ ok: false }));
+
+              if (thread) {
+                await recordOutgoingChat({
+                  threadId: thread.id,
+                  senderType: "AI",
+                  senderName: "Bikri Bazar AI",
+                  text: reply,
+                  externalMsgId: sent.externalMsgId || null,
+                  deliveryStatus: sent.ok ? "SENT" : "FAILED",
+                }).catch(() => {});
+              }
+            }
           }
         }
       }
     }
 
-    // WhatsApp Business Cloud API Incoming Events
-    if (
-      body.object === "whatsapp_business_account" &&
-      ai.autoReplyWhatsapp &&
-      ai.waPhoneNumberId &&
-      ai.waAccessToken
-    ) {
+    // WhatsApp Business Cloud API Incoming Events — always log to Admin Inbox
+    if (body.object === "whatsapp_business_account") {
       for (const entry of body.entry) {
         const changes = Array.isArray(entry.changes) ? entry.changes : [];
         for (const ch of changes) {
+          const contacts = Array.isArray(ch?.value?.contacts) ? ch.value.contacts : [];
           const msgs = Array.isArray(ch?.value?.messages) ? ch.value.messages : [];
           for (const msg of msgs) {
             const from = msg?.from;
             const text = msg?.text?.body;
             if (!from || !text) continue;
-            const memKey = `wa:${from}`;
-            const history = getConversationHistory(memKey);
-            const { reply } = await generateAiSalesReply({
-              message: text,
-              history,
-              lang: "bn",
+
+            const contactProfile = contacts.find((c) => c?.wa_id === from);
+            const senderName = contactProfile?.profile?.name || "";
+
+            const { thread, shouldAutoReply } = await recordIncomingChat({
               channel: "WHATSAPP",
-              senderId: from,
-            });
-            if (reply) {
-              pushConversationTurn(memKey, text, reply);
-              await sendWhatsAppReply({
-                phoneNumberId: ai.waPhoneNumberId,
-                accessToken: ai.waAccessToken,
-                to: from,
-                text: reply,
-              }).catch((err) => console.warn("WhatsApp Cloud reply failed:", err?.message));
+              externalId: from,
+              senderName,
+              source: "WHATSAPP",
+              text,
+              externalMsgId: msg?.id || null,
+            }).catch(() => ({ thread: null, shouldAutoReply: true }));
+
+            if (ai.autoReplyWhatsapp && ai.waPhoneNumberId && ai.waAccessToken && shouldAutoReply) {
+              const history = thread ? await getThreadHistoryForAi(thread.id, 8).catch(() => []) : [];
+              const { reply } = await generateAiSalesReply({
+                message: text,
+                history: history.slice(0, -1),
+                lang: "bn",
+                channel: "WHATSAPP",
+                senderId: from,
+              });
+              if (reply) {
+                const sent = await sendMetaOutgoingMessage({
+                  channel: "WHATSAPP",
+                  externalId: from,
+                  text: reply,
+                  aiConfig: ai,
+                }).catch(() => ({ ok: false }));
+
+                if (thread) {
+                  await recordOutgoingChat({
+                    threadId: thread.id,
+                    senderType: "AI",
+                    senderName: "Bikri Bazar AI",
+                    text: reply,
+                    externalMsgId: sent.externalMsgId || null,
+                    deliveryStatus: sent.ok ? "SENT" : "FAILED",
+                  }).catch(() => {});
+                }
+              }
             }
           }
         }

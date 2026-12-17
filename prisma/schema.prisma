@@ -965,3 +965,64 @@ model AnalyticsEvent {
   @@index([sessionId])
 }
 
+// ==========================================
+// 9. UNIFIED INBOX CHAT & CUSTOMER CRM
+// ==========================================
+
+model ChatThread {
+  id              String        @id @default(cuid())
+  channel         String        @db.VarChar(24) // MESSENGER | WHATSAPP | WEB
+  externalId      String        @db.VarChar(120)
+  customerName    String?       @db.VarChar(160)
+  customerPhone   String?       @db.VarChar(32)
+  customerAvatar  String?       @db.Text
+  source          String        @default("DIRECT") @db.VarChar(32)
+  aiPaused        Boolean       @default(false)
+  crmStage        String        @default("NEW_LEAD") @db.VarChar(32) // NEW_LEAD | INTERESTED | FOLLOW_UP | ORDERED | DELIVERED | REPEAT_VIP | COLD
+  customerQuality String?       @db.VarChar(32) // VIP_GREAT | GOOD | PRICE_BARGAIN | FOLLOW_UP_NEEDED | RETURN_RISK
+  followUpAt      DateTime?
+  followUpNote    String?       @db.Text
+  unreadCount     Int           @default(0)
+  lastMessage     String?       @db.Text
+  lastMessageAt   DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  messages ChatMessage[]
+
+  @@unique([channel, externalId])
+  @@index([lastMessageAt])
+  @@index([customerPhone])
+  @@index([crmStage])
+  @@index([followUpAt])
+}
+
+model ChatMessage {
+  id             String     @id @default(cuid())
+  threadId       String
+  thread         ChatThread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  senderType     String     @db.VarChar(16) // CUSTOMER | AI | STAFF
+  senderName     String?    @db.VarChar(120)
+  body           String     @db.Text
+  externalMsgId  String?    @db.VarChar(180)
+  deliveryStatus String     @default("SENT") @db.VarChar(24) // RECEIVED | SENT | FAILED
+  createdAt      DateTime   @default(now())
+
+  @@index([threadId, createdAt])
+}
+
+model CustomerCrmProfile {
+  id           String    @id @default(cuid())
+  phone        String    @unique @db.VarChar(32)
+  name         String?   @db.VarChar(160)
+  crmStage     String    @default("NEW") @db.VarChar(32) // NEW | FOLLOW_UP | CONFIRMED | DELIVERED | REPEAT_VIP | RETURN_RISK
+  quality      String    @default("GOOD") @db.VarChar(32) // VIP_GREAT | GOOD | PRICE_BARGAIN | FOLLOW_UP_NEEDED | RETURN_RISK
+  followUpAt   DateTime?
+  followUpNote String?   @db.Text
+  notesJson    String?   @db.LongText
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([crmStage])
+  @@index([followUpAt])
+}

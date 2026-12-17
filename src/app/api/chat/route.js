@@ -3,6 +3,7 @@ import prisma from "@/lib/server/prisma";
 import { getSessionUser, hasPermission } from "@/lib/server/auth";
 import { sanitizeText, checkRateLimit, getClientIp, logAdminActivity } from "@/lib/server/security";
 import { generateAiSalesReply, getAiAgentConfig } from "@/lib/server/aiSalesAgent";
+import { recordIncomingChat, recordOutgoingChat } from "@/lib/server/chatInbox";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,31 @@ function canManageAi(user) {
   );
 }
 
-export async function GET() {
+export async function GET(req) {
+  const { searchParams } = new URL(req.url);
+  const sessionId = sanitizeText(searchParams.get("sessionId") || "", 120);
+  if (sessionId) {
+    const thread = await prisma.chatThread
+      .findUnique({
+        where: { channel_externalId: { channel: "WEB", externalId: sessionId } },
+        include: {
+          messages: { orderBy: { createdAt: "asc" }, take: 50 },
+        },
+      })
+      .catch(() => null);
+    return NextResponse.json({
+      aiPaused: Boolean(thread?.aiPaused),
+      messages: (thread?.messages || []).map((m) => ({
+        id: m.id,
+        sender: m.senderType === "CUSTOMER" ? "user" : "bot",
+        senderType: m.senderType,
+        senderName: m.senderName,
+        text: m.body,
+        createdAt: m.createdAt,
+      })),
+    });
+  }
+
   const user = await getSessionUser();
   if (!canManageAi(user)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
@@ -140,14 +165,44 @@ export async function POST(req) {
     const message = sanitizeText(body.message || "", 1200);
     const lang = body.lang === "en" ? "en" : "bn";
     const history = Array.isArray(body.history) ? body.history : [];
+    const sessionId = sanitizeText(body.sessionId || "", 120);
+    const source = sanitizeText(body.source || "DIRECT", 30).toUpperCase();
 
-    const result = await generateAiSalesReply({ message, history, lang, channel: "WEB" });
     if (body.testMode) {
       const user = await getSessionUser();
       if (canManageAi(user)) {
+        const result = await generateAiSalesReply({ message, history, lang, channel: "WEB" });
         return NextResponse.json(result);
       }
     }
+
+    let thread = null;
+    let shouldAutoReply = true;
+    if (sessionId && message) {
+      const logged = await recordIncomingChat({
+        channel: "WEB",
+        externalId: sessionId,
+        source,
+        text: message,
+      }).catch(() => ({ thread: null, shouldAutoReply: true }));
+      thread = logged.thread;
+      shouldAutoReply = logged.shouldAutoReply;
+    }
+
+    if (!shouldAutoReply) {
+      return NextResponse.json({ reply: "", aiPaused: true, poweredBy: "human_agent" });
+    }
+
+    const result = await generateAiSalesReply({ message, history, lang, channel: "WEB", senderId: sessionId });
+    if (thread && result.reply) {
+      await recordOutgoingChat({
+        threadId: thread.id,
+        senderType: "AI",
+        senderName: "Bikri Bazar AI",
+        text: result.reply,
+      }).catch(() => {});
+    }
+
     return NextResponse.json({ reply: result.reply, poweredBy: result.poweredBy });
   } catch (err) {
     console.error("POST /api/chat error:", err);

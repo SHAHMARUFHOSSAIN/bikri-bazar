@@ -275,14 +275,14 @@ export default function Navbar() {
 
         {/* Main Header Container */}
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
-          <div className="flex items-center justify-between gap-2 sm:gap-4">
+          <div className="flex items-center justify-between gap-2 sm:gap-4 min-w-0">
             {/* Brand Mark Lockup (Follows Uploaded or Default Luxury Emblem) */}
-            <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+            <Link href="/" className="flex items-center gap-2 sm:gap-3 group min-w-0 flex-1 lg:flex-initial">
               {siteSettings.logoUrl ? (
                 <motion.div
                   whileHover={{ scale: 1.03 }}
                   transition={{ type: "spring", stiffness: 360, damping: 24 }}
-                  className="h-9 sm:h-11 px-1.5 rounded-xl bg-white border border-[#E6E2D8] flex items-center justify-center shadow-2xs overflow-hidden shrink-0"
+                  className="h-9 sm:h-11 px-1.5 rounded-xl bg-white border border-[#E6E2D8] flex items-center justify-center shadow-2xs overflow-hidden shrink-0 max-w-[82px] sm:max-w-[140px]"
                 >
                   <img
                     src={siteSettings.logoUrl}
@@ -346,11 +346,11 @@ export default function Navbar() {
                       const lastWord = words.pop();
                       const firstPart = words.join(" ");
                       return (
-                        <span className="font-editorial text-xl sm:text-[23px] font-extrabold tracking-tight flex items-baseline gap-1 sm:gap-1.5 whitespace-nowrap">
-                          <span style={{ color: brandPrimary }} className="transition-colors">
+                        <span className="font-editorial text-[16px] sm:text-[23px] font-extrabold tracking-tight flex items-baseline gap-1 sm:gap-1.5 truncate">
+                          <span style={{ color: brandPrimary }} className="transition-colors truncate">
                             {firstPart}
                           </span>
-                          <span style={{ color: brandAccent }} className="transition-colors">
+                          <span style={{ color: brandAccent }} className="transition-colors shrink-0">
                             {lastWord}
                           </span>
                         </span>
@@ -359,7 +359,7 @@ export default function Navbar() {
                     return (
                     <span
                       style={{ color: brandPrimary }}
-                      className="font-editorial text-xl sm:text-[23px] font-extrabold tracking-tight transition-colors whitespace-nowrap"
+                      className="font-editorial text-[16px] sm:text-[23px] font-extrabold tracking-tight transition-colors truncate"
                     >
                       {brandTitle}
                     </span>
@@ -570,7 +570,7 @@ export default function Navbar() {
               {/* Smart Search Pill Button */}
               <button
                 onClick={() => setIsSearchOpen(true)}
-                className="flex items-center gap-2 p-2.5 sm:px-4 sm:py-2 rounded-full bg-white border border-[#E6E2D8] hover:border-[#0C0D10]/40 hover:shadow-xs text-[#6E6D68] hover:text-[#0C0D10] transition-all text-[13px]"
+                className="flex items-center gap-2 p-2 sm:px-4 sm:py-2 rounded-full bg-white border border-[#E6E2D8] hover:border-[#0C0D10]/40 hover:shadow-xs text-[#6E6D68] hover:text-[#0C0D10] transition-all text-[13px]"
                 aria-label="Open Search"
               >
                 <Search className="w-4 h-4 text-[#0C0D10]" />
@@ -743,7 +743,7 @@ export default function Navbar() {
                 whileTap={{ scale: 0.96 }}
                 onClick={() => setIsCartOpen(true)}
                 style={{ backgroundColor: brandPrimary }}
-                className="btn-sheen relative flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-full hover:opacity-95 text-white font-semibold text-[13px] shadow-xs transition-all"
+                className="btn-sheen relative flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full hover:opacity-95 text-white font-semibold text-[13px] shadow-xs transition-all shrink-0"
                 aria-label="Open Shopping Bag"
               >
                 <ShoppingBag
@@ -760,8 +760,9 @@ export default function Navbar() {
 
               {/* Mobile Hamburger */}
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="lg:hidden p-2 rounded-full text-[#0C0D10] hover:bg-[#F3F1EC] transition-colors"
+                className="lg:hidden p-2 rounded-full bg-white border border-[#E6E2D8] text-[#0C0D10] hover:bg-[#F3F1EC] transition-colors shrink-0 flex items-center justify-center"
                 aria-label="Toggle Menu"
               >
                 {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

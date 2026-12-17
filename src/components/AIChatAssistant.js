@@ -5,13 +5,29 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useLanguage } from "../context/LanguageContext";
 import { useCMS } from "../context/CMSContext";
 import { getWhatsAppUrl } from "../lib/utils";
+import { getStoredAttribution } from "../lib/attribution";
 import { Sparkles, X, Send, Bot } from "lucide-react";
 import WhatsAppIcon from "./WhatsAppIcon";
 import { LUXURY_EASE } from "./MotionPrimitives";
 
+function getOrCreateChatSid() {
+  if (typeof window === "undefined") return "";
+  try {
+    let sid = window.localStorage.getItem("bb_web_chat_sid");
+    if (!sid) {
+      sid = `wc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      window.localStorage.setItem("bb_web_chat_sid", sid);
+    }
+    return sid;
+  } catch {
+    return "";
+  }
+}
+
 export default function AIChatAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [inputVal, setInputVal] = useState("");
+  const [chatSid, setChatSid] = useState("");
   const { lang } = useLanguage();
   const { siteSettings } = useCMS();
   const messagesEndRef = useRef(null);
@@ -38,6 +54,37 @@ export default function AIChatAssistant() {
     },
   ]);
   const [isTyping, setIsTyping] = useState(false);
+
+  useEffect(() => {
+    setChatSid(getOrCreateChatSid());
+  }, []);
+
+  useEffect(() => {
+    if (!isOpen || !chatSid) return;
+    let active = true;
+    const syncThread = async () => {
+      try {
+        const res = await fetch(`/api/chat?sessionId=${encodeURIComponent(chatSid)}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!active || !Array.isArray(data?.messages) || data.messages.length === 0) return;
+        setMessages([
+          { sender: "bot", text: initialBotMessage, time: "Start" },
+          ...data.messages.map((m) => ({
+            sender: m.sender,
+            text: m.text,
+            time: new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          })),
+        ]);
+      } catch {}
+    };
+    syncThread();
+    const timer = setInterval(syncThread, 6000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [isOpen, chatSid]);
 
   const quickPrompts = lang === "bn" ? [
     "আজকের সেরা অফার দেখান",
@@ -67,16 +114,23 @@ export default function AIChatAssistant() {
     setIsTyping(true);
 
     try {
+      const sid = chatSid || getOrCreateChatSid();
+      const attr = getStoredAttribution();
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           message: textToSend,
           lang,
+          sessionId: sid,
+          source: attr?.source || "DIRECT",
           history: nextMessages.slice(-6),
         }),
       });
       const data = await res.json().catch(() => ({}));
+      if (data?.aiPaused && !data?.reply) {
+        return;
+      }
       const reply =
         data?.reply ||
         (lang === "bn"
