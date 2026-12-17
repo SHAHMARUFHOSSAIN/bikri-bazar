@@ -3,10 +3,11 @@ import prisma from "@/lib/server/prisma";
 import { requireStaffPermission } from "@/lib/server/auth";
 import { sanitizeText, logAdminActivity, getClientIp } from "@/lib/server/security";
 import { normalizeBdPhone11 } from "@/lib/server/courierBooking";
-import { getAiAgentConfig } from "@/lib/server/aiSalesAgent";
+import { getAiAgentConfig, resolvePublicProductMedia } from "@/lib/server/aiSalesAgent";
 import {
   recordOutgoingChat,
   sendMetaOutgoingMessage,
+  sendMetaProductMedia,
   summarizeOrdersByPhone,
 } from "@/lib/server/chatInbox";
 
@@ -37,7 +38,7 @@ export async function GET(req) {
       ];
     }
 
-    const [threads, unreadAggregate, dueFollowUps] = await Promise.all([
+    const [threads, unreadAggregate, dueFollowUps, catalogProducts] = await Promise.all([
       prisma.chatThread.findMany({
         where,
         orderBy: { lastMessageAt: "desc" },
@@ -51,6 +52,12 @@ export async function GET(req) {
           followUpAt: { lte: new Date(Date.now() + 24 * 60 * 60_000) },
           crmStage: { notIn: ["DELIVERED", "COLD"] },
         },
+      }),
+      prisma.product.findMany({
+        where: { deletedAt: null, status: "PUBLISHED" },
+        orderBy: [{ isBestSeller: "desc" }, { salesCount: "desc" }],
+        take: 40,
+        select: { id: true, name: true, bengaliName: true, price: true, videoUrl: true },
       }),
     ]);
 
@@ -102,6 +109,7 @@ export async function GET(req) {
       activeThread,
       customerSummary,
       crmProfile,
+      catalogProducts,
       stats: {
         totalThreads: threads.length,
         unreadTotal: unreadAggregate?._sum?.unreadCount || 0,
@@ -122,10 +130,11 @@ export async function POST(req) {
     const body = await req.json();
     const threadId = sanitizeText(body.threadId || "", 80);
     const replyText = sanitizeText(body.message || "", 3500);
+    const productId = sanitizeText(body.productId || "", 80);
     const pauseAi = Boolean(body.pauseAi);
 
-    if (!threadId || !replyText) {
-      return NextResponse.json({ error: "Thread ID and message are required." }, { status: 400 });
+    if (!threadId || (!replyText && !productId)) {
+      return NextResponse.json({ error: "Thread ID and message or product are required." }, { status: 400 });
     }
 
     const thread = await prisma.chatThread.findUnique({ where: { id: threadId } });
@@ -134,21 +143,76 @@ export async function POST(req) {
     }
 
     const { ai } = await getAiAgentConfig();
-    const sent = await sendMetaOutgoingMessage({
-      channel: thread.channel,
-      externalId: thread.externalId,
-      text: replyText,
-      aiConfig: ai,
-    });
+    let msg = null;
+    let lastError = null;
 
-    const msg = await recordOutgoingChat({
-      threadId: thread.id,
-      senderType: "STAFF",
-      senderName: user.name || "Admin",
-      text: replyText,
-      externalMsgId: sent.externalMsgId || null,
-      deliveryStatus: sent.ok ? "SENT" : "FAILED",
-    });
+    if (replyText) {
+      const sent = await sendMetaOutgoingMessage({
+        channel: thread.channel,
+        externalId: thread.externalId,
+        text: replyText,
+        aiConfig: ai,
+      });
+
+      msg = await recordOutgoingChat({
+        threadId: thread.id,
+        senderType: "STAFF",
+        senderName: user.name || "Admin",
+        text: replyText,
+        externalMsgId: sent.externalMsgId || null,
+        deliveryStatus: sent.ok ? "SENT" : "FAILED",
+      });
+      if (!sent.ok) lastError = sent.error;
+    }
+
+    if (productId && !lastError) {
+      const product = await prisma.product.findFirst({
+        where: { id: productId, deletedAt: null },
+        select: {
+          id: true,
+          name: true,
+          bengaliName: true,
+          price: true,
+          originalPrice: true,
+          image: true,
+          secondaryImage: true,
+          galleryJson: true,
+          videoUrl: true,
+          attributesJson: true,
+        },
+      });
+      if (product) {
+        const media = resolvePublicProductMedia(product);
+        const mediaRes = await sendMetaProductMedia({
+          channel: thread.channel,
+          externalId: thread.externalId,
+          productMedia: media,
+          includeAllPhotos: true,
+          includeVideo: true,
+          aiConfig: ai,
+        });
+
+        const captionText = `${media.bengaliName || media.name} — ৳${media.price} | অর্ডার/ডিটেইলস: ${media.productUrl}${media.videoUrl && thread.channel === "WEB" ? `\nভিডিও: ${media.videoUrl}` : ""}`;
+        if (thread.channel === "WEB") {
+          await sendMetaOutgoingMessage({ channel: "WEB", externalId: thread.externalId, text: captionText, aiConfig: ai });
+        }
+
+        const sentParts = [
+          mediaRes.imagesSentCount ? `${mediaRes.imagesSentCount} Photo(s)` : "",
+          mediaRes.videosSentCount ? `${mediaRes.videosSentCount} Video(s)` : "",
+        ].filter(Boolean).join(" + ") || "Link";
+        msg = await recordOutgoingChat({
+          threadId: thread.id,
+          senderType: "STAFF",
+          senderName: user.name || "Admin",
+          text: thread.channel === "WEB" ? captionText : `[Sent ${sentParts}: ${media.bengaliName || media.name} — ৳${media.price}] ${media.productUrl}`,
+          deliveryStatus: mediaRes.error ? "FAILED" : "SENT",
+        });
+        if (mediaRes.error && !mediaRes.imageSent && !mediaRes.videoSent) {
+          lastError = mediaRes.error;
+        }
+      }
+    }
 
     if (pauseAi && !thread.aiPaused) {
       await prisma.chatThread.update({
@@ -157,10 +221,10 @@ export async function POST(req) {
       });
     }
 
-    if (!sent.ok) {
+    if (lastError) {
       return NextResponse.json(
         {
-          error: sent.error || "Meta refused delivery (may be past 24-hour customer window).",
+          error: lastError || "Meta refused delivery (may be past 24-hour customer window).",
           message: msg,
         },
         { status: 502 }

@@ -68,14 +68,18 @@ export default function AIChatAssistant() {
         if (!res.ok) return;
         const data = await res.json();
         if (!active || !Array.isArray(data?.messages) || data.messages.length === 0) return;
-        setMessages([
-          { sender: "bot", text: initialBotMessage, time: "Start" },
-          ...data.messages.map((m) => ({
-            sender: m.sender,
-            text: m.text,
-            time: new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-          })),
-        ]);
+        setMessages((prev) => {
+          if (prev.length - 1 === data.messages.length) return prev;
+          return [
+            { sender: "bot", text: initialBotMessage, time: "Start" },
+            ...data.messages.map((m, idx) => ({
+              sender: m.sender,
+              text: m.text,
+              mediaProducts: prev[idx + 1]?.mediaProducts || [],
+              time: new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            })),
+          ];
+        });
       } catch {}
     };
     syncThread();
@@ -141,6 +145,7 @@ export default function AIChatAssistant() {
         {
           sender: "bot",
           text: reply,
+          mediaProducts: Array.isArray(data?.mediaProducts) ? data.mediaProducts : [],
           time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         },
       ]);
@@ -292,6 +297,89 @@ export default function AIChatAssistant() {
                           )
                         )}
                     </div>
+
+                    {Array.isArray(msg.mediaProducts) && msg.mediaProducts.length > 0 && (
+                      <div className="mt-2.5 space-y-2">
+                        {msg.mediaProducts.map((pm) => {
+                          const imgs = Array.isArray(pm.images) && pm.images.length > 0 ? pm.images : pm.image ? [pm.image] : [];
+                          const vids = Array.isArray(pm.videos) && pm.videos.length > 0
+                            ? pm.videos
+                            : pm.videoUrl
+                              ? [{ url: pm.videoUrl, isDirectVideoFile: pm.isDirectVideoFile }]
+                              : [];
+                          const directVid = vids.find((v) => v.isDirectVideoFile);
+                          const extVid = vids.find((v) => !v.isDirectVideoFile);
+
+                          return (
+                            <div
+                              key={pm.id}
+                              className="rounded-2xl border border-[#E6E2D8] bg-[#FAF9F6] overflow-hidden text-xs"
+                            >
+                              {directVid ? (
+                                <video
+                                  src={directVid.url}
+                                  poster={imgs[0] || undefined}
+                                  controls
+                                  playsInline
+                                  preload="metadata"
+                                  className="w-full max-h-44 object-cover bg-black"
+                                />
+                              ) : imgs[0] ? (
+                                <a href={`/products/${pm.id}`} className="block">
+                                  <img
+                                    src={imgs[0]}
+                                    alt={pm.name}
+                                    className="w-full h-36 object-cover bg-[#F3F1EC]"
+                                  />
+                                </a>
+                              ) : null}
+
+                              {imgs.length > 1 && (
+                                <div className="flex gap-1.5 px-2 pt-2 overflow-x-auto no-scrollbar">
+                                  {imgs.map((imgUrl, gIdx) => (
+                                    <a
+                                      key={gIdx}
+                                      href={`/products/${pm.id}`}
+                                      className="w-12 h-12 rounded-lg overflow-hidden border border-[#E6E2D8] shrink-0 bg-white"
+                                    >
+                                      <img src={imgUrl} alt={`${pm.name} ${gIdx + 1}`} className="w-full h-full object-cover" />
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+
+                              <div className="p-2.5 space-y-1.5">
+                                <div className="font-bold text-[#0C0D10] line-clamp-1">
+                                  {lang === "bn" ? pm.bengaliName || pm.name : pm.name}
+                                </div>
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-bold text-emerald-700 text-[13px]">৳{pm.price}</span>
+                                  <div className="flex items-center gap-1.5">
+                                    {extVid && (
+                                      <a
+                                        href={extVid.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="px-2.5 py-1 rounded-full border border-[#E6E2D8] bg-white text-[#0C0D10] font-semibold text-[10px]"
+                                      >
+                                        {lang === "bn" ? "ভিডিও" : "Video"}
+                                      </a>
+                                    )}
+                                    <a
+                                      href={`/products/${pm.id}`}
+                                      className="px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]"
+                                    >
+                                      {lang === "bn" ? "অর্ডার করুন →" : "Order →"}
+                                    </a>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     <span
                       className={`text-[9px] block text-right mt-1 ${
                         msg.sender === "user" ? "text-stone-300" : "text-[#6E6D68]"

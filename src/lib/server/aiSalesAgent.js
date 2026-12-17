@@ -96,14 +96,158 @@ function buildCatalogFallbackReply({ message, products, settings, shipping, lang
 
   if (matched.length > 0) {
     const top = matched[0];
-    return isBn
-      ? `জি, আমাদের "${top.bengaliName || top.name}" এখন স্টকে আছে (${top.stock} পিস)! দাম মাত্র ৳${top.price} (ক্যাশ অন ডেলিভারি)। আপনি কি ১ পিস অর্ডার করবেন? চাইলে এখান থেকে অর্ডার করতে পারেন: https://bikribazar.com/products/${top.id} অথবা আপনার নাম, ফোন ও ঠিকানা লিখে দিন।`
-      : `Yes, "${top.name}" is in stock (${top.stock} left) at ৳${top.price} with Cash on Delivery! Order in 1 minute here: https://bikribazar.com/products/${top.id} or share your Name, Phone & Address.`;
+    return {
+      text: isBn
+        ? `জি, আমাদের "${top.bengaliName || top.name}" এখন স্টকে আছে (${top.stock} পিস)! দাম মাত্র ৳${top.price} (ক্যাশ অন ডেলিভারি)। আপনি কি ১ পিস অর্ডার করবেন? চাইলে এখান থেকে অর্ডার করতে পারেন: https://bikribazar.com/products/${top.id} অথবা আপনার নাম, ফোন ও ঠিকানা লিখে দিন।`
+        : `Yes, "${top.name}" is in stock (${top.stock} left) at ৳${top.price} with Cash on Delivery! Order in 1 minute here: https://bikribazar.com/products/${top.id} or share your Name, Phone & Address.`,
+      matchedProduct: top,
+    };
   }
 
-  return isBn
-    ? `জি বলুন, আপনি কোন প্রোডাক্টটির দাম বা বিস্তারিত জানতে চাচ্ছেন? আমাদের সব পণ্য দেখতে পারেন https://bikribazar.com/products এ, আর কুপন '${coupon}' দিলে ছাড়ও পাবেন। সহায়তার জন্য WhatsApp/হটলাইন: ${hotline}।`
-    : `Could you please let me know which product you're interested in? You can browse all items at https://bikribazar.com/products or reach us at ${hotline}.`;
+  return {
+    text: isBn
+      ? `জি বলুন, আপনি কোন প্রোডাক্টটির দাম বা বিস্তারিত জানতে চাচ্ছেন? আমাদের সব পণ্য দেখতে পারেন https://bikribazar.com/products এ, আর কুপন '${coupon}' দিলে ছাড়ও পাবেন। সহায়তার জন্য WhatsApp/হটলাইন: ${hotline}।`
+      : `Could you please let me know which product you're interested in? You can browse all items at https://bikribazar.com/products or reach us at ${hotline}.`,
+    matchedProduct: null,
+  };
+}
+
+function toPublicImageUrl(rawImg, productId, index, origin) {
+  const raw = String(rawImg || "").trim();
+  if (!raw) return "";
+  if (raw.startsWith("http://") || raw.startsWith("https://")) return raw;
+  if (raw.startsWith("/")) return `${origin}${raw}`;
+  if (raw.startsWith("data:image/")) return `${origin}/api/products/${productId}/media?index=${index}`;
+  return "";
+}
+
+function toPublicVideoEntry(rawVid, origin) {
+  const raw = String(rawVid || "").trim();
+  if (!raw) return null;
+  let url = "";
+  if (raw.startsWith("/")) url = `${origin}${raw}`;
+  else if (raw.startsWith("http://") || raw.startsWith("https://")) url = raw;
+  if (!url) return null;
+  const isDirectVideoFile =
+    /\.(mp4|webm|mov)(\?|$)/i.test(url) || url.includes("/api/uploads/");
+  return { url, isDirectVideoFile };
+}
+
+export function resolvePublicProductMedia(product) {
+  if (!product) return null;
+  const origin = (process.env.NEXT_PUBLIC_SITE_URL || "https://bikribazar.com").replace(/\/$/, "");
+
+  let parsedGallery = [];
+  try {
+    const g = product.galleryJson ? JSON.parse(product.galleryJson) : product.gallery;
+    if (Array.isArray(g)) parsedGallery = g;
+  } catch {}
+
+  const rawImages = Array.from(
+    new Set([product.image, product.secondaryImage, ...parsedGallery].filter(Boolean))
+  );
+  const images = rawImages
+    .map((raw, idx) => toPublicImageUrl(raw, product.id, idx, origin))
+    .filter(Boolean)
+    .slice(0, 6);
+
+  let parsedAttrs = {};
+  try {
+    parsedAttrs = product.attributesJson ? JSON.parse(product.attributesJson) : product.attributes || {};
+  } catch {}
+  const rawVideos = Array.from(
+    new Set(
+      [
+        product.videoUrl,
+        ...(Array.isArray(product.videos) ? product.videos : []),
+        ...(Array.isArray(parsedAttrs?.videos) ? parsedAttrs.videos : []),
+      ].filter(Boolean)
+    )
+  );
+  const videos = rawVideos
+    .map((v) => toPublicVideoEntry(v, origin))
+    .filter(Boolean)
+    .slice(0, 4);
+
+  return {
+    id: product.id,
+    name: product.name,
+    bengaliName: product.bengaliName || "",
+    price: product.price,
+    originalPrice: product.originalPrice || null,
+    image: images[0] || "",
+    images,
+    videoUrl: videos[0]?.url || "",
+    isDirectVideoFile: Boolean(videos[0]?.isDirectVideoFile),
+    videos,
+    productUrl: `${origin}/products/${product.id}`,
+  };
+}
+
+function finalizeAiResponse({ rawReply, products, message, history }) {
+  const safeRaw = String(rawReply || "");
+  const explicitMediaRequest =
+    /\b(photo|pic|pics|picture|image|img|video|reel|clip|watch|demo)\b|ছবি|পিক|ফটো|ভিডিও|দেখান|দেখতে|কেমন দেখতে/i.test(
+      message || ""
+    );
+  const explicitVideoRequest = /\b(video|reel|clip|watch|demo)\b|ভিডিও|ডেমো|চালু/i.test(message || "");
+
+  const pickedIds = [];
+  for (const m of safeRaw.matchAll(/\[\[MEDIA:([a-zA-Z0-9_-]+)\]\]/gi)) {
+    if (m[1] && !pickedIds.includes(m[1])) pickedIds.push(m[1]);
+  }
+  for (const m of safeRaw.matchAll(/\/products\/([a-zA-Z0-9_-]+)/gi)) {
+    if (m[1] && !pickedIds.includes(m[1])) pickedIds.push(m[1]);
+  }
+
+  const cleanReply = safeRaw.replace(/\[\[MEDIA:[^\]]*\]\]/gi, "").trim();
+
+  let matched = pickedIds
+    .map((id) => products.find((p) => p.id === id))
+    .filter(Boolean);
+
+  if (matched.length === 0) {
+    const searchPool = [
+      String(message || ""),
+      cleanReply,
+      ...(Array.isArray(history) ? history.slice(-4).map((h) => String(h.text || h.content || "")) : []),
+    ]
+      .join(" ")
+      .toLowerCase();
+
+    const scored = products
+      .map((p) => {
+        const words = `${p.name} ${p.bengaliName || ""}`
+          .toLowerCase()
+          .split(/\s+/)
+          .filter((w) => w.length >= 3);
+        const hits = words.filter((w) => searchPool.includes(w)).length;
+        return { p, hits };
+      })
+      .filter((x) => x.hits >= 2 || (x.hits === 1 && explicitMediaRequest))
+      .sort((a, b) => b.hits - a.hits);
+
+    if (scored.length > 0) {
+      matched = [scored[0].p];
+    }
+  }
+
+  const isPureGreeting =
+    /^(hi|hello|hey|salam|assalam|hlw|hii+|কী অবস্থা|কেমন|সালাম|হ্যালো|হাই)/i.test(
+      String(message || "").trim()
+    ) && String(message || "").trim().length < 30;
+
+  const mediaProducts =
+    isPureGreeting && !explicitMediaRequest
+      ? []
+      : matched.slice(0, 2).map(resolvePublicProductMedia).filter(Boolean);
+
+  return {
+    cleanReply,
+    mediaProducts,
+    explicitMediaRequest,
+    explicitVideoRequest,
+  };
 }
 
 async function captureChatOrderLeadIfPhonePresent({ message, channel, senderId }) {
@@ -155,7 +299,11 @@ export async function generateAiSalesReply({
 }) {
   const cleanMsg = sanitizeText(message || "", 1200);
   if (!cleanMsg) {
-    return { reply: "আসসালামু আলাইকুম! বলুন আজ কীভাবে সাহায্য করতে পারি?", poweredBy: "fallback" };
+    return {
+      reply: "আসসালামু আলাইকুম! বলুন আজ কীভাবে সাহায্য করতে পারি?",
+      mediaProducts: [],
+      poweredBy: "fallback",
+    };
   }
 
   void captureChatOrderLeadIfPhonePresent({ message: cleanMsg, channel, senderId });
@@ -175,24 +323,40 @@ export async function generateAiSalesReply({
         stock: true,
         categoryName: true,
         shortDescription: true,
+        image: true,
+        secondaryImage: true,
+        galleryJson: true,
+        videoUrl: true,
+        attributesJson: true,
       },
     }),
     prisma.shippingMethod.findMany({ where: { isEnabled: true }, orderBy: { sortOrder: "asc" } }),
   ]);
 
   if (!ai.aiApiKey) {
+    const fb = buildCatalogFallbackReply({ message: cleanMsg, products, settings, shipping, lang });
+    const text = typeof fb === "string" ? fb : fb.text;
+    const finalized = finalizeAiResponse({
+      rawReply: fb?.matchedProduct ? `${text} [[MEDIA:${fb.matchedProduct.id}]]` : text,
+      products,
+      message: cleanMsg,
+      history,
+    });
     return {
-      reply: buildCatalogFallbackReply({ message: cleanMsg, products, settings, shipping, lang }),
+      reply: finalized.cleanReply,
+      mediaProducts: finalized.mediaProducts,
+      explicitMediaRequest: finalized.explicitMediaRequest,
+      explicitVideoRequest: finalized.explicitVideoRequest,
       poweredBy: "catalog",
       aiError: "No AI API Key configured",
     };
   }
 
   const catalogLines = products
-    .map(
-      (p) =>
-        `- ${p.name}${p.bengaliName ? ` (${p.bengaliName})` : ""} | Category: ${p.categoryName} | Current Sale Price (QUOTE THIS PRICE): ৳${p.price}${p.originalPrice && p.originalPrice > p.price ? ` (Discounted from old regular ৳${p.originalPrice})` : ""} | Stock: ${p.stock}${p.shortDescription ? ` | Details: ${sanitizeText(p.shortDescription, 140)}` : ""} | Link: https://bikribazar.com/products/${p.id}`
-    )
+    .map((p) => {
+      const m = resolvePublicProductMedia(p);
+      return `- [ID: ${p.id}] ${p.name}${p.bengaliName ? ` (${p.bengaliName})` : ""} | Category: ${p.categoryName} | Current Sale Price (QUOTE THIS PRICE): ৳${p.price}${p.originalPrice && p.originalPrice > p.price ? ` (Discounted from old regular ৳${p.originalPrice})` : ""} | Stock: ${p.stock} | Media: ${m?.images?.length || 1} photo(s), ${m?.videos?.length || 0} video(s)${p.shortDescription ? ` | Details: ${sanitizeText(p.shortDescription, 120)}` : ""} | Link: https://bikribazar.com/products/${p.id}`;
+    })
     .join("\n");
 
   const shippingLines = shipping.map((s) => `${s.name}: ৳${s.baseFee} (${s.estimatedDays})`).join("; ");
@@ -215,7 +379,8 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
 3. Keep each message short (2 to 3 complete sentences) and ALWAYS finish your sentences completely.
 4. If the user greets ("hi", "salam", "kemon achen"), greet warmly and ask what product they are looking for.
 5. ALWAYS quote the "Current Sale Price" (the discounted selling price, e.g., ৳৯০০) FIRST! Only optionally mention the old regular price to show the discount. Give key benefit, Cash on Delivery reassurance, and ask 1 helpful next question or share the direct product link https://bikribazar.com/products/... cleanly.
-6. If they want to order right in chat, politely ask for their Name, 11-digit Mobile Number, and Full Address (or let them tap the product link for instant checkout). When they share phone+address, warmly confirm that our team has received their order details and will call shortly to confirm dispatch!`;
+6. If they want to order right in chat, politely ask for their Name, 11-digit Mobile Number, and Full Address (or let them tap the product link for instant checkout). When they share phone+address, warmly confirm that our team has received their order details and will call shortly to confirm dispatch!
+7. Whenever you discuss a specific product OR the customer asks for a photo, picture, or video ("ছবি", "পিক", "ভিডিও", "দেখান", "photo", "video"), append [[MEDIA:PRODUCT_ID]] at the very end using the exact [ID: ...] from AVAILABLE PRODUCTS. Never explain or mention the [[MEDIA:...]] tag to the customer — our system automatically sends the real product image/video card right after your text!`;
 
   const safeHistory = Array.isArray(history)
     ? history
@@ -267,7 +432,20 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
           .join("")
           .trim();
         if (res.ok && reply) {
-          return { reply, poweredBy: "gemini", modelUsed: mdl };
+          const finalized = finalizeAiResponse({
+            rawReply: reply,
+            products,
+            message: cleanMsg,
+            history: safeHistory,
+          });
+          return {
+            reply: finalized.cleanReply,
+            mediaProducts: finalized.mediaProducts,
+            explicitMediaRequest: finalized.explicitMediaRequest,
+            explicitVideoRequest: finalized.explicitVideoRequest,
+            poweredBy: "gemini",
+            modelUsed: mdl,
+          };
         }
         lastError = `${mdl}: ${json?.error?.message || `HTTP ${res.status}`}`;
         if (res.status === 401 || res.status === 403) break;
@@ -293,7 +471,20 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
       const json = await res.json().catch(() => ({}));
       const reply = json?.choices?.[0]?.message?.content?.trim();
       if (res.ok && reply) {
-        return { reply, poweredBy: "openai", modelUsed: ai.model || "gpt-4o-mini" };
+        const finalized = finalizeAiResponse({
+          rawReply: reply,
+          products,
+          message: cleanMsg,
+          history: safeHistory,
+        });
+        return {
+          reply: finalized.cleanReply,
+          mediaProducts: finalized.mediaProducts,
+          explicitMediaRequest: finalized.explicitMediaRequest,
+          explicitVideoRequest: finalized.explicitVideoRequest,
+          poweredBy: "openai",
+          modelUsed: ai.model || "gpt-4o-mini",
+        };
       }
       lastError = json?.error?.message || `OpenAI HTTP ${res.status}`;
     }
@@ -310,8 +501,19 @@ CONVERSATION GUIDELINES (VERY IMPORTANT):
       .catch(() => {});
   }
 
+  const fb = buildCatalogFallbackReply({ message: cleanMsg, products, settings, shipping, lang });
+  const text = typeof fb === "string" ? fb : fb.text;
+  const finalized = finalizeAiResponse({
+    rawReply: fb?.matchedProduct ? `${text} [[MEDIA:${fb.matchedProduct.id}]]` : text,
+    products,
+    message: cleanMsg,
+    history: safeHistory,
+  });
   return {
-    reply: buildCatalogFallbackReply({ message: cleanMsg, products, settings, shipping, lang }),
+    reply: finalized.cleanReply,
+    mediaProducts: finalized.mediaProducts,
+    explicitMediaRequest: finalized.explicitMediaRequest,
+    explicitVideoRequest: finalized.explicitVideoRequest,
     poweredBy: "catalog",
     aiError: lastError || "Fallback used",
   };

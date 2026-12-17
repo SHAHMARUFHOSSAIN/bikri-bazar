@@ -128,8 +128,22 @@ export async function POST(req) {
     const primaryImg = String(body.image || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80");
     const secImg = body.secondaryImage ? String(body.secondaryImage) : null;
     const extraGallery = Array.isArray(body.gallery)
-      ? body.gallery.filter((g) => g && g !== primaryImg && g !== secImg)
+      ? Array.from(new Set(body.gallery.filter((g) => typeof g === "string" && g.trim() && g !== primaryImg && g !== secImg))).slice(0, 12)
       : [];
+    const videoList = Array.from(
+      new Set(
+        [
+          ...(Array.isArray(body.videos) ? body.videos : []),
+          body.videoUrl,
+        ]
+          .map((v) => sanitizeText(v, 400))
+          .filter(Boolean)
+      )
+    ).slice(0, 6);
+    const attrsObj = {
+      ...(body.attributes && typeof body.attributes === "object" ? body.attributes : {}),
+      videos: videoList,
+    };
 
     const created = await prisma.$transaction(async (tx) => {
       const product = await tx.product.create({
@@ -154,11 +168,11 @@ export async function POST(req) {
           image: primaryImg,
           secondaryImage: secImg,
           galleryJson: JSON.stringify(extraGallery),
-          videoUrl: sanitizeText(body.videoUrl, 400) || null,
+          videoUrl: videoList[0] || null,
           shortDescription: sanitizeText(body.shortDescription, 500) || null,
           description: sanitizeText(body.description, 5000) || null,
           specificationsJson: JSON.stringify(body.specifications || {}),
-          attributesJson: JSON.stringify(body.attributes || {}),
+          attributesJson: JSON.stringify(attrsObj),
           seoTitle: sanitizeText(body.seoTitle, 160) || name,
           metaDescription: sanitizeText(body.metaDescription, 320) || null,
           status: body.status === "DRAFT" ? "DRAFT" : "PUBLISHED",

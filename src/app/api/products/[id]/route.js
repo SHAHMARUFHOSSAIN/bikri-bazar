@@ -64,6 +64,48 @@ export async function PATCH(req, { params }) {
       }
     }
 
+    const nextPrimaryImg = body.image !== undefined ? String(body.image) : existing.image;
+    const nextSecImg = body.secondaryImage !== undefined ? String(body.secondaryImage) : existing.secondaryImage;
+    const nextGalleryJson =
+      body.gallery !== undefined
+        ? JSON.stringify(
+            Array.isArray(body.gallery)
+              ? Array.from(
+                  new Set(
+                    body.gallery.filter(
+                      (g) => typeof g === "string" && g.trim() && g !== nextPrimaryImg && g !== nextSecImg
+                    )
+                  )
+                ).slice(0, 12)
+              : []
+          )
+        : existing.galleryJson;
+
+    let nextVideoUrl = body.videoUrl !== undefined ? sanitizeText(body.videoUrl, 400) || null : existing.videoUrl;
+    let nextAttrsJson = existing.attributesJson;
+    if (body.videos !== undefined || body.videoUrl !== undefined) {
+      let existingAttrs = {};
+      try {
+        existingAttrs = existing.attributesJson ? JSON.parse(existing.attributesJson) : {};
+      } catch {}
+      const videoList = Array.from(
+        new Set(
+          [
+            ...(Array.isArray(body.videos) ? body.videos : []),
+            ...(body.videoUrl !== undefined ? [body.videoUrl] : [existing.videoUrl]),
+          ]
+            .map((v) => sanitizeText(v, 400))
+            .filter(Boolean)
+        )
+      ).slice(0, 6);
+      nextVideoUrl = videoList[0] || null;
+      nextAttrsJson = JSON.stringify({
+        ...(existingAttrs && typeof existingAttrs === "object" ? existingAttrs : {}),
+        ...(body.attributes && typeof body.attributes === "object" ? body.attributes : {}),
+        videos: videoList,
+      });
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       const prod = await tx.product.update({
         where: { id: existing.id },
@@ -84,10 +126,11 @@ export async function PATCH(req, { params }) {
           weightGrams: body.weightGrams !== undefined ? Number(body.weightGrams) : existing.weightGrams,
           badge: body.badge !== undefined ? sanitizeText(body.badge, 60) : existing.badge,
           origin: body.origin !== undefined ? sanitizeText(body.origin, 120) : existing.origin,
-          image: body.image !== undefined ? String(body.image) : existing.image,
-          secondaryImage: body.secondaryImage !== undefined ? String(body.secondaryImage) : existing.secondaryImage,
-          galleryJson: body.gallery !== undefined ? JSON.stringify(body.gallery) : existing.galleryJson,
-          videoUrl: body.videoUrl !== undefined ? sanitizeText(body.videoUrl, 400) : existing.videoUrl,
+          image: nextPrimaryImg,
+          secondaryImage: nextSecImg,
+          galleryJson: nextGalleryJson,
+          videoUrl: nextVideoUrl,
+          attributesJson: nextAttrsJson,
           shortDescription: body.shortDescription !== undefined ? sanitizeText(body.shortDescription, 500) : existing.shortDescription,
           description: body.description !== undefined ? sanitizeText(body.description, 5000) : existing.description,
           specificationsJson: body.specifications !== undefined ? JSON.stringify(body.specifications) : existing.specificationsJson,

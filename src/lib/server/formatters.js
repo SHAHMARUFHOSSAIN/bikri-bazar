@@ -20,7 +20,17 @@ export function formatProductDto(p) {
   if (!p) return null;
   const specs = safeParseJson(p.specificationsJson, {});
   const attrs = safeParseJson(p.attributesJson, {});
-  const gallery = safeParseJson(p.galleryJson, []);
+  const parsedGallery = safeParseJson(p.galleryJson, []);
+  const gallery = Array.from(
+    new Set(
+      [p.image, p.secondaryImage, ...(Array.isArray(parsedGallery) ? parsedGallery : [])].filter(Boolean)
+    )
+  );
+  const videos = Array.from(
+    new Set(
+      [p.videoUrl, ...(Array.isArray(attrs?.videos) ? attrs.videos : [])].filter(Boolean)
+    )
+  );
 
   return {
     id: p.id,
@@ -44,8 +54,9 @@ export function formatProductDto(p) {
     origin: p.origin || "",
     image: p.image,
     secondaryImage: p.secondaryImage || "",
-    gallery: Array.isArray(gallery) && gallery.length > 0 ? gallery : [p.image, p.secondaryImage].filter(Boolean),
-    videoUrl: p.videoUrl || "",
+    gallery,
+    videoUrl: videos[0] || "",
+    videos,
     shortDescription: p.shortDescription || "",
     description: p.description || "",
     specifications: specs,

@@ -72,6 +72,8 @@ export default function InboxCrmManager({ onToast, onNavigateTab, initialThreadI
   const [selectedId, setSelectedId] = useState(initialThreadId || "");
   const [activeThread, setActiveThread] = useState(null);
   const [customerSummary, setCustomerSummary] = useState(null);
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [selectedProductId, setSelectedProductId] = useState("");
   const [loading, setLoading] = useState(true);
   const [autoSync, setAutoSync] = useState(true);
 
@@ -106,6 +108,7 @@ export default function InboxCrmManager({ onToast, onNavigateTab, initialThreadI
       const data = await res.json();
       setThreads(data.threads || []);
       setStats(data.stats || { totalThreads: 0, unreadTotal: 0, dueFollowUps: 0 });
+      if (Array.isArray(data.catalogProducts)) setCatalogProducts(data.catalogProducts);
 
       if (data.activeThread) {
         setActiveThread(data.activeThread);
@@ -170,6 +173,33 @@ export default function InboxCrmManager({ onToast, onNavigateTab, initialThreadI
         await loadInbox({ silent: false });
       } else {
         onToast?.(json.error || "Failed to send reply", "error");
+        await loadInbox({ silent: false });
+      }
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleSendProductMedia = async () => {
+    if (!selectedId || !selectedProductId || sending) return;
+    setSending(true);
+    try {
+      const res = await fetch("/api/crm/inbox", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          threadId: selectedId,
+          productId: selectedProductId,
+          pauseAi: pauseOnReply,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setSelectedProductId("");
+        onToast?.("Product Photo & Video sent!", "success");
+        await loadInbox({ silent: false });
+      } else {
+        onToast?.(json.error || "Failed to send product media", "error");
         await loadInbox({ silent: false });
       }
     } finally {
@@ -453,6 +483,33 @@ export default function InboxCrmManager({ onToast, onNavigateTab, initialThreadI
                 })}
                 <div ref={endRef} />
               </div>
+
+              {/* Quick Send Product Photo & Video */}
+              {catalogProducts.length > 0 && (
+                <div className="px-3 pt-2 pb-1.5 border-t bg-[#FAF9F6] dark:bg-white/5 flex items-center gap-2">
+                  <Package className="w-3.5 h-3.5 text-brand-accent shrink-0" />
+                  <select
+                    value={selectedProductId}
+                    onChange={(e) => setSelectedProductId(e.target.value)}
+                    className="flex-1 min-w-0 px-2.5 py-1.5 rounded-full border bg-white dark:bg-[#16181D] text-[11px]"
+                  >
+                    <option value="">Select a product to send Photo & Video...</option>
+                    {catalogProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.bengaliName || p.name} (৳{p.price}){p.videoUrl ? " [Photo + Video]" : " [Photo]"}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={!selectedProductId || sending}
+                    onClick={handleSendProductMedia}
+                    className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold shrink-0 disabled:opacity-50"
+                  >
+                    Send Media
+                  </button>
+                </div>
+              )}
 
               {/* Quick Bangla Sales Templates */}
               <div className="px-3 pt-2 pb-1 border-t bg-white dark:bg-[#16181D] flex gap-1.5 overflow-x-auto no-scrollbar">

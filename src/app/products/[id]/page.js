@@ -116,6 +116,7 @@ export default function ProductDetailPage() {
   const [catalogList, setCatalogList] = useState(initialProducts);
   const [selectedImage, setSelectedImage] = useState("");
   const [showVideo, setShowVideo] = useState(false);
+  const [activeVideoUrl, setActiveVideoUrl] = useState("");
   const [isZoomed, setIsZoomed] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
@@ -206,6 +207,10 @@ export default function ProductDetailPage() {
   }
 
   const galleryImages = getProductGallery(product);
+  const productVideos = Array.from(
+    new Set([product.videoUrl, ...(Array.isArray(product.videos) ? product.videos : [])].filter(Boolean))
+  );
+  const currentVideoUrl = activeVideoUrl || productVideos[0] || "";
   const isFavorited = isInWishlist(product.id);
   const isCompared = isInCompare(product.id);
 
@@ -316,9 +321,9 @@ export default function ProductDetailPage() {
                 showVideo ? "" : "cursor-zoom-in"
               }`}
             >
-              {showVideo && product.videoUrl ? (
+              {showVideo && currentVideoUrl ? (
                 (() => {
-                  const info = getVideoEmbedInfo(product.videoUrl);
+                  const info = getVideoEmbedInfo(currentVideoUrl);
                   return (
                     <div className="relative w-full h-full bg-black">
                       {info.type === "iframe" ? (
@@ -493,21 +498,27 @@ export default function ProductDetailPage() {
                 </button>
               ))}
 
-              {product.videoUrl && (
+              {productVideos.map((vUrl, vIdx) => (
                 <button
+                  key={`vid-${vIdx}`}
                   type="button"
                   onClick={() => {
+                    setActiveVideoUrl(vUrl);
                     setShowVideo(true);
                     setIsZoomed(false);
                   }}
                   className={`w-16 h-16 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border-2 bg-[#0C0D10] text-white shrink-0 flex flex-col items-center justify-center gap-1 transition-all ${
-                    showVideo ? "border-emerald-500 ring-2 ring-emerald-400/40" : "border-transparent opacity-85 hover:opacity-100"
+                    showVideo && currentVideoUrl === vUrl
+                      ? "border-emerald-500 ring-2 ring-emerald-400/40"
+                      : "border-transparent opacity-85 hover:opacity-100"
                   }`}
                 >
                   <Play className="w-5 h-5 fill-white text-white" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider">Video</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider">
+                    {productVideos.length > 1 ? `Video ${vIdx + 1}` : "Video"}
+                  </span>
                 </button>
-              )}
+              ))}
             </div>
           </div>
 

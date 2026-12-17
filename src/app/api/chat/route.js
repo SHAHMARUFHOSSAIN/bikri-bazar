@@ -203,7 +203,11 @@ export async function POST(req) {
       }).catch(() => {});
     }
 
-    return NextResponse.json({ reply: result.reply, poweredBy: result.poweredBy });
+    return NextResponse.json({
+      reply: result.reply,
+      mediaProducts: result.mediaProducts || [],
+      poweredBy: result.poweredBy,
+    });
   } catch (err) {
     console.error("POST /api/chat error:", err);
     return NextResponse.json({ error: "Failed to generate reply." }, { status: 500 });

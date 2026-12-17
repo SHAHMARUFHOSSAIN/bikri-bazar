@@ -58,7 +58,9 @@ export default function ProductsEnterpriseManager({ onToast }) {
     badge: "",
     image: "",
     secondaryImage: "",
+    gallery: [],
     videoUrl: "",
+    videos: [],
     shortDescription: "",
     description: "",
     seoTitle: "",
@@ -71,6 +73,9 @@ export default function ProductsEnterpriseManager({ onToast }) {
     variants: [],
     specEntries: [{ key: "Warranty", val: "" }],
   });
+  const [extraImgUrl, setExtraImgUrl] = useState("");
+  const [extraVideoUrl, setExtraVideoUrl] = useState("");
+  const [uploadingMedia, setUploadingMedia] = useState(false);
 
   // Bulk import JSON/CSV modal
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -113,10 +118,18 @@ export default function ProductsEnterpriseManager({ onToast }) {
 
   const openModal = (prod = null) => {
     setProductModalError("");
+    setExtraImgUrl("");
+    setExtraVideoUrl("");
     if (prod) {
       setEditingId(prod.id);
       const specObj = prod.specifications || {};
       const specEntries = Object.entries(specObj).map(([key, val]) => ({ key, val: String(val) }));
+      const extraGallery = (Array.isArray(prod.gallery) ? prod.gallery : []).filter(
+        (u) => u && u !== prod.image && u !== prod.secondaryImage
+      );
+      const videoList = Array.from(
+        new Set([prod.videoUrl, ...(Array.isArray(prod.videos) ? prod.videos : [])].filter(Boolean))
+      );
       setForm({
         name: prod.name || "",
         bengaliName: prod.bengaliName || "",
@@ -135,7 +148,9 @@ export default function ProductsEnterpriseManager({ onToast }) {
         badge: prod.badge || "",
         image: prod.image || "",
         secondaryImage: prod.secondaryImage || "",
-        videoUrl: prod.videoUrl || "",
+        gallery: extraGallery,
+        videoUrl: videoList[0] || "",
+        videos: videoList,
         shortDescription: prod.shortDescription || "",
         description: prod.description || "",
         seoTitle: prod.seoTitle || "",
@@ -156,12 +171,54 @@ export default function ProductsEnterpriseManager({ onToast }) {
         brandId: "", price: "", originalPrice: "", costPrice: "",
         stock: 25, lowStockThreshold: 10, unit: "1 Unit", weightGrams: 500, badge: "New Arrival",
         image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80",
-        secondaryImage: "", videoUrl: "", shortDescription: "", description: "", seoTitle: "", metaDescription: "",
+        secondaryImage: "", gallery: [], videoUrl: "", videos: [], shortDescription: "", description: "", seoTitle: "", metaDescription: "",
         status: "PUBLISHED", isFeatured: false, isTrending: false, isBestSeller: false, isNew: true,
         variants: [], specEntries: [{ key: "Warranty", val: "6 Months Service Warranty" }],
       });
     }
     setIsModalOpen(true);
+  };
+
+  const uploadMultipleMedia = async (files, kind = "image") => {
+    const fileList = Array.from(files || []);
+    if (fileList.length === 0) return;
+    setUploadingMedia(true);
+    onToast?.(
+      kind === "video" ? `Uploading ${fileList.length} video(s)...` : `Uploading ${fileList.length} photo(s)...`,
+      "success"
+    );
+    const uploadedUrls = [];
+    try {
+      for (const f of fileList) {
+        const fd = new FormData();
+        fd.append("file", f);
+        const r = await fetch("/api/upload", { method: "POST", body: fd });
+        const d = await r.json().catch(() => ({}));
+        if (r.ok && d.url) {
+          uploadedUrls.push(d.url);
+        } else {
+          onToast?.(d.error || `Failed to upload ${f.name}`, "error");
+        }
+      }
+      if (uploadedUrls.length > 0) {
+        if (kind === "video") {
+          setForm((prev) => {
+            const nextVideos = Array.from(new Set([...(prev.videos || []), ...uploadedUrls])).slice(0, 6);
+            return { ...prev, videos: nextVideos, videoUrl: nextVideos[0] || "" };
+          });
+        } else {
+          setForm((prev) => ({
+            ...prev,
+            gallery: Array.from(new Set([...(prev.gallery || []), ...uploadedUrls])).slice(0, 12),
+          }));
+        }
+        onToast?.(`Uploaded ${uploadedUrls.length} ${kind}(s)!`, "success");
+      }
+    } catch {
+      onToast?.("Upload failed", "error");
+    } finally {
+      setUploadingMedia(false);
+    }
   };
 
   const handleSaveProduct = async (e) => {
@@ -180,11 +237,17 @@ export default function ProductsEnterpriseManager({ onToast }) {
       if (row.key.trim() && row.val.trim()) specifications[row.key.trim()] = row.val.trim();
     }
 
+    const normalizedVideos = Array.from(
+      new Set([...(form.videos || []), form.videoUrl].map((v) => String(v || "").trim()).filter(Boolean))
+    ).slice(0, 6);
+
     const payload = {
       ...form,
       bengaliName: form.bengaliName.trim() || form.name.trim(),
       specifications,
-      gallery: [],
+      gallery: Array.isArray(form.gallery) ? form.gallery : [],
+      videos: normalizedVideos,
+      videoUrl: normalizedVideos[0] || "",
     };
 
     setIsSavingProduct(true);
@@ -701,54 +764,160 @@ export default function ProductsEnterpriseManager({ onToast }) {
                 <ImageUploadField label="Secondary Hover Image" value={form.secondaryImage} onChange={(val) => setForm({ ...form, secondaryImage: val })} aspect="square" />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold block mb-1">
-                    Product Video URL / Upload MP4 <span className="font-normal text-[#6E6D68]">(Shown in Gallery)</span>
-                  </label>
-                  <div className="flex gap-2">
+              {/* Multi-Photo Gallery Uploader */}
+              <div className="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold">
+                    Additional Gallery Photos ({(form.gallery || []).length})
+                    <span className="font-normal text-[#6E6D68] ml-1.5">(Auto-sent by AI & shown on product page)</span>
+                  </span>
+                  <label className="px-3 py-1.5 rounded-full bg-brand-primary text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1.5 hover:opacity-90">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>{uploadingMedia ? "Uploading..." : "Upload Multiple Photos"}</span>
                     <input
-                      type="text"
-                      placeholder="https://... or upload MP4"
-                      value={form.videoUrl}
-                      onChange={(e) => setForm({ ...form, videoUrl: e.target.value })}
-                      className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10"
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      disabled={uploadingMedia}
+                      className="hidden"
+                      onChange={(e) => {
+                        uploadMultipleMedia(e.target.files, "image");
+                        e.target.value = "";
+                      }}
                     />
-                    <label className="px-3 py-2 rounded-xl bg-brand-primary text-white font-semibold cursor-pointer inline-flex items-center gap-1 shrink-0 hover:opacity-90">
+                  </label>
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Or paste extra image URL (https://...)"
+                    value={extraImgUrl}
+                    onChange={(e) => setExtraImgUrl(e.target.value)}
+                    className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-[#16181D] border border-[#E6E2D8] dark:border-white/10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const clean = extraImgUrl.trim();
+                      if (!clean) return;
+                      setForm((prev) => ({
+                        ...prev,
+                        gallery: Array.from(new Set([...(prev.gallery || []), clean])).slice(0, 12),
+                      }));
+                      setExtraImgUrl("");
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-stone-200 dark:bg-white/15 font-semibold"
+                  >
+                    + Add URL
+                  </button>
+                </div>
+
+                {(form.gallery || []).length > 0 && (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {form.gallery.map((imgUrl, idx) => (
+                      <div key={idx} className="relative w-16 h-16 rounded-xl overflow-hidden border border-[#E6E2D8] bg-white group">
+                        <img src={imgUrl} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm((prev) => ({
+                              ...prev,
+                              gallery: prev.gallery.filter((_, i) => i !== idx),
+                            }))
+                          }
+                          className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white flex items-center justify-center shadow"
+                          title="Remove photo"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Multi-Video Uploader + Weight/Unit */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                <div className="sm:col-span-8 p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold">
+                      Product Videos ({(form.videos || []).length})
+                      <span className="font-normal text-[#6E6D68] ml-1">(MP4/WebM or Link)</span>
+                    </span>
+                    <label className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
                       <Upload className="w-3.5 h-3.5" />
-                      <span>MP4</span>
+                      <span>Upload MP4 Video(s)</span>
                       <input
                         type="file"
+                        multiple
                         accept="video/mp4,video/webm,video/quicktime"
+                        disabled={uploadingMedia}
                         className="hidden"
-                        onChange={async (e) => {
-                          const f = e.target.files?.[0];
-                          if (!f) return;
-                          const fd = new FormData();
-                          fd.append("file", f);
-                          onToast?.("Uploading product video...", "success");
-                          try {
-                            const r = await fetch("/api/upload", { method: "POST", body: fd });
-                            const d = await r.json().catch(() => ({}));
-                            if (r.ok && d.url) {
-                              setForm((prev) => ({ ...prev, videoUrl: d.url }));
-                              onToast?.("Video uploaded!", "success");
-                            } else {
-                              onToast?.(d.error || "Video upload failed", "error");
-                            }
-                          } catch {
-                            onToast?.("Video upload failed", "error");
-                          }
+                        onChange={(e) => {
+                          uploadMultipleMedia(e.target.files, "video");
+                          e.target.value = "";
                         }}
                       />
                     </label>
                   </div>
+
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Paste YouTube / Facebook / MP4 video URL..."
+                      value={extraVideoUrl}
+                      onChange={(e) => setExtraVideoUrl(e.target.value)}
+                      className="flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white dark:bg-[#16181D] border border-[#E6E2D8] dark:border-white/10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const clean = extraVideoUrl.trim();
+                        if (!clean) return;
+                        setForm((prev) => {
+                          const nextVideos = Array.from(new Set([...(prev.videos || []), clean])).slice(0, 6);
+                          return { ...prev, videos: nextVideos, videoUrl: nextVideos[0] || "" };
+                        });
+                        setExtraVideoUrl("");
+                      }}
+                      className="px-3 py-1.5 rounded-xl bg-stone-200 dark:bg-white/15 font-semibold"
+                    >
+                      + Add Video
+                    </button>
+                  </div>
+
+                  {(form.videos || []).length > 0 && (
+                    <div className="space-y-1.5 pt-1">
+                      {form.videos.map((vUrl, idx) => (
+                        <div key={idx} className="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-white dark:bg-[#16181D] border text-[11px]">
+                          <span className="truncate font-mono text-[#0C0D10] dark:text-white">
+                            #{idx + 1}: {vUrl}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setForm((prev) => {
+                                const nextVideos = prev.videos.filter((_, i) => i !== idx);
+                                return { ...prev, videos: nextVideos, videoUrl: nextVideos[0] || "" };
+                              })
+                            }
+                            className="p-1 text-rose-500 hover:bg-rose-50 rounded shrink-0"
+                            title="Remove video"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <div>
+
+                <div className="sm:col-span-4">
                   <label className="font-semibold block mb-1">Weight (grams) / Unit</label>
                   <div className="flex gap-2">
                     <input type="number" value={form.weightGrams} onChange={(e) => setForm({ ...form, weightGrams: e.target.value })} className="w-24 px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
-                    <input type="text" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="flex-1 px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
+                    <input type="text" value={form.unit} onChange={(e) => setForm({ ...form, unit: e.target.value })} className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
                   </div>
                 </div>
               </div>

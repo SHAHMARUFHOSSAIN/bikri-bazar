@@ -173,71 +173,220 @@ export async function getThreadHistoryForAi(threadId, limit = 8) {
   }));
 }
 
+async function postToMetaMessenger({ pageAccessToken, payload }) {
+  if (!pageAccessToken) {
+    return { ok: false, error: "Facebook Page Access Token is not configured in Marketing & Pixels." };
+  }
+  const res = await fetch(
+    `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = json?.error?.message || `Messenger HTTP ${res.status}`;
+    void prisma.errorLog
+      .create({ data: { source: "META_MESSENGER_SEND", message: sanitizeText(msg, 500) } })
+      .catch(() => {});
+    return { ok: false, error: msg };
+  }
+  return { ok: true, externalMsgId: json?.message_id || null };
+}
+
+async function postToMetaWhatsApp({ phoneNumberId, accessToken, payload }) {
+  if (!phoneNumberId || !accessToken) {
+    return { ok: false, error: "WhatsApp Cloud API Phone Number ID or Token is not configured." };
+  }
+  const res = await fetch(
+    `https://graph.facebook.com/v21.0/${encodeURIComponent(phoneNumberId)}/messages`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(payload),
+    }
+  );
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = json?.error?.message || `WhatsApp HTTP ${res.status}`;
+    void prisma.errorLog
+      .create({ data: { source: "META_WHATSAPP_SEND", message: sanitizeText(msg, 500) } })
+      .catch(() => {});
+    return { ok: false, error: msg };
+  }
+  return { ok: true, externalMsgId: json?.messages?.[0]?.id || null };
+}
+
 export async function sendMetaOutgoingMessage({ channel, externalId, text, aiConfig }) {
   const cleanChannel = String(channel || "").toUpperCase();
   const cleanText = String(text || "").trim();
   if (!cleanText) return { ok: false, error: "Empty reply message." };
 
   if (cleanChannel === "MESSENGER") {
-    if (!aiConfig?.fbPageAccessToken) {
-      return { ok: false, error: "Facebook Page Access Token is not configured in Marketing & Pixels." };
-    }
-    const res = await fetch(
-      `https://graph.facebook.com/v21.0/me/messages?access_token=${encodeURIComponent(aiConfig.fbPageAccessToken)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          recipient: { id: externalId },
-          messaging_type: "RESPONSE",
-          message: { text: cleanText.slice(0, 1900) },
-        }),
-      }
-    );
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = json?.error?.message || `Messenger HTTP ${res.status}`;
-      void prisma.errorLog
-        .create({ data: { source: "META_MESSENGER_SEND", message: sanitizeText(msg, 500) } })
-        .catch(() => {});
-      return { ok: false, error: msg };
-    }
-    return { ok: true, externalMsgId: json?.message_id || null };
+    return postToMetaMessenger({
+      pageAccessToken: aiConfig?.fbPageAccessToken,
+      payload: {
+        recipient: { id: externalId },
+        messaging_type: "RESPONSE",
+        message: { text: cleanText.slice(0, 1900) },
+      },
+    });
   }
 
   if (cleanChannel === "WHATSAPP") {
-    if (!aiConfig?.waPhoneNumberId || !aiConfig?.waAccessToken) {
-      return { ok: false, error: "WhatsApp Cloud API Phone Number ID or Token is not configured." };
-    }
-    const res = await fetch(
-      `https://graph.facebook.com/v21.0/${encodeURIComponent(aiConfig.waPhoneNumberId)}/messages`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${aiConfig.waAccessToken}`,
-        },
-        body: JSON.stringify({
-          messaging_product: "whatsapp",
-          to: externalId,
-          type: "text",
-          text: { body: cleanText.slice(0, 4000) },
-        }),
-      }
-    );
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const msg = json?.error?.message || `WhatsApp HTTP ${res.status}`;
-      void prisma.errorLog
-        .create({ data: { source: "META_WHATSAPP_SEND", message: sanitizeText(msg, 500) } })
-        .catch(() => {});
-      return { ok: false, error: msg };
-    }
-    return { ok: true, externalMsgId: json?.messages?.[0]?.id || null };
+    return postToMetaWhatsApp({
+      phoneNumberId: aiConfig?.waPhoneNumberId,
+      accessToken: aiConfig?.waAccessToken,
+      payload: {
+        messaging_product: "whatsapp",
+        to: externalId,
+        type: "text",
+        text: { body: cleanText.slice(0, 4000) },
+      },
+    });
   }
 
-  // WEB channel replies are persisted in MySQL and polled by the customer's open chat widget
   return { ok: true, externalMsgId: null };
+}
+
+export async function sendMetaProductMedia({
+  channel,
+  externalId,
+  productMedia,
+  includeAllPhotos = false,
+  includeVideo = true,
+  aiConfig,
+}) {
+  if (!productMedia) return { imageSent: false, videoSent: false, imagesSentCount: 0, videosSentCount: 0 };
+  const cleanChannel = String(channel || "").toUpperCase();
+  const title = productMedia.bengaliName || productMedia.name || "Product";
+  const caption = `${title} — ৳${productMedia.price}\nঅর্ডার করতে ক্লিক করুন: ${productMedia.productUrl}`;
+
+  const allImages = Array.isArray(productMedia.images) && productMedia.images.length > 0
+    ? productMedia.images
+    : productMedia.image
+      ? [productMedia.image]
+      : [];
+  const photosToSend = allImages.slice(0, includeAllPhotos ? 4 : 1);
+
+  const allVideos = Array.isArray(productMedia.videos) && productMedia.videos.length > 0
+    ? productMedia.videos
+    : productMedia.videoUrl
+      ? [{ url: productMedia.videoUrl, isDirectVideoFile: productMedia.isDirectVideoFile }]
+      : [];
+  const videosToSend = includeVideo ? allVideos.slice(0, 2) : [];
+
+  let imagesSentCount = 0;
+  let videosSentCount = 0;
+  let lastError = null;
+
+  if (cleanChannel === "MESSENGER") {
+    for (const imgUrl of photosToSend) {
+      const r = await postToMetaMessenger({
+        pageAccessToken: aiConfig?.fbPageAccessToken,
+        payload: {
+          recipient: { id: externalId },
+          messaging_type: "RESPONSE",
+          message: {
+            attachment: {
+              type: "image",
+              payload: { url: imgUrl, is_reusable: true },
+            },
+          },
+        },
+      });
+      if (r.ok) imagesSentCount += 1;
+      else lastError = r.error;
+    }
+    for (const vid of videosToSend) {
+      const r = await postToMetaMessenger({
+        pageAccessToken: aiConfig?.fbPageAccessToken,
+        payload: vid.isDirectVideoFile
+          ? {
+              recipient: { id: externalId },
+              messaging_type: "RESPONSE",
+              message: {
+                attachment: {
+                  type: "video",
+                  payload: { url: vid.url, is_reusable: true },
+                },
+              },
+            }
+          : {
+              recipient: { id: externalId },
+              messaging_type: "RESPONSE",
+              message: { text: `প্রোডাক্টটির ভিডিও এখানে দেখুন: ${vid.url}` },
+            },
+      });
+      if (r.ok) videosSentCount += 1;
+      else lastError = r.error;
+    }
+    return {
+      imageSent: imagesSentCount > 0,
+      videoSent: videosSentCount > 0,
+      imagesSentCount,
+      videosSentCount,
+      error: lastError,
+    };
+  }
+
+  if (cleanChannel === "WHATSAPP") {
+    for (let i = 0; i < photosToSend.length; i += 1) {
+      const r = await postToMetaWhatsApp({
+        phoneNumberId: aiConfig?.waPhoneNumberId,
+        accessToken: aiConfig?.waAccessToken,
+        payload: {
+          messaging_product: "whatsapp",
+          to: externalId,
+          type: "image",
+          image: { link: photosToSend[i], ...(i === 0 ? { caption } : {}) },
+        },
+      });
+      if (r.ok) imagesSentCount += 1;
+      else lastError = r.error;
+    }
+    for (const vid of videosToSend) {
+      const r = await postToMetaWhatsApp({
+        phoneNumberId: aiConfig?.waPhoneNumberId,
+        accessToken: aiConfig?.waAccessToken,
+        payload: vid.isDirectVideoFile
+          ? {
+              messaging_product: "whatsapp",
+              to: externalId,
+              type: "video",
+              video: { link: vid.url, caption: `${title} (প্রোডাক্ট ভিডিও)` },
+            }
+          : {
+              messaging_product: "whatsapp",
+              to: externalId,
+              type: "text",
+              text: { body: `প্রোডাক্টটির ভিডিও এখানে দেখুন: ${vid.url}` },
+            },
+      });
+      if (r.ok) videosSentCount += 1;
+      else lastError = r.error;
+    }
+    return {
+      imageSent: imagesSentCount > 0,
+      videoSent: videosSentCount > 0,
+      imagesSentCount,
+      videosSentCount,
+      error: lastError,
+    };
+  }
+
+  return {
+    imageSent: photosToSend.length > 0,
+    videoSent: videosToSend.length > 0,
+    imagesSentCount: photosToSend.length,
+    videosSentCount: videosToSend.length,
+    error: null,
+  };
 }
 
 export async function summarizeOrdersByPhone(orders = []) {
