@@ -523,7 +523,7 @@ export default function CartDrawer({
                       <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="flex-1 py-3 rounded-full bg-brand-primary hover:bg-brand-primary/90 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[13px] font-semibold shadow-md transition-all"
+                        className="flex-1 py-3 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[13px] font-bold uppercase tracking-wider shadow-[0_10px_24px_-6px_rgba(251,83,0,0.5)] transition-all"
                       >
                         {isSubmitting
                           ? lang === "bn"
@@ -693,9 +693,9 @@ export default function CartDrawer({
                       });
                       setIsCheckingOut(true);
                     }}
-                    className="w-full py-3.5 rounded-full bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-[13px] sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all mt-1"
+                    className="w-full py-3.5 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 text-white font-bold uppercase tracking-wider text-[13px] sm:text-sm flex items-center justify-center gap-2 shadow-[0_12px_28px_-8px_rgba(251,83,0,0.58)] transition-all mt-1"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-brand-accentBright" />
+                    <Sparkles className="w-3.5 h-3.5 text-white" />
                     <span>{t("proceedToCheckout")}</span>
                     <ArrowRight className="w-4 h-4" />
                   </motion.button>
@@ -703,7 +703,7 @@ export default function CartDrawer({
                   <Link
                     href="/checkout"
                     onClick={onClose}
-                    className="w-full py-2.5 rounded-full bg-[#FAF9F6] hover:bg-[#F3F1EC] text-brand-primary border border-[#E6E2D8] font-semibold text-[13px] flex items-center justify-center gap-1.5 transition-all text-center"
+                    className="w-full py-2.5 rounded-none bg-white hover:bg-black hover:text-white text-black border border-black font-bold uppercase tracking-wider text-[12px] flex items-center justify-center gap-1.5 transition-all text-center"
                   >
                     <span>{lang === "bn" ? "বিস্তারিত চেকআউট পেজে যান" : "Go to Full Checkout Page"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

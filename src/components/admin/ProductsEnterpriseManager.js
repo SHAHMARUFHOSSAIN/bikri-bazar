@@ -587,9 +587,30 @@ export default function ProductsEnterpriseManager({ onToast }) {
       {subTab === "categories" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form onSubmit={handleSaveCategory} className="lg:col-span-5 bg-white dark:bg-[#16181D] p-6 rounded-3xl border border-[#E6E2D8] dark:border-white/10 space-y-3 text-xs">
-            <h3 className="font-editorial text-base font-bold">{catForm.id ? "Edit Category" : "Add Parent / Child Category"}</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-base font-bold">{catForm.id ? "Edit Category" : "Add Parent / Child Category"}</h3>
+              {catForm.id && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setCatForm({ id: null, name: "", nameBn: "", parentId: "", icon: "ShoppingBag", countLabel: "", sortOrder: 0, seoTitle: "", metaDescription: "", image: "" })
+                  }
+                  className="text-[11px] font-semibold text-rose-600 hover:underline"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
             <input type="text" required placeholder="Category Name (EN) *" value={catForm.name} onChange={(e) => setCatForm({ ...catForm, name: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             <input type="text" required placeholder="Category Name (Bangla) *" value={catForm.nameBn} onChange={(e) => setCatForm({ ...catForm, nameBn: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
+            <ImageUploadField
+              label="Category Cover Image"
+              subLabel="হোমপেজের কালেকশন কার্ডে দেখানোর জন্য ছবি আপলোড বা URL দিন"
+              value={catForm.image}
+              onChange={(val) => setCatForm({ ...catForm, image: val })}
+              aspect="square"
+              placeholder="ক্যাটাগরি ছবি আপলোড করুন"
+            />
             <div className="grid grid-cols-2 gap-2">
               <select value={catForm.parentId} onChange={(e) => setCatForm({ ...catForm, parentId: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10">
                 <option value="">None (Top-Level Parent)</option>
@@ -599,6 +620,7 @@ export default function ProductsEnterpriseManager({ onToast }) {
               </select>
               <input type="number" placeholder="Sort Order" value={catForm.sortOrder} onChange={(e) => setCatForm({ ...catForm, sortOrder: e.target.value })} className="px-3 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             </div>
+            <input type="text" placeholder="Count / Tagline (e.g. ৫০+ আইটেম)" value={catForm.countLabel || ""} onChange={(e) => setCatForm({ ...catForm, countLabel: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             <input type="text" placeholder="SEO Title" value={catForm.seoTitle} onChange={(e) => setCatForm({ ...catForm, seoTitle: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             <textarea rows={2} placeholder="Meta Description" value={catForm.metaDescription} onChange={(e) => setCatForm({ ...catForm, metaDescription: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             <button type="submit" className="w-full py-2.5 rounded-full bg-brand-primary text-white font-semibold">
@@ -610,18 +632,55 @@ export default function ProductsEnterpriseManager({ onToast }) {
             <h3 className="font-editorial text-base font-bold">Category Hierarchy & Product Counts</h3>
             <div className="space-y-2">
               {categories.map((c) => (
-                <div key={c.id} className="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 flex items-center justify-between text-xs">
-                  <div>
-                    <div className="font-bold">
-                      {c.parent ? `${c.parent.name} → ` : ""}{c.name} <span className="text-[#6E6D68] font-normal">({c.nameBn})</span>
+                <div key={c.id} className="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 flex items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {c.image ? (
+                      <img src={c.image} alt={c.name} className="w-11 h-11 rounded-xl object-cover bg-white border border-[#E6E2D8] shrink-0" />
+                    ) : (
+                      <div className="w-11 h-11 rounded-xl bg-[#F3F1EC] text-[#6E6D68] flex items-center justify-center shrink-0">
+                        <Layers className="w-4 h-4" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <div className="font-bold truncate">
+                        {c.parent ? `${c.parent.name} → ` : ""}{c.name} <span className="text-[#6E6D68] font-normal">({c.nameBn})</span>
+                      </div>
+                      <div className="text-[10px] text-[#6E6D68]">Sort #{c.sortOrder} • {c._count?.products || 0} products • {c.countLabel || "Collection"}</div>
                     </div>
-                    <div className="text-[10px] text-[#6E6D68]">Sort #{c.sortOrder} • {c._count?.products || 0} products</div>
                   </div>
-                  <div className="flex gap-1.5">
-                    <button onClick={() => setCatForm({ id: c.id, name: c.name, nameBn: c.nameBn, parentId: c.parentId || "", icon: c.icon, sortOrder: c.sortOrder, seoTitle: c.seoTitle || "", metaDescription: c.metaDescription || "", image: c.image || "" })} className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10">
+                  <div className="flex gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setCatForm({
+                          id: c.id,
+                          name: c.name,
+                          nameBn: c.nameBn,
+                          parentId: c.parentId || "",
+                          icon: c.icon || "ShoppingBag",
+                          countLabel: c.countLabel || "",
+                          sortOrder: c.sortOrder || 0,
+                          seoTitle: c.seoTitle || "",
+                          metaDescription: c.metaDescription || "",
+                          image: c.image || "",
+                        })
+                      }
+                      className="p-1.5 rounded-lg hover:bg-white dark:hover:bg-white/10"
+                      title="Edit Category"
+                    >
                       <Edit className="w-3.5 h-3.5" />
                     </button>
-                    <button onClick={async () => { await fetch(`/api/categories?id=${c.id}`, { method: "DELETE" }); loadAll(); refreshCMS?.(); }} className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!confirm(`Delete category "${c.name}"?`)) return;
+                        await fetch(`/api/categories?id=${c.id}`, { method: "DELETE" });
+                        loadAll();
+                        refreshCMS?.();
+                      }}
+                      className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"
+                      title="Delete Category"
+                    >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -636,31 +695,78 @@ export default function ProductsEnterpriseManager({ onToast }) {
       {subTab === "brands" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <form onSubmit={handleSaveBrand} className="lg:col-span-5 bg-white dark:bg-[#16181D] p-6 rounded-3xl border border-[#E6E2D8] dark:border-white/10 space-y-3 text-xs">
-            <h3 className="font-editorial text-base font-bold">{brandForm.id ? "Edit Brand" : "Add Brand"}</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-base font-bold">{brandForm.id ? "Edit Brand" : "Add Brand"}</h3>
+              {brandForm.id && (
+                <button
+                  type="button"
+                  onClick={() => setBrandForm({ id: null, name: "", categoryTag: "", description: "", logo: "", isActive: true })}
+                  className="text-[11px] font-semibold text-rose-600 hover:underline"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
             <input type="text" required placeholder="Brand Name *" value={brandForm.name} onChange={(e) => setBrandForm({ ...brandForm, name: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             <input type="text" placeholder="Primary Category Tag (e.g. Electronics)" value={brandForm.categoryTag} onChange={(e) => setBrandForm({ ...brandForm, categoryTag: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
             <textarea rows={2} placeholder="Brand Description" value={brandForm.description} onChange={(e) => setBrandForm({ ...brandForm, description: e.target.value })} className="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10" />
-            <ImageUploadField label="Brand Logo" value={brandForm.logo} onChange={(val) => setBrandForm({ ...brandForm, logo: val })} aspect="logo" />
+            <ImageUploadField
+              label="Brand Image / Logo (ছবি আপলোড / লিংক)"
+              value={brandForm.logo}
+              onChange={(val) => setBrandForm({ ...brandForm, logo: val })}
+              aspect="square"
+              maxDimension={600}
+              placeholder="https://images.unsplash.com/..."
+            />
             <button type="submit" className="w-full py-2.5 rounded-full bg-brand-primary text-white font-semibold">
               {brandForm.id ? "Update Brand" : "Save Brand"}
             </button>
           </form>
 
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4 content-start">
             {brands.map((b) => (
               <div key={b.id} className="p-4 rounded-2xl bg-white dark:bg-[#16181D] border border-[#E6E2D8] dark:border-white/10 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-3 min-w-0">
-                  {b.logo ? <img src={b.logo} alt={b.name} className="w-11 h-11 rounded-xl object-cover bg-[#FAF9F6]" /> : <Award className="w-8 h-8 text-brand-accent" />}
+                  {b.logo ? (
+                    <img
+                      src={b.logo}
+                      alt={b.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.style.display = "none";
+                      }}
+                      className="w-12 h-12 rounded-xl object-cover bg-[#FAF9F6] border border-[#E6E2D8] shrink-0"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] flex items-center justify-center shrink-0">
+                      <Award className="w-6 h-6 text-brand-accent" />
+                    </div>
+                  )}
                   <div className="min-w-0">
                     <div className="font-bold truncate">{b.name}</div>
                     <div className="text-[10px] text-[#6E6D68]">{b.categoryTag || "Brand"} • {b._count?.products || 0} items</div>
                   </div>
                 </div>
-                <div className="flex gap-1">
-                  <button onClick={() => setBrandForm({ id: b.id, name: b.name, categoryTag: b.categoryTag || "", description: b.description || "", logo: b.logo || "", isActive: b.isActive })} className="p-1.5 rounded-lg hover:bg-stone-100">
+                <div className="flex gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setBrandForm({ id: b.id, name: b.name, categoryTag: b.categoryTag || "", description: b.description || "", logo: b.logo || "", isActive: b.isActive })}
+                    className="p-1.5 rounded-lg hover:bg-stone-100"
+                    title="Edit Brand & Image"
+                  >
                     <Edit className="w-3.5 h-3.5" />
                   </button>
-                  <button onClick={async () => { await fetch(`/api/brands?id=${b.id}`, { method: "DELETE" }); loadAll(); refreshCMS?.(); }} className="p-1.5 rounded-lg text-rose-500">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!confirm(`Delete brand "${b.name}"?`)) return;
+                      await fetch(`/api/brands?id=${b.id}`, { method: "DELETE" });
+                      loadAll();
+                      refreshCMS?.();
+                    }}
+                    className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"
+                    title="Delete Brand"
+                  >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>

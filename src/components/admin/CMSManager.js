@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useCMS } from "../../context/CMSContext";
 import { useLanguage } from "../../context/LanguageContext";
-import { formatPrice } from "../../lib/utils";
+import { formatPrice, getCategoryImage } from "../../lib/utils";
 import ImageUploadField from "./ImageUploadField";
 import CMSContentExtended from "./CMSContentExtended";
 import { extractBrandColorsFromImage, LUXURY_BRAND_PALETTES } from "../../lib/colorExtractor";
@@ -32,7 +32,8 @@ import {
   Flame,
   LayoutDashboard,
   Palette,
-  Wand2
+  Wand2,
+  Award
 } from "lucide-react";
 
 export default function CMSManager() {
@@ -46,7 +47,10 @@ export default function CMSManager() {
     deleteHeroBanner,
     categoriesList,
     categoryMetaList,
+    brandsList,
+    refreshCMS,
     addCategory,
+    updateCategory,
     deleteCategory,
     resetCMS
   } = useCMS();
@@ -143,29 +147,108 @@ export default function CMSManager() {
 
   // Category Modal State
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [editingCategoryKey, setEditingCategoryKey] = useState(null);
   const [categoryForm, setCategoryForm] = useState({
     nameEn: "",
     nameBn: "",
+    image: "",
     icon: "ShoppingBag",
     color: "from-blue-600 to-cyan-500",
     count: "নতুন কালেকশন"
   });
 
-  const handleCategorySubmit = (e) => {
+  const handleOpenAddCategory = () => {
+    setEditingCategoryKey(null);
+    setCategoryForm({
+      nameEn: "",
+      nameBn: "",
+      image: "",
+      icon: "ShoppingBag",
+      color: "from-blue-600 to-cyan-500",
+      count: "নতুন কালেকশন"
+    });
+    setIsCategoryModalOpen(true);
+  };
+
+  const handleOpenEditCategory = (cat) => {
+    setEditingCategoryKey(cat.id);
+    setCategoryForm({
+      dbId: cat.dbId || null,
+      nameEn: cat.id || "",
+      nameBn: cat.nameBn || cat.id || "",
+      image: cat.image || "",
+      icon: cat.icon || "ShoppingBag",
+      color: cat.color || "from-blue-600 to-cyan-500",
+      count: cat.count || "নতুন কালেকশন"
+    });
+    setIsCategoryModalOpen(true);
+  };
+
+  const handleCategorySubmit = async (e) => {
     e.preventDefault();
     if (!categoryForm.nameEn.trim()) {
       alert("Category English Name is required");
       return;
     }
-    addCategory(categoryForm);
+    if (editingCategoryKey) {
+      await updateCategory(editingCategoryKey, categoryForm);
+    } else {
+      await addCategory(categoryForm);
+    }
     setIsCategoryModalOpen(false);
+    setEditingCategoryKey(null);
     setCategoryForm({
       nameEn: "",
       nameBn: "",
+      image: "",
       icon: "ShoppingBag",
       color: "from-blue-600 to-cyan-500",
       count: "নতুন কালেকশন"
     });
+  };
+
+  // Brand State & CRUD Handlers
+  const [brandForm, setBrandForm] = useState({
+    id: null,
+    name: "",
+    categoryTag: "",
+    description: "",
+    logo: "",
+  });
+  const [brandSaving, setBrandSaving] = useState(false);
+
+  const handleBrandSubmit = async (e) => {
+    e.preventDefault();
+    if (!brandForm.name.trim()) return;
+    setBrandSaving(true);
+    try {
+      const res = await fetch("/api/brands", {
+        method: brandForm.id ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: brandForm.id || undefined,
+          name: brandForm.name.trim(),
+          categoryTag: brandForm.categoryTag.trim(),
+          description: brandForm.description.trim(),
+          logo: brandForm.logo || "",
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d.error || "Failed to save brand");
+        return;
+      }
+      setBrandForm({ id: null, name: "", categoryTag: "", description: "", logo: "" });
+      await refreshCMS?.();
+    } finally {
+      setBrandSaving(false);
+    }
+  };
+
+  const handleDeleteBrand = async (brand) => {
+    if (!brand?.id || !confirm(`'${brand.name}' ব্র্যান্ডটি কি মুছে ফেলতে চান?`)) return;
+    await fetch(`/api/brands?id=${encodeURIComponent(brand.id)}`, { method: "DELETE" });
+    await refreshCMS?.();
   };
 
   return (
@@ -208,6 +291,18 @@ export default function CMSManager() {
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{lang === "bn" ? "ক্যাটাগরি" : "Categories"} ({categoriesList.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveSubTab("brands")}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              activeSubTab === "brands"
+                ? "bg-brand-primary text-white shadow-sm"
+                : "bg-white text-slate-700 hover:bg-gray-100 border border-gray-200"
+            }`}
+          >
+            <Award className="w-3.5 h-3.5" />
+            <span>{lang === "bn" ? "ব্র্যান্ড ও লোগো" : "Brands & Logos"} ({(brandsList || []).length})</span>
           </button>
 
           {[
@@ -779,13 +874,13 @@ export default function CMSManager() {
               </h3>
               <p className="text-xs text-gray-500">
                 {lang === "bn"
-                  ? "নতুন ক্যাটাগরি তৈরি করুন যা সরাসরি সাইটের নেভিগেশন ও ক্যাটালগে যুক্ত হবে"
-                  : "Add new product categories which automatically appear in navigation, hero & catalog"}
+                  ? "ক্যাটাগরি যোগ, ছবি পরিবর্তন, এডিট ও ডিলিট করুন যা সরাসরি সাইটের হোমপেজ ও মেনুতে দেখা যাবে"
+                  : "Create, edit, upload images or delete categories reflected live on homepage & navigation"}
               </p>
             </div>
 
             <button
-              onClick={() => setIsCategoryModalOpen(true)}
+              onClick={handleOpenAddCategory}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-md transition-all"
             >
               <Plus className="w-4 h-4" />
@@ -798,34 +893,204 @@ export default function CMSManager() {
             {categoryMetaList.map((cat) => (
               <div
                 key={cat.id}
-                className="bg-white p-5 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between gap-3 group hover:border-blue-400 transition-all"
+                className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between gap-3 group hover:border-blue-400 transition-all"
               >
-                <div className="flex items-center gap-3">
-                  <div className={`w-11 h-11 rounded-xl bg-gradient-to-tr ${cat.color || "from-blue-600 to-indigo-500"} text-white flex items-center justify-center shrink-0 shadow-sm`}>
-                    <ShoppingBag className="w-5 h-5" />
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden bg-slate-100 border border-gray-200 shrink-0">
+                    <img
+                      src={cat.image || getCategoryImage(cat)}
+                      alt={cat.id}
+                      onError={(e) => {
+                        const fb = getCategoryImage(cat);
+                        if (e.currentTarget.src !== fb) e.currentTarget.src = fb;
+                      }}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h4 className="font-bold text-xs text-slate-900 line-clamp-1">{cat.id}</h4>
-                    <span className="text-[11px] text-blue-600 font-semibold block">{cat.nameBn}</span>
-                    <span className="text-[10px] text-gray-400 font-medium">{cat.count}</span>
+                    <span className="text-[11px] text-blue-600 font-semibold block truncate">{cat.nameBn}</span>
+                    <span className="text-[10px] text-gray-400 font-medium block truncate">{cat.count}</span>
                   </div>
                 </div>
 
-                {cat.id !== "All Products" && (
+                <div className="flex items-center gap-1 shrink-0">
                   <button
-                    onClick={() => {
-                      if (confirm(`'${cat.id}' ক্যাটাগরি কি মুছে ফেলতে চান?`)) {
-                        deleteCategory(cat.id);
-                      }
-                    }}
-                    className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
-                    title="Delete Category"
+                    onClick={() => handleOpenEditCategory(cat)}
+                    className="p-1.5 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                    title="Edit Category & Image"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Edit className="w-4 h-4" />
                   </button>
-                )}
+
+                  {cat.id !== "All Products" && (
+                    <button
+                      onClick={() => {
+                        if (confirm(`'${cat.id}' ক্যাটাগরি কি মুছে ফেলতে চান?`)) {
+                          deleteCategory(cat.id);
+                        }
+                      }}
+                      className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                      title="Delete Category"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
             ))}
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* TAB 4: BRANDS & LOGOS MANAGER                             */}
+      {/* ======================================================== */}
+      {activeSubTab === "brands" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
+          <form
+            onSubmit={handleBrandSubmit}
+            className="lg:col-span-5 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4 text-xs"
+          >
+            <div className="flex items-center justify-between pb-3 border-b border-gray-100">
+              <h3 className="font-editorial text-base font-bold text-slate-900">
+                {brandForm.id ? "Edit Brand & Image" : "Add New Brand"}
+              </h3>
+              {brandForm.id && (
+                <button
+                  type="button"
+                  onClick={() => setBrandForm({ id: null, name: "", categoryTag: "", description: "", logo: "" })}
+                  className="text-[11px] font-bold text-rose-600 hover:underline"
+                >
+                  Cancel Edit
+                </button>
+              )}
+            </div>
+
+            <div>
+              <label className="block font-bold mb-1">Brand Name *</label>
+              <input
+                type="text"
+                required
+                placeholder="e.g. Samsung, Aarong"
+                value={brandForm.name}
+                onChange={(e) => setBrandForm({ ...brandForm, name: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-gray-300 font-bold"
+              />
+            </div>
+
+            <div>
+              <label className="block font-bold mb-1">Category Tag / Subtitle</label>
+              <input
+                type="text"
+                placeholder="e.g. Electronics, Footwear"
+                value={brandForm.categoryTag}
+                onChange={(e) => setBrandForm({ ...brandForm, categoryTag: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-gray-300"
+              />
+            </div>
+
+            <ImageUploadField
+              label="Brand Image / Logo (ছবি আপলোড / লিংক)"
+              value={brandForm.logo}
+              onChange={(val) => setBrandForm({ ...brandForm, logo: val })}
+              aspect="square"
+              maxDimension={600}
+              placeholder="https://images.unsplash.com/..."
+            />
+
+            <div>
+              <label className="block font-bold mb-1">Description (ঐচ্ছিক)</label>
+              <textarea
+                rows={2}
+                placeholder="Short brand note..."
+                value={brandForm.description}
+                onChange={(e) => setBrandForm({ ...brandForm, description: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-gray-300"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={brandSaving}
+              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold transition-all disabled:opacity-50"
+            >
+              {brandSaving ? "Saving..." : brandForm.id ? "Save Brand Changes" : "Add Brand"}
+            </button>
+          </form>
+
+          <div className="lg:col-span-7 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-editorial text-base font-bold text-slate-900">
+                  {lang === "bn" ? "স্টোরের ব্র্যান্ডসমূহ" : "Active Store Brands"}
+                </h3>
+                <p className="text-xs text-gray-500">
+                  {lang === "bn"
+                    ? "ব্র্যান্ডের ছবি বা নাম পরিবর্তন করতে Edit বাটনে ক্লিক করুন।"
+                    : "Click Edit on any brand to upload or change its logo/image."}
+                </p>
+              </div>
+              <span className="text-xs font-bold text-gray-500">{(brandsList || []).length} brands</span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {(brandsList || []).map((b) => (
+                <div
+                  key={b.id || b.name}
+                  className="p-3.5 rounded-xl border border-gray-200 bg-gray-50/70 flex items-center justify-between gap-3"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-12 h-12 rounded-xl overflow-hidden bg-white border border-gray-200 shrink-0 flex items-center justify-center">
+                      {b.logo ? (
+                        <img
+                          src={b.logo}
+                          alt={b.name}
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.style.display = "none";
+                          }}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <Award className="w-5 h-5 text-amber-500" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-bold text-sm text-slate-900 truncate">{b.name}</p>
+                      <p className="text-[11px] text-gray-500 truncate">{b.category || "Official Partner"}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setBrandForm({
+                          id: b.id,
+                          name: b.name || "",
+                          categoryTag: b.category || "",
+                          description: b.description || "",
+                          logo: b.logo || "",
+                        })
+                      }
+                      className="p-1.5 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition-colors"
+                      title="Edit Brand & Image"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteBrand(b)}
+                      className="p-1.5 text-gray-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition-colors"
+                      title="Delete Brand"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
@@ -991,17 +1256,21 @@ export default function CMSManager() {
       )}
 
       {/* ======================================================== */}
-      {/* CATEGORY ADD MODAL                                       */}
+      {/* CATEGORY ADD / EDIT MODAL                                */}
       {/* ======================================================== */}
       {isCategoryModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-200">
+          <div className="bg-white rounded-3xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-gray-200">
             <div className="flex items-center justify-between pb-4 border-b border-gray-200 mb-4">
               <h3 className="font-editorial text-lg font-bold text-slate-900">
-                Add New Store Category
+                {editingCategoryKey ? "Edit Store Category" : "Add New Store Category"}
               </h3>
               <button
-                onClick={() => setIsCategoryModalOpen(false)}
+                type="button"
+                onClick={() => {
+                  setIsCategoryModalOpen(false);
+                  setEditingCategoryKey(null);
+                }}
                 className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500"
               >
                 <X className="w-5 h-5" />
@@ -1032,6 +1301,15 @@ export default function CMSManager() {
                   className="w-full px-3 py-2 rounded-xl border border-gray-300 font-bold"
                 />
               </div>
+
+              <ImageUploadField
+                label="Category Cover Image (ছবি আপলোড / লিংক)"
+                value={categoryForm.image}
+                onChange={(val) => setCategoryForm({ ...categoryForm, image: val })}
+                aspect="square"
+                maxDimension={800}
+                placeholder="https://images.unsplash.com/..."
+              />
 
               <div>
                 <label className="block font-bold mb-1">Category Icon (আইকন)</label>
@@ -1070,7 +1348,10 @@ export default function CMSManager() {
               <div className="flex justify-end gap-3 pt-3 border-t border-gray-200">
                 <button
                   type="button"
-                  onClick={() => setIsCategoryModalOpen(false)}
+                  onClick={() => {
+                    setIsCategoryModalOpen(false);
+                    setEditingCategoryKey(null);
+                  }}
                   className="px-4 py-2 rounded-xl border border-gray-300 font-bold"
                 >
                   Cancel
@@ -1079,7 +1360,7 @@ export default function CMSManager() {
                   type="submit"
                   className="px-6 py-2 rounded-xl bg-blue-600 text-white font-bold hover:bg-blue-700"
                 >
-                  Add Category
+                  {editingCategoryKey ? "Save Changes" : "Add Category"}
                 </button>
               </div>
             </form>

@@ -2,441 +2,263 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, ChevronLeft, ChevronRight, Truck, CreditCard, RotateCcw } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Truck,
-  RotateCcw,
-  ShieldCheck,
-  Headphones,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import { useCMS } from "../context/CMSContext";
-import { useStore } from "../context/StoreContext";
-import { initialProducts } from "../lib/data";
 import { getCategoryImage } from "../lib/utils";
-import { LUXURY_EASE, RevealSection } from "./MotionPrimitives";
 
-export default function HeroSection({ products = initialProducts }) {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const { lang, t } = useLanguage();
+export default function HeroSection({ onSelectCategory, products = [] } = {}) {
+  const router = useRouter();
+  const { lang } = useLanguage();
   const { heroBanners, categoryMetaList, siteSettings } = useCMS();
-  const { formatMoney } = useStore();
 
-  const activeBanners = heroBanners.filter((b) => b.isActive !== false);
-  const slides = activeBanners.length > 0 ? activeBanners : heroBanners;
-
-  useEffect(() => {
-    slides.forEach((s) => {
-      if (s?.image && typeof window !== "undefined") {
-        const img = new window.Image();
-        img.src = s.image;
-      }
-    });
-  }, [slides]);
+  const activeBanners = (heroBanners || []).filter((b) => b.isActive !== false);
+  const slides = activeBanners.length > 0 ? activeBanners : [];
+  const [current, setCurrent] = useState(0);
 
   useEffect(() => {
     if (slides.length <= 1) return;
     const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % slides.length);
-    }, 6000);
+      setCurrent((prev) => (prev + 1) % slides.length);
+    }, 6500);
     return () => clearInterval(timer);
   }, [slides.length]);
 
-  const slide = slides[currentSlide] || slides[0] || {};
-  const catalog = products && products.length > 0 ? products : initialProducts;
+  const activeSlide = slides[current] || slides[0];
+  const threshold = Number(siteSettings?.freeDeliveryThreshold ?? 1500);
 
-  // Match spotlight product dynamically to the active hero slide's category
-  const spotlightProduct =
-    catalog.find((p) => p.category === slide.category && p.isBestSeller) ||
-    catalog.find((p) => p.category === slide.category) ||
-    catalog[0];
+  const handleCategoryPick = (catName) => {
+    if (onSelectCategory) {
+      onSelectCategory(catName);
+      const el = document.getElementById("catalog-section");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+    }
+    router.push(`/products?cat=${encodeURIComponent(catName)}`);
+  };
 
-  const badgeText =
-    lang === "bn"
-      ? slide.badgeBn || slide.badgeEn || "মেগা অফার"
-      : slide.badgeEn || slide.badgeBn || "New Season";
-  const titleText =
-    lang === "bn" ? slide.titleBn || slide.titleEn : slide.titleEn || slide.titleBn;
-  const subText =
-    lang === "bn"
-      ? slide.subtitleBn || slide.subtitleEn
-      : slide.subtitleEn || slide.subtitleBn;
-  const tagText =
-    lang === "bn" ? slide.tagBn || slide.tagEn : slide.tagEn || slide.tagBn;
-  const ctaText =
-    lang === "bn"
-      ? slide.ctaBn || slide.ctaEn || "শপিং করুন"
-      : slide.ctaEn || slide.ctaBn || "Explore Collection";
-
-  const spotlightDiscount =
-    spotlightProduct?.originalPrice && spotlightProduct.originalPrice > spotlightProduct.price
-      ? Math.round(
-          ((spotlightProduct.originalPrice - spotlightProduct.price) /
-            spotlightProduct.originalPrice) *
-            100
-        )
-      : 0;
+  const featuredCollections = (categoryMetaList || []).slice(0, 4);
 
   return (
-    <section className="w-full relative overflow-x-clip bg-[#FAF9F6] pt-3 sm:pt-6 pb-8 sm:pb-12">
-      {/* Ambient premium gold bloom */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[380px] bg-premium-radial" />
-      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-9 min-w-0 relative">
-        {/* ====================================================== */}
-        {/* FLAGSHIP 12-COL ASYMMETRIC LUXURY HERO STAGE           */}
-        {/* ====================================================== */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 lg:gap-5 items-stretch">
-          {/* LEFT 8 COLS: WIDE CINEMATIC EDITORIAL STAGE */}
-          <div className="lg:col-span-9 relative rounded-2xl overflow-hidden shadow-premium-lg ring-1 ring-black/5 min-h-[240px] sm:min-h-[330px] lg:min-h-[400px] flex flex-col justify-between bg-[#1C1D22]">
-            {/* Overlapping Crossfade (outgoing stays opaque underneath incoming, zero dark flash) */}
-            <div className="absolute inset-0 z-0 pointer-events-none">
-              <AnimatePresence initial={false}>
-                <motion.div
-                  key={slide.id || currentSlide}
-                  initial={{ opacity: 0, scale: 1.03, zIndex: 1 }}
-                  animate={{ opacity: 1, scale: 1, zIndex: 1 }}
-                  exit={{
-                    opacity: 0.99,
-                    zIndex: 0,
-                    transition: { duration: 0.65, ease: LUXURY_EASE },
-                  }}
-                  transition={{
-                    opacity: { duration: 0.65, ease: LUXURY_EASE },
-                    scale: { duration: 1.15, ease: LUXURY_EASE },
-                  }}
-                  className="absolute inset-0"
-                >
-                  {slide.image && (
-                    <img
-                      src={slide.image}
-                      alt={titleText || "Bikri Bazar Editorial Showcase"}
-                      className="w-full h-full object-cover"
-                    />
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Top Editorial Meta & Arrow Controls */}
-            <div className="relative z-10 flex items-center justify-between p-6 sm:p-8">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#0C0D10]/40 backdrop-blur-md border border-white/25 text-[11px] font-bold uppercase tracking-[0.18em] text-white shadow-xs hero-legible-soft">
-                <span className="w-1.5 h-1.5 rounded-full bg-brand-accentBright animate-gold-pulse" />
-                <span>
-                  {String(currentSlide + 1).padStart(2, "0")} /{" "}
-                  {String(slides.length).padStart(2, "0")}
-                </span>
-                <span className="text-white/40">•</span>
-                <span className="text-brand-accentBright">
-                  {(lang === "bn" ? siteSettings?.siteNameBn : siteSettings?.siteName) || "BIKRI BAZAR"}
-                </span>
-              </div>
-
-              {slides.length > 1 && (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={() =>
-                      setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length)
-                    }
-                    className="w-8 h-8 rounded-full bg-[#0C0D10]/40 hover:bg-white text-white hover:text-brand-primary backdrop-blur-md border border-white/25 flex items-center justify-center transition-all"
-                    aria-label="Previous Slide"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => setCurrentSlide((prev) => (prev + 1) % slides.length)}
-                    className="w-8 h-8 rounded-full bg-[#0C0D10]/40 hover:bg-white text-white hover:text-brand-primary backdrop-blur-md border border-white/25 flex items-center justify-center transition-all"
-                    aria-label="Next Slide"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Bottom Typography & CTAs */}
-            <div className="relative z-10 p-6 sm:p-8 lg:p-10 max-w-2xl text-white mt-auto hero-legible">
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={`content-${slide.id || currentSlide}-${lang}`}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25, ease: LUXURY_EASE }}
-                  className="space-y-3.5 sm:space-y-4"
-                >
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-brand-accentBright">
-                      {badgeText}
-                    </span>
-                    {tagText && (
-                      <span className="text-xs text-stone-300 font-medium">
-                        — {tagText}
-                      </span>
-                    )}
-                  </div>
-
-                  {titleText && (
-                    <h1 className="font-serif-luxury text-[1.85rem] sm:text-[2.9rem] lg:text-[3.35rem] font-semibold text-white leading-[1.05] tracking-tight">
-                      {titleText}
-                    </h1>
-                  )}
-
-                  {subText && (
-                    <p className="text-sm sm:text-[15px] text-stone-200 font-normal max-w-lg leading-relaxed line-clamp-2">
-                      {subText}
-                    </p>
-                  )}
-
-                  <div className="pt-2 flex flex-wrap items-center gap-4">
-                    <Link
-                      href={`/products?cat=${encodeURIComponent(slide.category || "All Products")}`}
-                      className="btn-sheen px-6 py-3 sm:px-7 sm:py-3.5 rounded-full bg-white hover:bg-brand-accentBright text-brand-primary font-semibold text-sm inline-flex items-center gap-2 shadow-lg transition-all duration-300 group"
-                    >
-                      <span>{ctaText}</span>
-                      <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-
-                    <a
-                      href="#products"
-                      className="text-sm font-semibold text-white/90 hover:text-brand-accentBright border-b border-white/30 hover:border-brand-accentBright pb-0.5 transition-colors inline-flex items-center gap-1"
-                    >
-                      <span>{t("exploreAll")}</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            {/* Live Slide Cadence Progress Bar */}
-            {slides.length > 1 && (
-              <div className="absolute bottom-0 inset-x-0 h-[3px] bg-white/10 z-20">
-                <motion.div
-                  key={`progress-${currentSlide}`}
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: 1 }}
-                  transition={{ duration: 6, ease: "linear" }}
-                  style={{ transformOrigin: "left" }}
-                  className="h-full bg-brand-accentBright"
-                />
-              </div>
-            )}
-          </div>
-
-          {/* RIGHT 4 COLS: EDITORIAL SPOTLIGHT + CHAPTER SWITCHER */}
-          <div className="lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3.5">
-            {/* Spotlight Featured Product Card */}
-            {spotlightProduct && (
-              <Link
-                href={`/products/${spotlightProduct.id}`}
-                className="group card-lift bg-white rounded-2xl border border-[#E6E2D8] hover:border-brand-accent/50 hover:shadow-luxury-lg p-4 flex flex-col justify-between gap-3 card-gold-top"
+    <section className="w-full bg-white">
+      {/* 1. Full-Bleed Editorial Slideshow (Miona / Vinova Mate Style — 0px sharp edges) */}
+      {activeSlide && (
+        <div className="relative w-full overflow-hidden bg-[#18181b] rounded-none">
+          <div className="relative w-full min-h-[360px] sm:min-h-[470px] lg:min-h-[580px] flex items-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSlide.id || current}
+                initial={{ opacity: 0.45, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0.35 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0 w-full h-full"
               >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accent">
-                    {lang === "bn" ? "সিগনেচার পছন্দ" : "IN THE SPOTLIGHT"}
-                  </span>
-                  {spotlightDiscount > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-brand-primary text-white text-[11px] font-bold">
-                      -{spotlightDiscount}%
-                    </span>
-                  )}
-                </div>
+                <img
+                  src={activeSlide.image}
+                  alt={lang === "bn" ? activeSlide.titleBn : activeSlide.titleEn}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1600&q=85&auto=format&fit=crop";
+                  }}
+                  className="w-full h-full object-cover object-center"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-black/15" />
+              </motion.div>
+            </AnimatePresence>
 
-                <div className="relative h-32 sm:h-36 rounded-2xl overflow-hidden bg-[#F3F1EC] ring-1 ring-black/5">
-                  <img
-                    src={spotlightProduct.image}
-                    alt={lang === "bn" ? spotlightProduct.bengaliName : spotlightProduct.name}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                  />
-                </div>
+            {/* Left Editorial Content Overlay */}
+            <div className="relative z-10 w-full max-w-[1440px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-16">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={`text-${activeSlide.id || current}-${lang}`}
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.45 }}
+                  className="max-w-xl text-left text-white space-y-4 sm:space-y-5"
+                >
+                  <p className="text-[12px] sm:text-[15px] lg:text-[18px] font-extrabold uppercase tracking-[0.14em] text-[#fb5300]">
+                    {lang === "bn" ? activeSlide.badgeBn : activeSlide.badgeEn}
+                  </p>
 
-                <div className="flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <span className="text-[11px] font-medium text-[#6E6D68] block truncate">
-                      {spotlightProduct.category}
-                    </span>
-                    <h4 className="font-editorial text-[15px] font-bold text-[#0C0D10] group-hover:text-brand-primary truncate transition-colors mt-0.5">
-                      {lang === "bn" ? spotlightProduct.bengaliName || spotlightProduct.name : spotlightProduct.name}
-                    </h4>
-                    <div className="flex items-baseline gap-2 mt-1">
-                      <span className="text-[15px] font-bold text-brand-primary">
-                        {formatMoney(spotlightProduct.price)}
-                      </span>
-                      {spotlightProduct.originalPrice > spotlightProduct.price && (
-                        <span className="text-xs text-[#6E6D68] line-through">
-                          {formatMoney(spotlightProduct.originalPrice)}
-                        </span>
-                      )}
-                    </div>
+                  <h1 className="text-[28px] sm:text-[46px] lg:text-[62px] font-extrabold uppercase leading-[1.1] tracking-tight text-white">
+                    {lang === "bn" ? activeSlide.titleBn : activeSlide.titleEn}
+                  </h1>
+
+                  <p className="text-[13px] sm:text-[15px] text-white/85 max-w-md leading-relaxed line-clamp-2 sm:line-clamp-none">
+                    {lang === "bn" ? activeSlide.subtitleBn : activeSlide.subtitleEn}
+                  </p>
+
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => handleCategoryPick(activeSlide.category || "All Products")}
+                      className="bg-white text-[#222222] hover:bg-[#fb5300] hover:text-white px-7 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-[0.12em] rounded-none transition-colors duration-200 inline-flex items-center gap-2"
+                    >
+                      <span>{lang === "bn" ? activeSlide.ctaBn || "এখনই কিনুন" : activeSlide.ctaEn || "Shop Now"}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+
+                    <Link
+                      href="/products"
+                      className="border border-white/60 text-white hover:border-white hover:bg-white/10 px-6 py-3.5 text-xs sm:text-sm font-semibold uppercase tracking-[0.12em] rounded-none transition-colors"
+                    >
+                      {lang === "bn" ? "সব পণ্য" : "Explore All"}
+                    </Link>
                   </div>
-                  <span className="w-9 h-9 rounded-full bg-[#FAF9F6] border border-[#E6E2D8] group-hover:bg-brand-primary group-hover:border-brand-primary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
-                    <ArrowUpRight className="w-4 h-4" />
-                  </span>
-                </div>
-              </Link>
-            )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
 
-            {/* Editorial Lookbook Chapter Selector */}
-            <div className="bg-brand-primary text-white rounded-2xl p-4 flex flex-col justify-between gap-2.5 transition-colors">
-              <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-accentBright">
-                  {lang === "bn" ? "সিজনাল এডিশন" : "EDITORIAL CHAPTERS"}
-                </span>
-                <span className="text-[11px] font-mono text-stone-400">
-                  {slides.length} {lang === "bn" ? "স্লাইড" : "Stories"}
-                </span>
-              </div>
+            {/* Subtle Prev/Next Controls on Desktop */}
+            {slides.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setCurrent((prev) => (prev - 1 + slides.length) % slides.length)}
+                  aria-label="Previous slide"
+                  className="hidden md:flex absolute left-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/85 hover:bg-[#fb5300] text-[#222] hover:text-white items-center justify-center rounded-none transition-colors"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setCurrent((prev) => (prev + 1) % slides.length)}
+                  aria-label="Next slide"
+                  className="hidden md:flex absolute right-4 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/85 hover:bg-[#fb5300] text-[#222] hover:text-white items-center justify-center rounded-none transition-colors"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
 
-              <div className="space-y-1.5">
-                {slides.slice(0, 3).map((s, idx) => {
-                  const isActive = idx === currentSlide;
-                  return (
+                {/* Miona Style Bottom Dot Indicators */}
+                <div className="absolute bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2.5">
+                  {slides.map((s, idx) => (
                     <button
                       key={s.id || idx}
                       type="button"
-                      onClick={() => setCurrentSlide(idx)}
-                      className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl text-left transition-all ${
-                        isActive
-                          ? "bg-white/15 border border-white/20 shadow-xs"
-                          : "hover:bg-white/5 border border-transparent opacity-75 hover:opacity-100"
+                      onClick={() => setCurrent(idx)}
+                      aria-label={`Slide ${idx + 1}`}
+                      className={`transition-all rounded-none ${
+                        idx === current
+                          ? "w-8 h-1.5 bg-[#fb5300]"
+                          : "w-3 h-1.5 bg-white/50 hover:bg-white"
                       }`}
-                    >
-                      <img
-                        src={s.image}
-                        alt={s.badgeEn || "Banner"}
-                        className="w-9 h-9 rounded-lg object-cover shrink-0 bg-white/10"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <span className="text-[10px] font-mono text-brand-accentBright block">
-                          0{idx + 1} • {lang === "bn" ? s.badgeBn || s.badgeEn || "ব্যানার" : s.badgeEn || s.badgeBn || "Banner"}
-                        </span>
-                        <span className="text-[13px] font-semibold text-white truncate block">
-                          {(lang === "bn" ? s.titleBn || s.titleEn : s.titleEn || s.titleBn) || s.category || (lang === "bn" ? "বিশেষ প্রদর্শনী" : "Editorial Showcase")}
-                        </span>
-                      </div>
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full shrink-0 transition-all ${
-                          isActive ? "bg-brand-accentBright scale-125" : "bg-white/25"
-                        }`}
-                      />
-                    </button>
-                  );
-                })}
-              </div>
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
 
-              <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px] text-stone-300">
-                <span>{lang === "bn" ? "৬৪ জেলায় এক্সপ্রেস ডেলিভারি" : "Express Delivery across 64 Districts"}</span>
-                <span className="text-brand-accentBright font-semibold">Open-Box COD</span>
+      {/* 2. 3-Column Editorial Policy Bar (section-policy Style) */}
+      <div className="w-full bg-white border-b border-[#e7e8eb]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-8 py-6 sm:py-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-8">
+            <div className="flex items-start sm:items-center gap-3.5 text-[#222222]">
+              <div className="w-10 h-10 bg-[#f2f2f2] flex items-center justify-center shrink-0 rounded-none">
+                <Truck className="w-5 h-5 text-black" />
               </div>
+              <p className="text-[13px] leading-snug text-[#3f4045]">
+                <strong className="text-[#222222] font-bold uppercase tracking-wide">
+                  {lang === "bn" ? "ফ্রি ডেলিভারি :" : "FREE SHIPPING :"}
+                </strong>{" "}
+                {lang === "bn"
+                  ? `৳${threshold} বা তার বেশি অর্ডারে সারাদেশে ফ্রি হোম ডেলিভারি।`
+                  : `All orders of ৳${threshold} or more qualify for fast nationwide delivery.`}
+              </p>
+            </div>
+
+            <div className="flex items-start sm:items-center gap-3.5 text-[#222222]">
+              <div className="w-10 h-10 bg-[#f2f2f2] flex items-center justify-center shrink-0 rounded-none">
+                <CreditCard className="w-5 h-5 text-black" />
+              </div>
+              <p className="text-[13px] leading-snug text-[#3f4045]">
+                <strong className="text-[#222222] font-bold uppercase tracking-wide">
+                  {lang === "bn" ? "নিরাপদ পেমেন্ট :" : "FLEXIBLE PAYMENT :"}
+                </strong>{" "}
+                {lang === "bn"
+                  ? "পণ্য হাতে পেয়ে ক্যাশ অন ডেলিভারি, বিকাশ, নগদ ও কার্ড পেমেন্ট।"
+                  : "Cash on Delivery, bKash, Nagad, Rocket & Visa/Mastercard accepted."}
+              </p>
+            </div>
+
+            <div className="flex items-start sm:items-center gap-3.5 text-[#222222]">
+              <div className="w-10 h-10 bg-[#f2f2f2] flex items-center justify-center shrink-0 rounded-none">
+                <RotateCcw className="w-5 h-5 text-black" />
+              </div>
+              <p className="text-[13px] leading-snug text-[#3f4045]">
+                <strong className="text-[#222222] font-bold uppercase tracking-wide">
+                  {lang === "bn" ? "সহজ রিটার্ন পলিসি :" : "RETURN POLICY :"}
+                </strong>{" "}
+                {lang === "bn"
+                  ? "যেকোনো সমস্যায় ৭ দিনের মধ্যে সহজ এক্সচেঞ্জ বা রিটার্ন গ্যারান্টি।"
+                  : "Easy 7-day exchange and return support on verified online orders."}
+              </p>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* ====================================================== */}
-        {/* CURATED DEPARTMENTS EDITORIAL PHOTO STRIP              */}
-        {/* ====================================================== */}
-        <RevealSection y={16} className="space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accent block">
-                {lang === "bn" ? "ক্যাটাগরি নির্বাচন" : "CURATED DEPARTMENTS"}
-              </span>
-              <h3 className="font-editorial text-xl sm:text-2xl font-bold text-[#0C0D10] mt-1">
-                {t("popularCategories")}
-              </h3>
-            </div>
-            <Link
-              href="/products"
-              className="text-sm font-semibold text-brand-primary hover:text-brand-accent flex items-center gap-1 group transition-colors"
-            >
-              <span>{t("viewAll")}</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 sm:gap-3">
-            {categoryMetaList.map((cat, idx) => {
-              const isOddLastMobile =
-                idx === categoryMetaList.length - 1 && categoryMetaList.length % 2 === 1;
+      {/* 3. 4-Column Collection Summary Showcase (section-collection-summary Style — 0px corners) */}
+      {featuredCollections.length > 0 && (
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-8 pt-8 sm:pt-12 pb-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {featuredCollections.map((cat) => {
+              const matchingProductImg = products?.find(
+                (p) => (p.category || "").toLowerCase() === (cat.id || "").toLowerCase() && p.image
+              )?.image;
+              const fallbackImg = matchingProductImg || getCategoryImage(cat);
+              const catImg = cat.image || fallbackImg;
               return (
-                <Link
-                  key={cat.id}
-                  href={`/products?cat=${encodeURIComponent(cat.id)}`}
-                  className={`group relative block ${
-                    isOddLastMobile ? "col-span-2 sm:col-span-1 aspect-[2.6/1] sm:aspect-[4/5]" : "aspect-[4/3] sm:aspect-[4/5]"
-                  } rounded-xl sm:rounded-2xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] hover:border-brand-accent/60 hover:shadow-luxury transition-all duration-300 text-left`}
-                >
-                <img
-                  src={getCategoryImage(cat)}
-                  alt={lang === "bn" ? cat.nameBn : cat.id}
-                  loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                />
+              <div
+                key={cat.id}
+                onClick={() => handleCategoryPick(cat.id)}
+                className="group cursor-pointer bg-[#f2f2f2] rounded-none pb-6 sm:pb-8 text-center flex flex-col justify-between transition-colors hover:bg-[#ebebeb]"
+              >
+                <div>
+                  <div className="relative aspect-[4/4.3] w-full overflow-hidden bg-[#e7e8eb] rounded-none">
+                    <img
+                      src={catImg}
+                      alt={lang === "bn" ? cat.nameBn || cat.id : cat.id}
+                      onError={(e) => {
+                        if (e.currentTarget.src !== fallbackImg) {
+                          e.currentTarget.src = fallbackImg;
+                        }
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                    />
+                  </div>
 
-                <span className="absolute top-2 left-2 z-10 w-6 h-6 rounded-full bg-white/90 backdrop-blur-sm border border-[#E6E2D8] text-[10px] font-mono font-bold text-[#0C0D10] flex items-center justify-center shadow-xs">
-                  0{idx + 1}
-                </span>
-                <span className="absolute top-2 right-2 z-10 w-6 h-6 rounded-full bg-white/0 group-hover:bg-white/90 backdrop-blur-sm border border-transparent group-hover:border-[#E6E2D8] flex items-center justify-center shadow-xs opacity-0 group-hover:opacity-100 transition-all">
-                  <ArrowUpRight className="w-3.5 h-3.5 text-[#0C0D10]" />
-                </span>
+                  <h3 className="mt-5 mb-1.5 px-3 text-[13px] sm:text-[15px] font-extrabold uppercase tracking-wide text-[#222222] group-hover:text-[#fb5300] transition-colors">
+                    {lang === "bn" ? cat.nameBn || cat.id : cat.id}
+                  </h3>
 
-                <div className="absolute inset-x-0 bottom-0 z-10 bg-[#FAF9F6] border-t border-[#E6E2D8]/80 px-2.5 sm:px-3 py-2">
-                  <span className="text-xs sm:text-[13px] font-bold text-[#0C0D10] block line-clamp-2 leading-snug">
-                    {lang === "bn" ? cat.nameBn : cat.id}
-                  </span>
-                  <span className="text-[10px] sm:text-[11px] text-[#6E6D68] font-semibold block mt-0.5 line-clamp-1">
-                    {cat.count}
+                  <p className="hidden sm:block px-5 text-[13px] text-[#3f4045] leading-relaxed line-clamp-2">
+                    {lang === "bn"
+                      ? `${cat.nameBn || cat.id} — সেরা মানের কালেকশন এখন স্টকে।`
+                      : `Curated ${cat.id} essentials crafted for quality & everyday style.`}
+                  </p>
+                </div>
+
+                <div className="mt-3 sm:mt-4">
+                  <span className="inline-flex items-center gap-1.5 text-[12px] sm:text-[13px] font-semibold text-black group-hover:text-[#fb5300] transition-colors">
+                    <span>{lang === "bn" ? "শপ নাউ" : "Shop now"}</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
-                </Link>
+              </div>
               );
             })}
           </div>
-        </RevealSection>
-
-        {/* ====================================================== */}
-        {/* ARCHITECTURAL 4-PILLAR TRUST BAR                       */}
-        {/* ====================================================== */}
-        <RevealSection y={14}>
-          <div className="grid grid-cols-2 lg:grid-cols-4 bg-white rounded-2xl border border-[#E6E2D8] divide-y sm:divide-y-0 lg:divide-x divide-[#E6E2D8] shadow-xs">
-            <div className="flex items-center gap-3 p-3.5 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
-              <Truck className="w-5 h-5 text-brand-primary shrink-0 stroke-[1.6]" />
-              <div className="min-w-0">
-                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("codTitle")}</h4>
-                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("codDesc")}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
-              <RotateCcw className="w-5 h-5 text-brand-accent shrink-0 stroke-[1.6]" />
-              <div className="min-w-0">
-                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("returnTitle")}</h4>
-                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("returnDesc")}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3.5 sm:p-4 border-r lg:border-r-0 border-[#E6E2D8]">
-              <ShieldCheck className="w-5 h-5 text-brand-accent shrink-0 stroke-[1.6]" />
-              <div className="min-w-0">
-                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("authenticTitle")}</h4>
-                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("authenticDesc")}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3 p-3.5 sm:p-4">
-              <Headphones className="w-5 h-5 text-brand-primary shrink-0 stroke-[1.6]" />
-              <div className="min-w-0">
-                <h4 className="text-xs sm:text-[13px] font-bold text-[#0C0D10] truncate">{t("supportTitle")}</h4>
-                <p className="text-[11px] sm:text-xs text-[#6E6D68] line-clamp-1">{t("supportDesc")}</p>
-              </div>
-            </div>
-          </div>
-        </RevealSection>
-      </div>
+        </div>
+      )}
     </section>
   );
 }

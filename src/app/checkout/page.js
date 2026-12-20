@@ -396,7 +396,7 @@ export default function CheckoutPage() {
               {/* Left Column */}
               <div className="lg:col-span-7 space-y-4 sm:space-y-5">
                 {/* 1. Fast 4-Field Shipping Form */}
-                <div className="bg-white rounded-3xl p-5 sm:p-7 border border-[#E6E2D8] space-y-4">
+                <div className="bg-white rounded-none p-5 sm:p-7 border border-[#E6E2D8] space-y-4">
                   <h3 className="font-editorial text-base font-bold text-[#0C0D10] flex items-center justify-between gap-2 pb-3 border-b border-[#E6E2D8]">
                     <span className="flex items-center gap-2">
                       <Truck className="w-4 h-4 text-emerald-700" />
@@ -418,7 +418,7 @@ export default function CheckoutPage() {
                         value={customerName}
                         onChange={(e) => setCustomerName(e.target.value)}
                         placeholder={lang === "bn" ? "আপনার পূর্ণ নাম লিখুন" : "Enter your name"}
-                        className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] focus:outline-none focus:border-emerald-600 transition-colors"
+                        className="w-full px-4 py-3 rounded-none bg-[#FAF9F6] border border-[#E6E2D8] focus:outline-none focus:border-emerald-600 transition-colors"
                       />
                     </div>
 
@@ -432,18 +432,18 @@ export default function CheckoutPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="017XXXXXXXX"
-                        className="w-full px-4 py-3 rounded-xl bg-[#FAF9F6] border border-[#E6E2D8] focus:outline-none focus:border-emerald-600 font-semibold transition-colors"
+                        className="w-full px-4 py-3 rounded-none bg-[#FAF9F6] border border-[#E6E2D8] focus:outline-none focus:border-emerald-600 font-semibold transition-colors"
                       />
                     </div>
                   </div>
 
                   {/* Clear Delivery Zone & District Selection */}
-                  <div className="rounded-2xl border border-[#E6E2D8] bg-[#FAF9F6] p-3.5 space-y-3">
+                  <div className="rounded-none border border-[#E6E2D8] bg-[#FAF9F6] p-3.5 space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#0C0D10]">
                         {lang === "bn" ? "ডেলিভারি এরিয়া ও জেলা নির্বাচন করুন *" : "Delivery Area & District *"}
                       </span>
-                      <span className="text-[11px] font-bold text-emerald-700">
+                      <span className="text-[11px] font-bold text-[#fb5300]">
                         {isFreeDelivery
                           ? (lang === "bn" ? "ফ্রি ডেলিভারি" : "Free Delivery")
                           : `${lang === "bn" ? "চার্জ:" : "Fee:"} ${formatMoney(baseDeliveryFee)}`}
@@ -457,14 +457,16 @@ export default function CheckoutPage() {
                           setDivision("Dhaka (ঢাকা)");
                           setDistrict("Dhaka (ঢাকা - City)");
                         }}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border-2 transition-all flex items-center justify-between ${
+                        className={`px-3 py-2.5 rounded-none text-xs font-bold border-2 transition-all flex items-center justify-between ${
                           isInsideDhaka
-                            ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
-                            : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-emerald-600/50"
+                            ? "bg-black text-white border-black shadow-xs"
+                            : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-black/50"
                         }`}
                       >
                         <span>{lang === "bn" ? "ঢাকার ভিতরে" : "Inside Dhaka"}</span>
-                        <span>{isFreeDelivery ? "Free" : formatMoney(shippingRates.inside)}</span>
+                        <span className={isInsideDhaka ? "text-[#fb5300]" : "text-[#0C0D10]"}>
+                          {isFreeDelivery ? "Free" : formatMoney(shippingRates.inside)}
+                        </span>
                       </button>
                       <button
                         type="button"
@@ -472,14 +474,16 @@ export default function CheckoutPage() {
                           setDivision("Chittagong (চট্টগ্রাম)");
                           setDistrict("Chittagong (চট্টগ্রাম)");
                         }}
-                        className={`px-3 py-2.5 rounded-xl text-xs font-bold border-2 transition-all flex items-center justify-between ${
+                        className={`px-3 py-2.5 rounded-none text-xs font-bold border-2 transition-all flex items-center justify-between ${
                           !isInsideDhaka
-                            ? "bg-emerald-700 text-white border-emerald-700 shadow-xs"
-                            : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-emerald-600/50"
+                            ? "bg-black text-white border-black shadow-xs"
+                            : "bg-white text-[#0C0D10] border-[#E6E2D8] hover:border-black/50"
                         }`}
                       >
                         <span>{lang === "bn" ? "ঢাকার বাইরে" : "Outside Dhaka"}</span>
-                        <span>{isFreeDelivery ? "Free" : formatMoney(shippingRates.outside)}</span>
+                        <span className={!isInsideDhaka ? "text-[#fb5300]" : "text-[#0C0D10]"}>
+                          {isFreeDelivery ? "Free" : formatMoney(shippingRates.outside)}
+                        </span>
                       </button>
                     </div>
 
@@ -555,13 +559,13 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* 2. Compact Payment Method Selector */}
-                <div className="bg-white rounded-3xl p-5 sm:p-6 border border-[#E6E2D8] space-y-3.5">
+                <div className="bg-white rounded-none p-5 sm:p-6 border border-[#E6E2D8] space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="font-editorial text-base font-bold text-[#0C0D10] flex items-center gap-2">
-                      <CreditCard className="w-4 h-4 text-emerald-700" />
+                      <CreditCard className="w-4 h-4 text-[#fb5300]" />
                       <span>{lang === "bn" ? "২. পেমেন্ট পদ্ধতি" : "2. Payment Method"}</span>
                     </h3>
-                    <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+                    <span className="text-[11px] font-bold text-[#fb5300] bg-[#fff5f0] px-2.5 py-0.5 rounded-none border border-[#fb5300]/30">
                       {lang === "bn" ? "ক্যাশ অন ডেলিভারি চালু" : "COD Available"}
                     </span>
                   </div>
@@ -574,10 +578,10 @@ export default function CheckoutPage() {
                           key={m.id}
                           type="button"
                           onClick={() => setPaymentMethod(m.id)}
-                          className={`flex items-center gap-2.5 p-3 rounded-2xl border-2 text-left transition-all ${
+                          className={`flex items-center gap-2.5 p-3 rounded-none border-2 text-left transition-all ${
                             active
-                              ? "border-emerald-700 bg-emerald-50/50 shadow-xs"
-                              : "border-[#E6E2D8] hover:border-emerald-700/40 bg-white"
+                              ? "border-[#fb5300] bg-[#fff5f0] shadow-xs"
+                              : "border-[#E6E2D8] hover:border-[#fb5300]/40 bg-white"
                           }`}
                         >
                           <PaymentPartnerIcon id={m.id} />
@@ -589,14 +593,14 @@ export default function CheckoutPage() {
                               {lang === "bn" ? m.badgeBn : m.badgeEn}
                             </div>
                           </div>
-                          {active && <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />}
+                          {active && <CheckCircle2 className="w-4 h-4 text-[#fb5300] shrink-0" />}
                         </button>
                       );
                     })}
                   </div>
 
                   {paymentMethod !== "cod" && (
-                    <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-brand-accent/35 space-y-2.5 text-[13px]">
+                    <div className="p-3.5 rounded-none bg-[#FAF9F6] border border-brand-accent/35 space-y-2.5 text-[13px]">
                       <p className="font-semibold text-[#0C0D10] text-xs">
                         {lang === "bn"
                           ? `নম্বর: ${siteSettings?.whatsappNumber || siteSettings?.hotline || "01712-000777"} — মোট ${formatMoney(grandTotal)} পাঠিয়ে নিচে TrxID দিন:`
@@ -608,7 +612,7 @@ export default function CheckoutPage() {
                           value={senderNumber}
                           onChange={(e) => setSenderNumber(e.target.value)}
                           placeholder={lang === "bn" ? "সেন্ডার নম্বর (ঐচ্ছিক)" : "Sender Number (Optional)"}
-                          className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E6E2D8]"
+                          className="px-3.5 py-2.5 rounded-none bg-white border border-[#E6E2D8]"
                         />
                         <input
                           type="text"
@@ -616,7 +620,7 @@ export default function CheckoutPage() {
                           value={transactionRef}
                           onChange={(e) => setTransactionRef(e.target.value)}
                           placeholder={lang === "bn" ? "Transaction ID (TrxID) *" : "Transaction ID (TrxID) *"}
-                          className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E6E2D8] font-mono font-bold uppercase"
+                          className="px-3.5 py-2.5 rounded-none bg-white border border-[#E6E2D8] font-mono font-bold uppercase"
                         />
                       </div>
                     </div>
@@ -626,7 +630,7 @@ export default function CheckoutPage() {
 
               {/* Right Column: Order Summary */}
               <div className="lg:col-span-5">
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E6E2D8] shadow-xs space-y-5 lg:sticky lg:top-28">
+                <div className="bg-white rounded-none p-6 sm:p-8 border border-[#E6E2D8] shadow-xs space-y-5 lg:sticky lg:top-28">
                   <h3 className="font-editorial text-lg font-bold text-[#0C0D10] border-b border-[#E6E2D8] pb-3.5">
                     {lang === "bn" ? "অর্ডার সামারি" : "Order Summary"} ({cart.length})
                   </h3>
@@ -636,11 +640,11 @@ export default function CheckoutPage() {
                       const keyId = item.cartItemId || item.id;
                       const maxStock = typeof item.stock === "number" && item.stock > 0 ? item.stock : 99;
                       return (
-                        <div key={keyId} className="flex items-start gap-3 p-2.5 rounded-2xl bg-[#FAF9F6]/70 border border-[#E6E2D8]/70">
+                        <div key={keyId} className="flex items-start gap-3 p-2.5 rounded-none bg-[#FAF9F6]/70 border border-[#E6E2D8]">
                           <img
                             src={item.image}
                             alt={item.name}
-                            className="w-14 h-14 rounded-xl object-cover bg-[#F3F1EC] shrink-0"
+                            className="w-14 h-14 rounded-none object-cover bg-[#F3F1EC] shrink-0"
                           />
                           <div className="flex-1 min-w-0 space-y-1.5">
                             <div className="flex items-start justify-between gap-2">
@@ -801,10 +805,10 @@ export default function CheckoutPage() {
                     whileHover={{ y: -1 }}
                     disabled={isSubmitting}
                     onClick={handlePlaceOrder}
-                    className="btn-sheen relative w-full h-14 px-5 rounded-2xl overflow-hidden bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] hover:brightness-110 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-[15px] flex items-center justify-between gap-3 shadow-[0_14px_34px_-8px_rgba(5,150,105,0.65)] ring-2 ring-emerald-400/40 transition-all group"
+                    className="btn-sheen relative w-full h-14 px-5 rounded-none overflow-hidden bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-[15px] flex items-center justify-between gap-3 shadow-[0_14px_34px_-8px_rgba(251,83,0,0.58)] ring-2 ring-[#fb5300]/30 transition-all group"
                   >
                     <span className="flex items-center gap-2.5">
-                      <span className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center shrink-0">
+                      <span className="w-8 h-8 rounded-none bg-white/20 flex items-center justify-center shrink-0">
                         <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
                       </span>
                       <span className="flex flex-col items-start leading-tight text-left">
@@ -818,22 +822,22 @@ export default function CheckoutPage() {
                             : "Confirm Order • Buy Now"}
                         </span>
                         {!isSubmitting && (
-                          <span className="text-[10px] font-medium text-emerald-100">
+                          <span className="text-[10px] font-medium text-orange-100">
                             {lang === "bn" ? "ক্লিক করেই অর্ডার সম্পন্ন করুন" : "Click to complete your order"}
                           </span>
                         )}
                       </span>
                     </span>
                     <span className="flex items-center gap-2 shrink-0">
-                      <span className="px-3 py-1 rounded-xl bg-white text-[#047857] font-extrabold text-[13px] tabular-nums shadow-xs">
+                      <span className="px-3 py-1 rounded-none bg-white text-[#d64700] font-extrabold text-[13px] tabular-nums shadow-xs">
                         {formatMoney(grandTotal)}
                       </span>
                       <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
                     </span>
                   </motion.button>
 
-                  <div className="p-3.5 bg-[#FAF9F6] rounded-2xl border border-[#E6E2D8] text-xs text-[#6E6D68] text-center space-y-2">
-                    <ShieldCheck className="w-4 h-4 text-[#153E2F] mx-auto" />
+                  <div className="p-3.5 bg-[#FAF9F6] rounded-none border border-[#E6E2D8] text-xs text-[#6E6D68] text-center space-y-2">
+                    <ShieldCheck className="w-4 h-4 text-[#fb5300] mx-auto" />
                     <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "১০০% নিরাপদ ও সুরক্ষিত কেনাকাটা" : "256-Bit Encrypted Checkout"}</p>
                     <p>{lang === "bn" ? "ডেলিভারি ম্যানের সামনে পণ্য দেখে মূল্য পরিশোধের সুবিধা" : "Inspect package upon doorstep arrival before paying"}</p>
                     <div className="flex justify-center pt-1">
@@ -855,7 +859,7 @@ export default function CheckoutPage() {
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6D68] block">
                 {lang === "bn" ? "সর্বমোট প্রদেয়" : "Total Payable"}
               </span>
-              <span className="font-editorial text-lg font-bold text-brand-primary tabular-nums">
+              <span className="font-editorial text-lg font-bold text-[#fb5300] tabular-nums">
                 {formatMoney(grandTotal)}
               </span>
             </div>
@@ -863,7 +867,7 @@ export default function CheckoutPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handlePlaceOrder}
-              className="flex-1 max-w-[240px] h-12 px-4 rounded-xl bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] hover:brightness-110 disabled:opacity-60 text-white font-bold text-[13px] flex items-center justify-center gap-2 shadow-[0_10px_25px_-6px_rgba(5,150,105,0.65)] ring-1 ring-emerald-400/50 transition-all"
+              className="flex-1 max-w-[240px] h-12 px-4 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 disabled:opacity-60 text-white font-bold text-[13px] flex items-center justify-center gap-2 shadow-[0_10px_25px_-6px_rgba(251,83,0,0.58)] ring-1 ring-[#fb5300]/40 transition-all"
             >
               <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
               <span>

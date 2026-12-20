@@ -282,24 +282,94 @@ export function CMSProvider({ children }) {
   };
 
   const addCategory = async ({ nameEn, nameBn, image = "", icon = "ShoppingBag", color = "from-blue-600 to-indigo-500", count = "নতুন কালেকশন" }) => {
-    if (!nameEn.trim()) return;
-    if (!categoriesList.includes(nameEn)) {
-      const updatedList = [...categoriesList, nameEn];
+    const cleanName = String(nameEn || "").trim();
+    if (!cleanName) return false;
+    if (!categoriesList.includes(cleanName)) {
+      const updatedList = [...categoriesList, cleanName];
       setCategoriesList(updatedList);
       try { localStorage.setItem("bikri_bazar_cms_categories", JSON.stringify(updatedList)); } catch {}
     }
-    const newMeta = { id: nameEn, nameBn: nameBn || nameEn, image, icon, color, count };
-    const updatedMeta = [...categoryMetaList.filter((c) => c.id !== nameEn), newMeta];
+    const newMeta = { id: cleanName, nameBn: nameBn || cleanName, image, icon, color, count };
+    const updatedMeta = [...categoryMetaList.filter((c) => c.id !== cleanName), newMeta];
     setCategoryMetaList(updatedMeta);
     try { localStorage.setItem("bikri_bazar_cms_category_meta", JSON.stringify(updatedMeta)); } catch {}
 
     try {
-      await fetch("/api/categories", {
+      const res = await fetch("/api/categories", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: nameEn, nameBn, image, icon, color, countLabel: count }),
+        body: JSON.stringify({ name: cleanName, nameBn, image, icon, color, countLabel: count }),
       });
+      if (res.ok) {
+        await loadFromBackend();
+        return true;
+      }
     } catch {}
+    return false;
+  };
+
+  const updateCategory = async (categoryKey, data) => {
+    const existing = categoryMetaList.find((c) => c.id === categoryKey || c.dbId === categoryKey);
+    const nextName = String(data.nameEn ?? data.name ?? existing?.id ?? categoryKey).trim();
+    const nextNameBn = data.nameBn ?? existing?.nameBn ?? nextName;
+    const nextImage = data.image !== undefined ? data.image : (existing?.image || "");
+    const nextIcon = data.icon ?? existing?.icon ?? "ShoppingBag";
+    const nextColor = data.color ?? existing?.color ?? "from-blue-600 to-indigo-500";
+    const nextCount = data.count ?? data.countLabel ?? existing?.count ?? "নতুন কালেকশন";
+
+    const updatedList = categoriesList.map((name) => (name === (existing?.id || categoryKey) ? nextName : name));
+    if (!updatedList.includes(nextName)) updatedList.push(nextName);
+    setCategoriesList(updatedList);
+
+    const nextMetaItem = {
+      ...(existing || {}),
+      id: nextName,
+      nameBn: nextNameBn,
+      image: nextImage,
+      icon: nextIcon,
+      color: nextColor,
+      count: nextCount,
+    };
+    const updatedMeta = categoryMetaList.some((c) => c.id === (existing?.id || categoryKey))
+      ? categoryMetaList.map((c) => (c.id === (existing?.id || categoryKey) ? nextMetaItem : c))
+      : [...categoryMetaList, nextMetaItem];
+    setCategoryMetaList(updatedMeta);
+
+    try {
+      localStorage.setItem("bikri_bazar_cms_categories", JSON.stringify(updatedList));
+      localStorage.setItem("bikri_bazar_cms_category_meta", JSON.stringify(updatedMeta));
+      if (existing?.dbId || data.dbId) {
+        await fetch("/api/categories", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: existing?.dbId || data.dbId,
+            name: nextName,
+            nameBn: nextNameBn,
+            image: nextImage,
+            icon: nextIcon,
+            color: nextColor,
+            countLabel: nextCount,
+          }),
+        });
+      } else {
+        await fetch("/api/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: nextName,
+            nameBn: nextNameBn,
+            image: nextImage,
+            icon: nextIcon,
+            color: nextColor,
+            countLabel: nextCount,
+          }),
+        });
+      }
+      await loadFromBackend();
+      return true;
+    } catch {}
+    return false;
   };
 
   const deleteCategory = async (categoryId) => {
@@ -351,6 +421,7 @@ export function CMSProvider({ children }) {
         updateHeroBanner,
         deleteHeroBanner,
         addCategory,
+        updateCategory,
         deleteCategory,
         resetCMS,
         isLoaded,
@@ -382,6 +453,7 @@ export function useCMS() {
       updateHeroBanner: () => {},
       deleteHeroBanner: () => {},
       addCategory: () => {},
+      updateCategory: async () => false,
       deleteCategory: () => {},
       resetCMS: () => {},
       isLoaded: false,

@@ -1,20 +1,22 @@
 "use client";
 
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Star, Truck, RotateCcw, Check, ShoppingBag, CheckCircle2, ArrowRight, Heart } from "lucide-react";
+import { X, Star, Truck, RotateCcw, Check, ShoppingBag, CheckCircle2, ArrowRight, Heart, Zap } from "lucide-react";
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useLanguage } from "../context/LanguageContext";
 import { useStore } from "../context/StoreContext";
 import { getProductGallery } from "../lib/utils";
 import { LUXURY_EASE } from "./MotionPrimitives";
 
 export default function ProductQuickViewModal({ product, isOpen, onClose, onAddToCart }) {
+  const router = useRouter();
   const [added, setAdded] = useState(false);
   const [selectedQty, setSelectedQty] = useState(1);
   const [activeImage, setActiveImage] = useState("");
   const { lang, t } = useLanguage();
-  const { formatMoney, toggleWishlist, isInWishlist } = useStore();
+  const { formatMoney, toggleWishlist, isInWishlist, setIsCartOpen } = useStore();
 
   useEffect(() => {
     if (product) {
@@ -37,6 +39,14 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
       setAdded(false);
       onClose();
     }, 850);
+  };
+
+  const handleBuyNow = () => {
+    if (!product || isOutOfStock) return;
+    onAddToCart({ ...product, quantity: selectedQty });
+    setIsCartOpen?.(false);
+    onClose?.();
+    router.push("/checkout");
   };
 
   const discountPercent = product?.originalPrice
@@ -71,14 +81,14 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 16 }}
             transition={{ duration: 0.35, ease: LUXURY_EASE }}
-            className="relative bg-[#FAF9F6] border border-[#E6E2D8] rounded-3xl shadow-luxury-lg max-w-4xl w-full overflow-hidden z-10 flex flex-col md:flex-row max-h-[90vh]"
+            className="relative bg-[#FAF9F6] border border-[#E6E2D8] rounded-none shadow-luxury-lg max-w-4xl w-full overflow-hidden z-10 flex flex-col md:flex-row max-h-[90vh]"
           >
             {/* Close Button */}
             <motion.button
               whileHover={{ rotate: 90 }}
               whileTap={{ scale: 0.92 }}
               onClick={onClose}
-              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-white/95 hover:bg-[#0C0D10] hover:text-white text-[#0C0D10] flex items-center justify-center shadow-sm transition-colors border border-[#E6E2D8]"
+              className="absolute top-4 right-4 z-20 w-9 h-9 rounded-none bg-white/95 hover:bg-[#0C0D10] hover:text-white text-[#0C0D10] flex items-center justify-center shadow-sm transition-colors border border-[#E6E2D8]"
               aria-label="Close modal"
             >
               <X className="w-4 h-4" />
@@ -86,14 +96,14 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
 
             {/* Left Media Area */}
             <div className="md:w-1/2 relative min-h-[280px] bg-[#F3F1EC] overflow-hidden flex flex-col justify-between p-4">
-              <div className="relative flex-1 rounded-2xl overflow-hidden bg-white">
+              <div className="relative flex-1 rounded-none overflow-hidden bg-white border border-[#E6E2D8]">
                 <img
                   src={activeImage || product.image}
                   alt={product.name}
                   className="w-full h-full object-cover aspect-square"
                 />
                 {discountPercent > 0 && (
-                  <span className="absolute top-3 left-3 bg-brand-primary text-white font-bold text-[11px] tracking-wider uppercase px-2.5 py-1 rounded-full">
+                  <span className="absolute top-3 left-3 bg-brand-primary text-white font-bold text-[11px] tracking-wider uppercase px-2.5 py-1 rounded-none">
                     -{discountPercent}% {t("off")}
                   </span>
                 )}
@@ -105,7 +115,7 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                     <button
                       key={i}
                       onClick={() => setActiveImage(img)}
-                      className={`w-12 h-12 rounded-xl overflow-hidden border-2 transition-all ${
+                      className={`w-12 h-12 rounded-none overflow-hidden border-2 transition-all ${
                         (activeImage || product.image) === img
                           ? "border-brand-primary scale-105"
                           : "border-transparent opacity-65 hover:opacity-100"
@@ -206,24 +216,23 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                 </div>
               </div>
 
-              {/* Bottom Actions: Qty, Wishlist & Add to Cart */}
-              <div className="pt-5 border-t border-[#E6E2D8] flex items-center gap-2.5 mt-5">
-                <div className="flex items-center border border-[#E6E2D8] rounded-full bg-[#FAF9F6] px-1.5 py-1">
+              <div className="pt-5 border-t border-[#E7E8EB] flex flex-wrap items-center gap-2.5 mt-5">
+                <div className="flex items-center border border-[#E7E8EB] rounded-none bg-[#F7F7F7] px-1.5 py-1">
                   <button
                     onClick={() => setSelectedQty((prev) => Math.max(1, prev - 1))}
                     disabled={isOutOfStock}
-                    className="w-7 h-7 rounded-full text-[#0C0D10] hover:bg-white font-bold text-sm transition-colors disabled:opacity-40"
+                    className="w-7 h-7 rounded-none text-[#222222] hover:bg-white font-bold text-sm transition-colors disabled:opacity-40"
                     aria-label="Decrease quantity"
                   >
                     -
                   </button>
-                  <span className="px-2.5 text-[13px] font-bold text-[#0C0D10] min-w-[24px] text-center">
+                  <span className="px-2.5 text-[13px] font-bold text-[#222222] min-w-[24px] text-center">
                     {selectedQty}
                   </span>
                   <button
                     onClick={() => setSelectedQty((prev) => Math.min(Math.max(1, stockCount), prev + 1))}
                     disabled={isOutOfStock || selectedQty >= stockCount}
-                    className="w-7 h-7 rounded-full text-[#0C0D10] hover:bg-white font-bold text-sm transition-colors disabled:opacity-40"
+                    className="w-7 h-7 rounded-none text-[#222222] hover:bg-white font-bold text-sm transition-colors disabled:opacity-40"
                     aria-label="Increase quantity"
                   >
                     +
@@ -233,30 +242,30 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                 <motion.button
                   whileTap={{ scale: 0.92 }}
                   onClick={() => toggleWishlist(product)}
-                  className={`p-3 rounded-full border transition-colors ${
+                  className={`p-3 rounded-none border transition-colors ${
                     isFavorited
-                      ? "border-rose-200 bg-rose-50 text-rose-600"
-                      : "border-[#E6E2D8] bg-[#FAF9F6] text-[#0C0D10] hover:border-brand-primary"
+                      ? "border-[#fb5300] bg-[#fb5300]/10 text-[#fb5300]"
+                      : "border-[#E7E8EB] bg-[#F7F7F7] text-[#222222] hover:border-black"
                   }`}
                   aria-label="Toggle wishlist"
                 >
-                  <Heart className={`w-4 h-4 ${isFavorited ? "fill-rose-600" : ""}`} />
+                  <Heart className={`w-4 h-4 ${isFavorited ? "fill-[#fb5300]" : ""}`} />
                 </motion.button>
 
                 <motion.button
                   whileTap={isOutOfStock ? undefined : { scale: 0.97 }}
                   onClick={handleAdd}
                   disabled={isOutOfStock}
-                  className={`flex-1 py-3.5 px-5 rounded-full text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                  className={`flex-1 min-w-[120px] py-3 px-4 rounded-none text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 border transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                     isOutOfStock
-                      ? "bg-stone-300 text-stone-600"
+                      ? "bg-stone-300 border-stone-300 text-stone-600"
                       : added
-                      ? "bg-[#153E2F] text-white"
-                      : "bg-brand-primary hover:bg-brand-primary/90 text-white"
+                      ? "bg-black border-black text-white"
+                      : "bg-white border-black text-black hover:bg-black hover:text-white"
                   }`}
                 >
                   {isOutOfStock ? (
-                    <span>{lang === "bn" ? "স্টক শেষ (Out of Stock)" : "Out of Stock"}</span>
+                    <span>{lang === "bn" ? "স্টক শেষ" : "Sold Out"}</span>
                   ) : added ? (
                     <>
                       <Check className="w-4 h-4" />
@@ -264,11 +273,22 @@ export default function ProductQuickViewModal({ product, isOpen, onClose, onAddT
                     </>
                   ) : (
                     <>
-                      <ShoppingBag className="w-4 h-4" />
-                      <span>{t("addToCartTotal")} • {formatMoney(product.price * selectedQty)}</span>
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span>{lang === "bn" ? "কার্ট" : "Add to Cart"}</span>
                     </>
                   )}
                 </motion.button>
+
+                {!isOutOfStock && (
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    onClick={handleBuyNow}
+                    className="flex-1 min-w-[140px] py-3 px-4 rounded-none bg-[#fb5300] hover:bg-[#d64700] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-sm transition-colors"
+                  >
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>{lang === "bn" ? "এখনই অর্ডার" : "Buy Now"} • {formatMoney(product.price * selectedQty)}</span>
+                  </motion.button>
+                )}
               </div>
             </div>
           </motion.div>

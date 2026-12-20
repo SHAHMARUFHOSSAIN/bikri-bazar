@@ -370,7 +370,7 @@ export function LanguageProvider({ children }) {
   };
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, toggleLang, t, tText, mounted }}>
+    <LanguageContext.Provider value={{ lang, setLang, switchLang: setLang, toggleLang, t, tText, mounted }}>
       {children}
     </LanguageContext.Provider>
   );
@@ -382,6 +382,7 @@ export function useLanguage() {
     return {
       lang: "bn",
       setLang: () => {},
+      switchLang: () => {},
       toggleLang: () => {},
       t: (key) => translations.bn[key] || key,
       tText: (bn, en) => bn,

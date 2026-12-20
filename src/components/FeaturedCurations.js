@@ -1,121 +1,148 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Sparkles, Zap, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { ArrowRight, Flame, Clock } from "lucide-react";
 import ProductCard from "./ProductCard";
 import { useLanguage } from "../context/LanguageContext";
-import { RevealSection } from "./MotionPrimitives";
+import { initialProducts } from "../lib/data";
 
-export default function FeaturedCurations({ products, onAddToCart, onQuickView }) {
-  const { lang, t } = useLanguage();
-  const [timeLeft, setTimeLeft] = useState({
-    hours: 14,
-    minutes: 36,
-    seconds: 48
-  });
+export default function FeaturedCurations({
+  products: propProducts,
+  onAddToCart,
+  onQuickView,
+} = {}) {
+  const { lang } = useLanguage();
+  const [products, setProducts] = useState(
+    Array.isArray(propProducts) && propProducts.length > 0
+      ? propProducts
+      : initialProducts
+  );
+  const [activeTab, setActiveTab] = useState("trending");
+  const [timeLeft, setTimeLeft] = useState({ h: 5, m: 42, s: 18 });
+
+  useEffect(() => {
+    if (Array.isArray(propProducts) && propProducts.length > 0) {
+      setProducts(propProducts);
+    }
+  }, [propProducts]);
 
   useEffect(() => {
     const timer = setInterval(() => {
       setTimeLeft((prev) => {
-        if (prev.seconds > 0) {
-          return { ...prev, seconds: prev.seconds - 1 };
-        } else if (prev.minutes > 0) {
-          return { ...prev, minutes: prev.minutes - 1, seconds: 59 };
-        } else if (prev.hours > 0) {
-          return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        }
-        return prev;
+        if (prev.s > 0) return { ...prev, s: prev.s - 1 };
+        if (prev.m > 0) return { ...prev, m: prev.m - 1, s: 59 };
+        if (prev.h > 0) return { h: prev.h - 1, m: 59, s: 59 };
+        return { h: 11, m: 59, s: 59 };
       });
     }, 1000);
     return () => clearInterval(timer);
   }, []);
 
-  const dealProducts = products.filter((p) => p.isTrending || p.isBestSeller).slice(0, 4);
+  const trendingList = products.filter(
+    (p) => p.isTrending || p.isBestSeller || p.badge === "Flash Deal"
+  );
+  const newList = products.filter((p) => p.isNew);
+  const dealList = products.filter(
+    (p) => Number(p.originalPrice) > Number(p.price)
+  );
+
+  const displayed = (
+    activeTab === "new"
+      ? newList.length > 0
+        ? newList
+        : products
+      : activeTab === "deals"
+      ? dealList.length > 0
+        ? dealList
+        : products
+      : trendingList.length > 0
+      ? trendingList
+      : products
+  ).slice(0, 10);
+
+  const pad = (n) => String(n).padStart(2, "0");
 
   return (
-    <section className="w-full overflow-x-clip py-10 sm:py-16 bg-white border-y border-[#E6E2D8]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 min-w-0">
-        {/* Editorial Brand-Primary Drop Header */}
-        <RevealSection>
-          <div className="bg-brand-primary text-white rounded-3xl p-5 sm:p-9 shadow-premium-lg mb-6 sm:mb-9 flex flex-col lg:flex-row items-center justify-between gap-4 sm:gap-6 relative overflow-hidden transition-colors duration-300">
-            {/* Ambient gold glow */}
-            <div className="aurora-glow -top-24 -right-10 w-72 h-72 opacity-70" />
-            <div className="space-y-2 text-center lg:text-left relative z-10">
-              <div className="inline-flex items-center gap-2 text-brand-accentBright text-[11px] font-bold uppercase tracking-[0.22em]">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>{t("flashSaleTitle")}</span>
-              </div>
-              <h3 className="font-serif-luxury text-2xl sm:text-3xl lg:text-[2.4rem] font-semibold tracking-tight text-white">
-                {t("flashSaleSub")}
-              </h3>
-              <p className="text-[13px] sm:text-sm text-stone-300 font-normal max-w-xl">
-                {t("flashSaleNote")}
-              </p>
+    <section className="w-full bg-white py-10 sm:py-16 border-t border-[#f0f0f0]">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-8">
+        {/* Centered Miona Editorial Section Header */}
+        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10 space-y-2.5">
+          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#fb5300]">
+            <Flame className="w-3.5 h-3.5" />
+            <span>{lang === "bn" ? "সিজনাল হাইলাইটস" : "SEASONAL HIGHLIGHTS"}</span>
+          </div>
+
+          <h2 className="text-2xl sm:text-4xl font-bold text-black tracking-tight">
+            {lang === "bn" ? "আপনার জন্য নতুন কালেকশন" : "New For You"}
+          </h2>
+
+          {/* Minimal Flash Countdown & Filter Tabs Row */}
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-4 sm:gap-6">
+            <div className="inline-flex items-center border border-[#e7e8eb] bg-[#f7f7f7] rounded-none">
+              {[
+                { key: "trending", en: "Trending", bn: "ট্রেন্ডিং" },
+                { key: "new", en: "New Arrivals", bn: "নতুন পণ্য" },
+                { key: "deals", en: "Flash Deals", bn: "ফ্ল্যাশ ডিল" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setActiveTab(tab.key)}
+                  className={`px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-none transition-colors ${
+                    activeTab === tab.key
+                      ? "bg-black text-white"
+                      : "text-[#3f4045] hover:text-[#fb5300]"
+                  }`}
+                >
+                  {lang === "bn" ? tab.bn : tab.en}
+                </button>
+              ))}
             </div>
 
-            {/* Minimalist Tabular Countdown Clock */}
-            <div className="flex items-center gap-2.5 sm:gap-4 bg-white/5 backdrop-blur-md px-4 py-3 sm:px-5 sm:py-4 rounded-2xl border border-white/10 shrink-0 relative z-10">
-              <div className="text-center min-w-[38px] sm:min-w-[44px]">
-                <span className="block text-xl sm:text-3xl font-bold font-mono tabular-nums text-white">
-                  {String(timeLeft.hours).padStart(2, "0")}
+            {/* Sharp 0px Countdown */}
+            <div className="inline-flex items-center gap-2 text-xs font-bold text-[#222]">
+              <Clock className="w-3.5 h-3.5 text-[#fb5300]" />
+              <span className="uppercase tracking-wider text-[11px] text-[#6E6D68]">
+                {lang === "bn" ? "অফার শেষ:" : "Ends in:"}
+              </span>
+              <div className="flex items-center gap-1">
+                <span className="bg-black text-white px-2 py-1 text-[11px] font-bold rounded-none">
+                  {pad(timeLeft.h)}h
                 </span>
-                <span className="text-[9px] text-brand-accentBright font-semibold uppercase tracking-widest">{t("hours")}</span>
-              </div>
-              <span className="text-lg sm:text-xl font-light text-stone-400 mb-3">:</span>
-              <div className="text-center min-w-[38px] sm:min-w-[44px]">
-                <span className="block text-xl sm:text-3xl font-bold font-mono tabular-nums text-white">
-                  {String(timeLeft.minutes).padStart(2, "0")}
+                <span>:</span>
+                <span className="bg-black text-white px-2 py-1 text-[11px] font-bold rounded-none">
+                  {pad(timeLeft.m)}m
                 </span>
-                <span className="text-[9px] text-brand-accentBright font-semibold uppercase tracking-widest">{t("minutes")}</span>
-              </div>
-              <span className="text-lg sm:text-xl font-light text-stone-400 mb-3">:</span>
-              <div className="text-center min-w-[38px] sm:min-w-[44px]">
-                <span className="block text-xl sm:text-3xl font-bold font-mono tabular-nums text-brand-accentBright">
-                  {String(timeLeft.seconds).padStart(2, "0")}
+                <span>:</span>
+                <span className="bg-[#fb5300] text-white px-2 py-1 text-[11px] font-bold rounded-none">
+                  {pad(timeLeft.s)}s
                 </span>
-                <span className="text-[9px] text-brand-accentBright font-semibold uppercase tracking-widest">{t("seconds")}</span>
               </div>
             </div>
           </div>
-        </RevealSection>
+        </div>
 
-        {/* 4 Curated Deal Products Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-5">
-          {dealProducts.map((product) => (
-            <div key={product.id} className="relative flex flex-col">
-              <ProductCard
-                product={product}
-                onAddToCart={onAddToCart}
-                onQuickView={onQuickView}
-              />
-              {/* Subtle Stock Allocation Bar */}
-              <div className="mt-2.5 px-1">
-                <div className="flex justify-between text-[11px] font-medium text-[#6E6D68] mb-1">
-                  <span className="text-[#0C0D10] font-semibold flex items-center gap-1">
-                    <Zap className="w-3 h-3 text-brand-accent" />
-                    {t("sellingFast")}
-                  </span>
-                  <span>{t("stockText")} {product.stock}</span>
-                </div>
-                <div className="w-full bg-[#F3F1EC] h-1 rounded-full overflow-hidden">
-                  <div
-                    className="bg-brand-primary h-full rounded-full transition-colors"
-                    style={{ width: `${Math.min(100, Math.max(30, 100 - (product.stock || 20) * 1.4))}%` }}
-                  />
-                </div>
-              </div>
-            </div>
+        {/* Clean Responsive Grid (2 cols mobile, 3 tablet, 4-5 desktop) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-5">
+          {displayed.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              onAddToCart={onAddToCart}
+              onQuickView={onQuickView}
+            />
           ))}
         </div>
 
-        <div className="mt-10 text-center">
+        {/* Bottom Clean View All Link */}
+        <div className="text-center mt-8 sm:mt-10">
           <Link
             href="/products"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-brand-primary hover:text-brand-accent transition-colors group"
+            className="inline-flex items-center gap-2 border border-black bg-white text-black hover:bg-[#fb5300] hover:border-[#fb5300] hover:text-white px-8 py-3 text-xs font-bold uppercase tracking-[0.16em] rounded-none transition-colors"
           >
-            <span>{lang === "bn" ? "সব ডিল ও কালেকশন দেখুন" : "View All Limited Drops"}</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <span>{lang === "bn" ? "সব পণ্য দেখুন" : "View All Collection"}</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

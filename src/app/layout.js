@@ -29,7 +29,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="bg-[#FAF9F6] text-[#0C0D10] antialiased overflow-x-clip selection:bg-[#0C0D10] selection:text-[#FAF9F6]">
+      <body className="bg-white text-[#222222] antialiased overflow-x-clip selection:bg-[#fb5300] selection:text-white">
         <Providers>
           {children}
         </Providers>

@@ -1,346 +1,194 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Syne:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Jost:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #FAF9F6;
-  --bg-surface: #FFFFFF;
-  --bg-stone: #F3F1EC;
-  --ink-primary: #0C0D10;
-  --ink-muted: #6E6D68;
-  --border-hairline: #E6E2D8;
-  --accent-gold: #B58D3D;
+  --font-family-primary: 'Jost', 'Hind Siliguri', sans-serif;
+  --font-family-default: 'Jost', 'Hind Siliguri', sans-serif;
+  --bg-body: #ffffff;
+  --theme-color-default: #fb5300;
+  --theme-color-primary: #d64700;
+  --color-heading: #222222;
+  --color-body-text: #3f4045;
+  --color-border: #e7e8eb;
+  --color-surface: #f2f2f2;
+  --border-radius-product-image: 0px;
+
   --brand-primary: #0C0D10;
-  --brand-accent: #B58D3D;
-  --brand-accent-bright: #D4AF37;
+  --brand-accent: #FB5300;
+  --brand-accent-bright: #FB5300;
   --brand-primary-rgb: 12 13 16;
-  --brand-accent-rgb: 181 141 61;
-  --brand-accent-bright-rgb: 212 175 55;
+  --brand-accent-rgb: 251 83 0;
+  --brand-accent-bright-rgb: 251 83 0;
 }
 
 @layer base {
   html {
-    /* Gentle premium bump: softly scales all rem-based type & rhythm */
-    font-size: 16.5px;
     scroll-behavior: smooth;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    text-rendering: optimizeLegibility;
-    max-width: 100%;
-    overflow-x: clip;
+    font-family: 'Jost', 'Hind Siliguri', sans-serif;
+    background-color: #ffffff;
+    color: #222222;
+    overflow-x: hidden;
   }
 
   body {
-    color: var(--ink-primary);
-    background-color: var(--bg-canvas);
-    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
-    font-feature-settings: "ss01" on, "cv01" on;
-    letter-spacing: 0.005em;
-    max-width: 100%;
-    overflow-x: clip;
+    background-color: #ffffff;
+    color: #222222;
+    font-family: 'Jost', 'Hind Siliguri', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, h5 {
-    text-wrap: balance;
-  }
-
-  p {
-    text-wrap: pretty;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Jost', 'Hind Siliguri', sans-serif;
   }
 
   ::selection {
-    background: var(--brand-primary, #0C0D10);
-    color: #FAF9F6;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--brand-accent, #B58D3D);
-    outline-offset: 2px;
-    border-radius: 6px;
+    background-color: #fb5300;
+    color: #ffffff;
   }
 }
 
-/* Refined Luxury Scrollbar */
-::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
-}
-::-webkit-scrollbar-track {
-  background: #F3F1EC;
-}
-::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #CFC8B8, #B4AC9B);
-  border-radius: 9999px;
-  border: 1px solid #F3F1EC;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #B58D3D, #9a7530);
-}
-
-.font-editorial {
-  font-family: 'Syne', 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
-  letter-spacing: -0.025em;
-}
-
-.font-serif-luxury {
-  font-family: 'Cormorant Garamond', 'Hind Siliguri', serif;
-  letter-spacing: -0.015em;
-}
-
-/* Subtle glass utility */
-.glass-luxury {
-  background: rgba(250, 249, 246, 0.82);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-}
-
-.glass-obsidian {
-  background: rgba(12, 13, 16, 0.72);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-}
-
-/* Champagne-gold gradient text for premium accents */
-.text-gold-gradient {
-  background: linear-gradient(120deg, #9a7530 0%, #D4AF37 38%, #F1D98A 55%, #B58D3D 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Editorial hairline divider with gold center */
-.hairline-gold {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(181, 141, 61, 0.55), transparent);
-}
-
-/* Premium surface card */
+/* Miona / Coolmate Editorial Surface & Utility Classes (0px sharp geometry) */
 .premium-card {
-  background-color: #FFFFFF;
-  border: 1px solid var(--border-hairline);
-  box-shadow:
-    0 1px 2px rgba(12, 13, 16, 0.04),
-    0 16px 40px -22px rgba(12, 13, 16, 0.14);
+  background-color: #ffffff;
+  border: 1px solid #e7e8eb;
+  border-radius: 0px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
 }
 
-/* Elevated, tactile product/collection card */
+.premium-card:hover {
+  border-color: #222222;
+}
+
 .card-premium {
-  background: #ffffff;
-  border: 1px solid #ece6d9;
-  border-radius: 22px;
-  box-shadow:
-    0 1px 2px rgba(12, 13, 16, 0.045),
-    0 12px 28px -20px rgba(12, 13, 16, 0.22);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.5s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.4s ease;
-  will-change: transform;
+  position: relative;
+  background-color: #ffffff;
+  border: 1px solid #eaeaea;
+  border-radius: 0px;
+  transition: border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .card-premium:hover {
-  transform: translateY(-6px);
-  border-color: #dccfa9;
-  box-shadow:
-    0 2px 6px rgba(12, 13, 16, 0.05),
-    0 34px 64px -26px rgba(12, 13, 16, 0.32),
-    0 0 0 1px rgba(181, 141, 61, 0.14);
+  border-color: #222222;
 }
 
-/* Soft lift for editorial tiles (no heavy shadow) */
 .card-lift {
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.35s ease;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
+
 .card-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 24px 50px -28px rgba(12, 13, 16, 0.30);
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.12);
 }
 
-/* Luxury image frame backdrop */
 .img-frame {
-  background-image: linear-gradient(160deg, #f7f4ed 0%, #efe9dc 55%, #e8e1d1 100%);
+  position: relative;
+  overflow: hidden;
+  background-color: #f5f5f5;
+  border-radius: 0px;
 }
 
-/* Growing champagne underline used on card eyebrows */
 .gold-underline {
   position: relative;
 }
+
 .gold-underline::after {
   content: "";
   position: absolute;
   left: 0;
-  bottom: -4px;
+  bottom: -2px;
+  width: 0%;
   height: 1.5px;
-  width: 0;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, #d4af37, rgba(212, 175, 55, 0));
-  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: #fb5300;
+  transition: width 0.25s ease;
 }
-.group:hover .gold-underline::after {
+
+.gold-underline:hover::after {
   width: 100%;
 }
 
-/* Legible typography over photography without a full dark scrim */
-.hero-legible {
-  text-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 14px 40px rgba(0, 0, 0, 0.42);
-}
-.hero-legible-soft {
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-
-
-/* Gold top hairline that reveals on hover */
 .card-gold-top {
-  position: relative;
-}
-.card-gold-top::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  border-radius: 9999px;
-  background: linear-gradient(90deg, transparent, #D4AF37, transparent);
-  opacity: 0;
-  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-.group:hover .card-gold-top::before,
-.card-gold-top:hover::before {
-  opacity: 1;
+  border-top: 2px solid #000000;
 }
 
-/* Soft breathing shimmer sweep for primary buttons */
 .btn-sheen {
   position: relative;
   overflow: hidden;
-  isolation: isolate;
+  border-radius: 0px;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
+
 .btn-sheen::after {
   content: "";
   position: absolute;
   top: 0;
-  bottom: 0;
+  left: -130%;
   width: 45%;
-  left: 0;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
-  transform: translateX(-130%) skewX(-18deg);
-  pointer-events: none;
-}
-.btn-sheen:hover::after {
-  animation: sheen 1.05s ease-in-out;
-}
-@keyframes sheen {
-  0% { transform: translateX(-130%) skewX(-18deg); }
-  100% { transform: translateX(330%) skewX(-18deg); }
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.55s ease;
 }
 
-/* Premium form field */
+.btn-sheen:hover::after {
+  left: 140%;
+}
+
 .premium-input {
-  background: #FFFFFF;
-  border: 1px solid var(--border-hairline);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid #d9dadc;
+  border-radius: 0px;
+  padding: 0.7rem 0.9rem;
+  font-size: 0.875rem;
+  color: #222222;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.premium-input::placeholder {
-  color: #9b988f;
-}
+
 .premium-input:focus {
   outline: none;
-  border-color: var(--brand-primary, #0C0D10);
-  box-shadow: 0 0 0 4px rgba(181, 141, 61, 0.14);
+  border-color: #000000;
+  box-shadow: 0 0 0 1px #000000;
 }
 
-/* Ambient gold aurora glow layer */
-@keyframes aurora {
-  0%, 100% { transform: translate3d(-6%, -3%, 0) scale(1); }
-  50% { transform: translate3d(6%, 4%, 0) scale(1.12); }
-}
 .aurora-glow {
-  position: absolute;
-  border-radius: 9999px;
-  filter: blur(80px);
-  background: radial-gradient(closest-side, rgba(212, 175, 55, 0.32), transparent 72%);
-  animation: aurora 16s ease-in-out infinite;
-  pointer-events: none;
+  background: radial-gradient(ellipse at top right, rgba(251, 83, 0, 0.08), transparent 60%);
 }
 
-/* Hide scrollbar for category tabs */
-.scrollbar-none::-webkit-scrollbar,
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-none,
-.no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+/* Marquee animation fallback */
+@keyframes mionaMarquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
 }
 
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
-  }
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: mionaMarquee 28s linear infinite;
 }
 
-@media print {
-  header, footer, nav, .no-print {
-    display: none !important;
-  }
+.animate-marquee-slow:hover {
+  animation-play-state: paused;
+}
 
-  /* When the admin invoice is open, print ONLY the invoice sheet */
-  body:has(#invoice-print-area) {
-    background: #fff !important;
-  }
-  body:has(#invoice-print-area) * {
-    visibility: hidden !important;
-  }
-  body:has(#invoice-print-area) #invoice-print-area,
-  body:has(#invoice-print-area) #invoice-print-area * {
-    visibility: visible !important;
-  }
-  body:has(#invoice-print-area) #invoice-print-area {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    overflow: visible !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-  body:has(#invoice-print-area) .invoice-overlay {
-    position: static !important;
-    display: block !important;
-    overflow: visible !important;
-    padding: 0 !important;
-    background: transparent !important;
-    backdrop-filter: none !important;
-  }
-  .invoice-sheet {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
-  .invoice-sheet tr,
-  .invoice-sheet td,
-  .invoice-sheet th {
-    break-inside: avoid;
-  }
+/* Minimal Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
 
-  @page {
-    size: A4;
-    margin: 10mm;
-  }
+::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c8c8c8;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #222222;
 }

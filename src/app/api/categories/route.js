@@ -86,6 +86,8 @@ export async function PATCH(req) {
         parentId: body.parentId !== undefined ? body.parentId || null : undefined,
         image: body.image !== undefined ? body.image : undefined,
         icon: body.icon !== undefined ? sanitizeText(body.icon, 50) : undefined,
+        color: body.color !== undefined ? sanitizeText(body.color, 80) : undefined,
+        countLabel: (body.countLabel !== undefined || body.count !== undefined) ? sanitizeText(body.countLabel ?? body.count, 80) : undefined,
         sortOrder: body.sortOrder !== undefined ? Number(body.sortOrder) : undefined,
         seoTitle: body.seoTitle !== undefined ? sanitizeText(body.seoTitle, 160) : undefined,
         metaDescription: body.metaDescription !== undefined ? sanitizeText(body.metaDescription, 320) : undefined,

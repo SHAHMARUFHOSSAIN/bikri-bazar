@@ -3,36 +3,33 @@
 import { useStore } from "../context/StoreContext";
 import { useLanguage } from "../context/LanguageContext";
 import ProductCard from "./ProductCard";
-import { ArrowRight } from "lucide-react";
-import Link from "next/link";
-import { LuxurySectionHeader } from "./MotionPrimitives";
 
-export default function RecentlyViewedSection() {
+export default function RecentlyViewedSection({ onAddToCart, onQuickView } = {}) {
   const { recentlyViewed } = useStore();
   const { lang } = useLanguage();
 
-  if (!recentlyViewed || recentlyViewed.length === 0) return null;
+  if (!Array.isArray(recentlyViewed) || recentlyViewed.length === 0) return null;
 
   return (
-    <section className="w-full overflow-x-clip py-12 sm:py-16 bg-[#FAF9F6] border-t border-[#E6E2D8]">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 space-y-6 sm:space-y-8 min-w-0">
-        <LuxurySectionHeader
-          eyebrow={lang === "bn" ? "আপনার ব্রাউজিং ইতিহাস" : "YOUR BROWSING HISTORY"}
-          title={lang === "bn" ? "সম্প্রতি দেখা পণ্যসমূহ" : "Recently Viewed Pieces"}
-          rightElement={
-            <Link
-              href="/products"
-              className="text-[13px] font-semibold text-brand-primary hover:text-brand-accent flex items-center gap-1 group transition-colors"
-            >
-              <span>{lang === "bn" ? "আরও পণ্য খুঁজুন" : "Browse Collection"}</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          }
-        />
+    <section className="w-full bg-white py-10 sm:py-14 border-t border-[#e7e8eb]">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 space-y-6">
+        <div className="flex items-center justify-between border-b border-[#e7e8eb] pb-3">
+          <h3 className="text-lg sm:text-2xl font-bold text-[#222222] tracking-tight">
+            {lang === "bn" ? "সম্প্রতি দেখা পণ্য" : "Recently Viewed"}
+          </h3>
+          <span className="text-xs font-semibold uppercase tracking-wider text-[#6E6D68]">
+            {recentlyViewed.length} {lang === "bn" ? "টি আইটেম" : "Items"}
+          </span>
+        </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-          {recentlyViewed.slice(0, 6).map((product) => (
-            <ProductCard key={product.id} product={product} />
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-5">
+          {recentlyViewed.slice(0, 5).map((item) => (
+            <ProductCard
+              key={item.id}
+              product={item}
+              onAddToCart={onAddToCart}
+              onQuickView={onQuickView}
+            />
           ))}
         </div>
       </div>

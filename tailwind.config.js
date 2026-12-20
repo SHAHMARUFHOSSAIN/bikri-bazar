@@ -37,12 +37,21 @@ module.exports = {
           honey: "#F59E0B",
           border: "#E4DCCF",
           surface: "#FFFFFF",
+        },
+        miona: {
+          orange: "#FB5300",
+          orangeDark: "#D64700",
+          ink: "#000000",
+          heading: "#222222",
+          body: "#3F4045",
+          surface: "#F2F2F2",
+          border: "#E7E8EB",
         }
       },
       fontFamily: {
-        editorial: ["'Cormorant Garamond'", "'Syne'", "'Hind Siliguri'", "serif"],
-        display: ["'Syne'", "'Plus Jakarta Sans'", "'Hind Siliguri'", "sans-serif"],
-        sans: ["'Plus Jakarta Sans'", "'Hind Siliguri'", "'Inter'", "sans-serif"],
+        editorial: ["'Jost'", "'Hind Siliguri'", "sans-serif"],
+        display: ["'Jost'", "'Hind Siliguri'", "sans-serif"],
+        sans: ["'Jost'", "'Hind Siliguri'", "'Inter'", "sans-serif"],
       },
       letterSpacing: {
         'luxury': '0.02em',

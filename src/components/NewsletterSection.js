@@ -1,124 +1,95 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { ArrowRight, Tag } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
-import { Mail, CheckCircle2, Copy, ArrowRight, ShieldCheck } from "lucide-react";
-import { RevealSection } from "./MotionPrimitives";
+import { useCMS } from "../context/CMSContext";
+import { initialProducts } from "../lib/data";
 
 export default function NewsletterSection() {
-  const [email, setEmail] = useState("");
-  const [isSubscribed, setIsSubscribed] = useState(false);
-  const [copied, setCopied] = useState(false);
   const { lang } = useLanguage();
+  const { siteSettings } = useCMS();
+  const [galleryProducts, setGalleryProducts] = useState(initialProducts.slice(0, 5));
 
-  const handleSubscribe = async (e) => {
-    e.preventDefault();
-    if (!email.trim() || !email.includes("@")) return;
-    try {
-      await fetch("/api/marketing", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "subscribe", email }),
-      });
-    } catch {}
-    setIsSubscribed(true);
-  };
+  useEffect(() => {
+    fetch("/api/products")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.products) && d.products.length > 0) {
+          setGalleryProducts(d.products.slice(0, 5));
+        }
+      })
+      .catch(() => {});
+  }, []);
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText("BIKRI10");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  const coupon = siteSettings?.couponCode || "BIKRI10";
+  const discount = siteSettings?.couponDiscount || 10;
 
   return (
-    <section className="w-full overflow-x-clip py-12 sm:py-20 bg-brand-primary text-white relative transition-colors duration-300">
-      {/* Subtle Brand Accent Glow */}
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[520px] h-[260px] rounded-full bg-brand-accentBright/15 blur-3xl pointer-events-none" />
-
-      <RevealSection className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10 space-y-6">
-        <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-brand-accentBright">
-          <span className="w-6 h-[1px] bg-brand-accentBright" />
-          <span>{lang === "bn" ? "এক্সক্লুসিভ ক্লাব" : "PRIVATE CLIENT DISPATCH"}</span>
-          <span className="w-6 h-[1px] bg-brand-accentBright" />
-        </span>
-
-        <h2 className="font-serif-luxury text-[2rem] sm:text-5xl font-semibold text-white tracking-tight leading-[1.1]">
-          {lang === "bn"
-            ? "নতুন কালেকশন ও বিশেষ অফারের আপডেট পান সবার আগে"
-            : "Unlock Private Access to Seasonal Releases"}
-        </h2>
-
-        <p className="text-sm sm:text-[15px] text-stone-300 max-w-lg mx-auto font-normal leading-relaxed">
-          {lang === "bn"
-            ? "আমাদের ফ্রি নিউজলেটারে যোগ দিন এবং আপনার পরবর্তী অর্ডারে পেয়ে যান ফ্ল্যাট ১০% ডিসকাউন্ট ভাউচার।"
-            : "Subscribe to receive curated product drops, seasonal lookbooks, and an instant 10% welcome privilege."}
-        </p>
-
-        {!isSubscribed ? (
-          <form
-            onSubmit={handleSubscribe}
-            className="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md mx-auto pt-2"
-          >
-            <div className="relative w-full">
-              <input
-                type="email"
-                required
-                placeholder={lang === "bn" ? "আপনার ইমেইল লিখুন..." : "Enter your email address..."}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-5 pr-11 py-3.5 rounded-full bg-white/10 border border-white/20 text-white placeholder-stone-400 text-sm focus:outline-none focus:border-brand-accentBright focus:bg-white/15 transition-colors"
-              />
-              <Mail className="absolute right-4 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
-            </div>
-
-            <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.97 }}
-              type="submit"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white hover:bg-[#FAF9F6] text-brand-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0 transition-all shadow-md"
-            >
-              <span>{lang === "bn" ? "সাবস্ক্রাইব" : "Join"}</span>
-              <ArrowRight className="w-4 h-4 text-brand-accent" />
-            </motion.button>
-          </form>
-        ) : (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="p-5 rounded-2xl bg-white/10 border border-brand-accentBright/40 text-white max-w-md mx-auto space-y-2.5"
-          >
-            <div className="flex items-center justify-center gap-2 font-semibold text-sm">
-              <CheckCircle2 className="w-5 h-5 text-brand-accentBright" />
-              <span>{lang === "bn" ? "ধন্যবাদ! আপনি সফলভাবে যুক্ত হয়েছেন।" : "Welcome to Bikri Bazar Privé"}</span>
-            </div>
-            <p className="text-xs text-stone-300">
-              {lang === "bn" ? "আপনার ১০% ছাড়ের স্পেশাল কুপন কোড:" : "Your 10% welcome privilege code:"}
-            </p>
-            <div className="flex items-center justify-center gap-2 pt-1">
-              <span className="font-mono text-base font-bold text-brand-accentBright bg-black/40 px-3.5 py-1.5 rounded-full border border-brand-accentBright/40">
-                BIKRI10
-              </span>
-              <button
-                onClick={handleCopyCode}
-                className="px-3.5 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs flex items-center gap-1.5 font-semibold transition-colors"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span>{copied ? (lang === "bn" ? "কপি হয়েছে!" : "Copied!") : (lang === "bn" ? "কপি" : "Copy")}</span>
-              </button>
-            </div>
-          </motion.div>
-        )}
-
-        <div className="flex items-center justify-center gap-5 text-[11px] text-stone-300 pt-2">
-          <span className="flex items-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-brand-accentBright" />
-            <span>{lang === "bn" ? "জিরো স্প্যাম নিশ্চয়তা" : "Zero Spam Promise"}</span>
-          </span>
-          <span>•</span>
-          <span>{lang === "bn" ? "যেকোনো সময় আনসাবস্ক্রাইবযোগ্য" : "Unsubscribe Anytime"}</span>
+    <section className="w-full bg-white border-t border-[#e7e8eb]">
+      {/* Miona "@ Insta Gallery" Visual 5-Tile Showcase */}
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-8 py-12 sm:py-16 space-y-8">
+        <div className="text-center space-y-1.5">
+          <h2 className="text-2xl sm:text-3xl font-bold text-black tracking-tight">
+            {lang === "bn" ? "@ গ্যালারি ও স্টাইল" : "@ Style Gallery"}
+          </h2>
+          <p className="text-xs sm:text-sm text-[#3f4045]">
+            {lang === "bn"
+              ? `আমাদের সাথে শেয়ার করুন #bikribazar • কুপন কোডে ${discount}% ছাড়: ${coupon}`
+              : `Follow & shop our latest highlights • Use code ${coupon} for ${discount}% OFF`}
+          </p>
         </div>
-      </RevealSection>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+          {galleryProducts.map((item) => (
+            <Link
+              key={item.id}
+              href={`/products/${item.id}`}
+              className="group relative aspect-square bg-[#f2f2f2] overflow-hidden rounded-none block"
+            >
+              <img
+                src={item.image || "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80"}
+                alt={item.name}
+                onError={(e) => {
+                  const fb = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80";
+                  if (e.currentTarget.src !== fb) e.currentTarget.src = fb;
+                }}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                loading="lazy"
+              />
+              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/35 transition-colors flex items-end p-3 opacity-0 group-hover:opacity-100">
+                <span className="text-white text-xs font-bold uppercase tracking-wider line-clamp-1">
+                  {lang === "bn" ? item.bengaliName || item.name : item.name}
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Clean High-Contrast Coupon Callout Bar */}
+        <div className="bg-black text-white p-6 sm:p-10 rounded-none flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2 max-w-xl">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#fb5300]">
+              <Tag className="w-3.5 h-3.5" />
+              <span>{lang === "bn" ? "স্পেশাল ডিসকাউন্ট অফার" : "EXCLUSIVE WELCOME OFFER"}</span>
+            </div>
+            <h3 className="text-xl sm:text-3xl font-bold tracking-tight text-white">
+              {lang === "bn"
+                ? `চেকআউটে "${coupon}" কোড ব্যবহারে পান ${discount}% ইনস্ট্যান্ট ডিসকাউন্ট!`
+                : `Get ${discount}% Instant Discount With Code "${coupon}"`}
+            </h3>
+          </div>
+
+          <Link
+            href="/checkout"
+            className="bg-[#fb5300] hover:bg-white hover:text-black text-white px-7 py-3.5 text-xs sm:text-sm font-bold uppercase tracking-[0.15em] rounded-none transition-colors inline-flex items-center gap-2 shrink-0"
+          >
+            <span>{lang === "bn" ? "অর্ডার করুন এখনই" : "Claim & Checkout"}</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }

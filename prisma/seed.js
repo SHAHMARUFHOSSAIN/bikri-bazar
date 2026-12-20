@@ -110,13 +110,13 @@ const ROLES_CONFIG = [
 ];
 
 const CATEGORIES_SEED = [
-  { name: "Electronics & Gadgets", nameBn: "ইলেকট্রনিক্স ও গ্যাজেট", slug: "electronics-gadgets", icon: "Smartphone", color: "from-blue-600 to-cyan-500", countLabel: "৫০+ আইটেম", sortOrder: 1 },
-  { name: "Men's Fashion", nameBn: "পুরুষদের ফ্যাশন", slug: "mens-fashion", icon: "Shirt", color: "from-amber-600 to-orange-500", countLabel: "১০০+ কালেকশন", sortOrder: 2 },
-  { name: "Women's Fashion", nameBn: "মহিলাদের ফ্যাশন", slug: "womens-fashion", icon: "Sparkles", color: "from-pink-600 to-rose-400", countLabel: "১৫০+ ট্রেন্ডি ড্রেস", sortOrder: 3 },
-  { name: "Grocery & Organic", nameBn: "মুদি ও অর্গানিক খাদ্য", slug: "grocery-organic", icon: "Apple", color: "from-emerald-600 to-green-500", countLabel: "১০০% খাঁটি পণ্য", sortOrder: 4 },
-  { name: "Home & Kitchen", nameBn: "গৃহস্থালি ও রান্নাঘর", slug: "home-kitchen", icon: "Coffee", color: "from-indigo-600 to-blue-400", countLabel: "প্রয়োজনীয় অ্যাপ্লায়েন্স", sortOrder: 5 },
-  { name: "Health & Beauty", nameBn: "স্বাস্থ্য ও রূপচর্চা", slug: "health-beauty", icon: "Heart", color: "from-purple-600 to-pink-500", countLabel: "স্কিন ও হেয়ার কেয়ার", sortOrder: 6 },
-  { name: "Baby & Kids", nameBn: "শিশুদের খেলনা ও কেয়ার", slug: "baby-kids", icon: "Smile", color: "from-yellow-500 to-orange-400", countLabel: "বেবি সেফ সামগ্রী", sortOrder: 7 },
+  { name: "Electronics & Gadgets", nameBn: "ইলেকট্রনিক্স ও গ্যাজেট", slug: "electronics-gadgets", image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=700&q=80", icon: "Smartphone", color: "from-blue-600 to-cyan-500", countLabel: "৫০+ আইটেম", sortOrder: 1 },
+  { name: "Men's Fashion", nameBn: "পুরুষদের ফ্যাশন", slug: "mens-fashion", image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=80", icon: "Shirt", color: "from-amber-600 to-orange-500", countLabel: "১০০+ কালেকশন", sortOrder: 2 },
+  { name: "Women's Fashion", nameBn: "মহিলাদের ফ্যাশন", slug: "womens-fashion", image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80", icon: "Sparkles", color: "from-pink-600 to-rose-400", countLabel: "১৫০+ ট্রেন্ডি ড্রেস", sortOrder: 3 },
+  { name: "Grocery & Organic", nameBn: "মুদি ও অর্গানিক খাদ্য", slug: "grocery-organic", image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80", icon: "Apple", color: "from-emerald-600 to-green-500", countLabel: "১০০% খাঁটি পণ্য", sortOrder: 4 },
+  { name: "Home & Kitchen", nameBn: "গৃহস্থালি ও রান্নাঘর", slug: "home-kitchen", image: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=700&q=80", icon: "Coffee", color: "from-indigo-600 to-blue-400", countLabel: "প্রয়োজনীয় অ্যাপ্লায়েন্স", sortOrder: 5 },
+  { name: "Health & Beauty", nameBn: "স্বাস্থ্য ও রূপচর্চা", slug: "health-beauty", image: "https://images.unsplash.com/photo-1608248597359-2d1f95304192?auto=format&fit=crop&w=700&q=80", icon: "Heart", color: "from-purple-600 to-pink-500", countLabel: "স্কিন ও হেয়ার কেয়ার", sortOrder: 6 },
+  { name: "Baby & Kids", nameBn: "শিশুদের খেলনা ও কেয়ার", slug: "baby-kids", image: "https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=700&q=80", icon: "Smile", color: "from-yellow-500 to-orange-400", countLabel: "বেবি সেফ সামগ্রী", sortOrder: 7 },
 ];
 
 const BRANDS_SEED = [
@@ -270,8 +270,8 @@ const PRODUCTS_SEED = [
     categoryName: "Grocery & Organic", brandName: null,
     price: 480, originalPrice: 550, costPrice: 320, stock: 50, unit: "1 kg", weightGrams: 1050,
     rating: 5.0, reviewsCount: 154, badge: "Winter Premium", isFeatured: false, isTrending: true, isBestSeller: true, isNew: false, origin: "Monirampur, Jashore",
-    image: "https://upload.wikimedia.org/wikipedia/commons/d/de/Jaggery_in_Bangladesh.jpg",
-    secondaryImage: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=800&q=80",
+    image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=800&q=80",
+    secondaryImage: "https://images.unsplash.com/photo-1587049352846-4a222e784d38?auto=format&fit=crop&w=800&q=80",
     description: "যশোরের ভোরের কাঁচা খেজুর রস থেকে মাটির চুলায় তৈরি শতভাগ খাঁটি নলেন পাটালি গুড়।",
     specifications: { purity: "১০০% চিনি ও হাইড্রোজ মুক্ত", aroma: "প্রাকৃতিক নলেন সুবাস" },
   },

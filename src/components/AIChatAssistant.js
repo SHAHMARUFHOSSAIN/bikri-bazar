@@ -228,7 +228,7 @@ export default function AIChatAssistant() {
                   <Bot className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="font-editorial text-sm font-bold flex items-center gap-1.5">
+                  <h4 className="font-editorial text-sm font-bold text-white flex items-center gap-1.5">
                     <span>BIKRI BAZAR CONCIERGE</span>
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                   </h4>
@@ -313,7 +313,7 @@ export default function AIChatAssistant() {
                           return (
                             <div
                               key={pm.id}
-                              className="rounded-2xl border border-[#E6E2D8] bg-[#FAF9F6] overflow-hidden text-xs"
+                              className="rounded-none border border-[#E6E2D8] bg-[#FAF9F6] overflow-hidden text-xs"
                             >
                               {directVid ? (
                                 <video
@@ -340,7 +340,7 @@ export default function AIChatAssistant() {
                                     <a
                                       key={gIdx}
                                       href={`/products/${pm.id}`}
-                                      className="w-12 h-12 rounded-lg overflow-hidden border border-[#E6E2D8] shrink-0 bg-white"
+                                      className="w-12 h-12 rounded-none overflow-hidden border border-[#E6E2D8] shrink-0 bg-white"
                                     >
                                       <img src={imgUrl} alt={`${pm.name} ${gIdx + 1}`} className="w-full h-full object-cover" />
                                     </a>

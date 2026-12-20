@@ -309,7 +309,7 @@ export const initialProducts = [
     stock: 50,
     origin: "Monirampur, Jashore",
     inStock: true,
-    image: "https://upload.wikimedia.org/wikipedia/commons/d/de/Jaggery_in_Bangladesh.jpg",
+    image: "https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?auto=format&fit=crop&w=800&q=80",
     description: "যশোরের অভিজ্ঞ গাছিদের সংগৃহীত ভোরের প্রথম কাঁচা খেজুর রস থেকে মাটির চুলায় কাঠের আঁচে জ্বাল দিয়ে তৈরি শতভাগ খাঁটি দানাদার নলেন গুড়। চিনি ও হাইড্রোজ সম্পূর্ণ মুক্ত।",
     specifications: {
       purity: "১০০% চিনি ও কেমিক্যালমুক্ত",
@@ -523,6 +523,7 @@ export const categoryMeta = [
   {
     id: "Electronics & Gadgets",
     nameBn: "ইলেকট্রনিক্স ও গ্যাজেট",
+    image: "https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=700&q=80",
     icon: "Smartphone",
     color: "from-blue-600 to-cyan-500",
     count: "৫০+ আইটেম"
@@ -530,6 +531,7 @@ export const categoryMeta = [
   {
     id: "Men's Fashion",
     nameBn: "পুরুষদের ফ্যাশন",
+    image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=80",
     icon: "Shirt",
     color: "from-amber-600 to-orange-500",
     count: "১০০+ কালেকশন"
@@ -537,6 +539,7 @@ export const categoryMeta = [
   {
     id: "Women's Fashion",
     nameBn: "মহিলাদের ফ্যাশন",
+    image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=700&q=80",
     icon: "Sparkles",
     color: "from-pink-600 to-rose-400",
     count: "১৫০+ ট্রেন্ডি ড্রেস"
@@ -544,6 +547,7 @@ export const categoryMeta = [
   {
     id: "Grocery & Organic",
     nameBn: "মুদি ও অর্গানিক খাদ্য",
+    image: "https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=700&q=80",
     icon: "Apple",
     color: "from-emerald-600 to-green-500",
     count: "১০০% খাঁটি পণ্য"
@@ -551,6 +555,7 @@ export const categoryMeta = [
   {
     id: "Home & Kitchen",
     nameBn: "গৃহস্থালি ও রান্নাঘর",
+    image: "https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=700&q=80",
     icon: "Coffee",
     color: "from-indigo-600 to-blue-400",
     count: "প্রয়োজনীয় অ্যাপ্লায়েন্স"
@@ -558,6 +563,7 @@ export const categoryMeta = [
   {
     id: "Health & Beauty",
     nameBn: "স্বাস্থ্য ও রূপচর্চা",
+    image: "https://images.unsplash.com/photo-1608248597359-2d1f95304192?auto=format&fit=crop&w=700&q=80",
     icon: "Heart",
     color: "from-purple-600 to-pink-500",
     count: "স্কিন ও হেয়ার কেয়ার"
@@ -565,6 +571,7 @@ export const categoryMeta = [
   {
     id: "Baby & Kids",
     nameBn: "শিশুদের খেলনা ও কেয়ার",
+    image: "https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=700&q=80",
     icon: "Smile",
     color: "from-yellow-500 to-orange-400",
     count: "বেবি সেফ সামগ্রী"

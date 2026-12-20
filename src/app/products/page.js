@@ -168,41 +168,41 @@ function ProductsCatalogContent() {
   ];
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#FAF9F6] text-[#0C0D10] flex flex-col justify-between pb-20 sm:pb-0">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white text-[#222222] flex flex-col justify-between pb-20 sm:pb-0">
       <Navbar />
 
-      <main className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 w-full min-w-0 space-y-6">
+      <main className="max-w-[1440px] mx-auto px-3 sm:px-8 py-6 sm:py-10 flex-1 w-full min-w-0 space-y-6">
         {/* Breadcrumb & Header */}
         <RevealSection y={14} className="space-y-4">
           <LuxuryBreadcrumb items={breadcrumbItems} />
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#e7e8eb] pb-5">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-accent block mb-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#fb5300] block mb-1.5">
                 {lang === "bn" ? "সম্পূর্ণ ক্যাটালগ" : "CURATED ARCHIVE"}
               </span>
-              <h1 className="font-serif-luxury text-[2.1rem] sm:text-5xl font-semibold text-[#0C0D10] tracking-tight">
+              <h1 className="text-[2rem] sm:text-5xl font-bold text-black tracking-tight">
                 {lang === "bn" ? "বিক্রি বাজার ক্যাটালগ ও ফিল্টার" : "The Collection"}
               </h1>
-              <p className="text-sm text-[#6E6D68] mt-1.5">
+              <p className="text-sm text-[#3f4045] mt-1.5">
                 {lang === "bn" ? `মোট ${filtered.length} টি পণ্য প্রদর্শিত হচ্ছে` : `Displaying ${filtered.length} curated pieces`}
               </p>
             </div>
 
             {/* Quick Search */}
             <div className="relative w-full md:w-80">
-              <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-[#6E6D68]" />
+              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68]" />
               <input
                 type="text"
                 placeholder={lang === "bn" ? "ক্যাটালগে নাম দিয়ে খুঁজুন..." : "Search in collection..."}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="premium-input w-full pl-11 pr-9 py-3 rounded-full text-sm font-medium"
+                className="premium-input w-full pl-10 pr-9 py-2.5 rounded-none text-sm font-medium"
               />
               {searchQuery && (
                 <button
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#6E6D68] hover:text-brand-primary"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6E6D68] hover:text-black"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -212,7 +212,7 @@ function ProductsCatalogContent() {
         </RevealSection>
 
         {/* Filter Controls Card */}
-        <div className="bg-white p-4 sm:p-5 rounded-3xl border border-[#E6E2D8] space-y-4 shadow-2xs">
+        <div className="bg-[#f7f7f7] p-4 sm:p-5 rounded-none border border-[#e7e8eb] space-y-4">
           {/* Categories Horizontal Animated Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none no-scrollbar">
             {(categoriesList || categories).map((cat) => {
@@ -339,7 +339,7 @@ function ProductsCatalogContent() {
 
         {/* Product Grid or List */}
         {filtered.length === 0 ? (
-          <div className="text-center py-20 bg-white rounded-3xl border border-[#E6E2D8] p-8 space-y-4">
+          <div className="text-center py-20 bg-white rounded-none border border-[#E6E2D8] p-8 space-y-4">
             <ShoppingBag className="w-12 h-12 text-[#C4BFB4] mx-auto stroke-1" />
             <h3 className="font-editorial text-lg font-bold text-[#0C0D10]">
               {t("noProductsFound")}
@@ -349,7 +349,7 @@ function ProductsCatalogContent() {
             </p>
             <button
               onClick={handleResetFilters}
-              className="px-6 py-3 rounded-full bg-brand-primary text-white text-sm font-semibold hover:bg-brand-primary/90 transition-all"
+              className="px-6 py-3 rounded-none bg-brand-primary text-white text-xs font-bold uppercase tracking-[0.12em] hover:bg-[#0C0D10] transition-all"
             >
               {t("resetFilters")}
             </button>
@@ -376,21 +376,28 @@ function ProductsCatalogContent() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   key={product.id}
-                  className="bg-white rounded-3xl p-4 sm:p-5 border border-[#E6E2D8] hover:border-brand-primary/40 hover:shadow-premium transition-all flex flex-col sm:flex-row items-center gap-5 group"
+                  className="bg-white rounded-none p-4 sm:p-5 border border-[#E6E2D8] hover:border-[#0C0D10] hover:shadow-premium transition-all flex flex-col sm:flex-row items-center gap-5 group"
                 >
                   <Link
                     href={`/products/${product.id}`}
-                    className="w-32 h-36 rounded-2xl overflow-hidden bg-[#F3F1EC] shrink-0 relative"
+                    className="w-32 h-36 rounded-none overflow-hidden bg-[#F2F2F2] border border-[#E7E8EB] shrink-0 relative"
                   >
                     <img
                       src={product.image}
                       alt={product.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='500' viewBox='0 0 400 500'%3E%3Crect width='400' height='500' fill='%23f2f2f2'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='middle' text-anchor='middle' fill='%23999' font-family='sans-serif' font-size='14'%3EBikri Bazar%3C/text%3E%3C/svg%3E";
+                      }}
                       className="w-full h-full object-cover group-hover:opacity-0 transition-opacity duration-500"
                     />
                     {secImg && (
                       <img
                         src={secImg}
                         alt=""
+                        onError={(e) => {
+                          e.currentTarget.style.display = "none";
+                        }}
                         className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500"
                       />
                     )}

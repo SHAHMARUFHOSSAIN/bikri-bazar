@@ -64,14 +64,14 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-[#FAF9F6] text-[#0C0D10] pb-20 sm:pb-0">
-      {/* Sticky Glassmorphic Navbar with Mega Menu & Search Overlay */}
+    <main className="min-h-screen w-full max-w-full overflow-x-clip flex flex-col bg-white text-[#222222] pb-20 sm:pb-0">
+      {/* Sticky Miona Editorial Header */}
       <Navbar />
 
       {/* Editorial Hero Showcase */}
       <HeroSection products={products} />
 
-      {/* Minimalist Obsidian Ticker */}
+      {/* Minimalist Carbon Ink Ticker */}
       <MarqueeBanner />
 
       {/* Limited Flash Collection with Tabular Countdown */}
@@ -84,7 +84,7 @@ export default function Home() {
       {/* Official Partner Brands */}
       <TopBrandsSection />
 
-      {/* Multi-Category Product Catalog with Live Search & Animated Filters */}
+      {/* Multi-Category Product Catalog with Live Search & Filters */}
       <ProductCatalog
         products={products}
         categories={categoriesList || categories}
@@ -92,8 +92,8 @@ export default function Home() {
         onQuickView={(p) => setQuickViewProduct(p)}
       />
 
-      {/* Editorial Brand Storytelling & Craftsmanship */}
-      <BrandStorySection />
+      {/* Shop The Look Interactive Lookbook */}
+      <BrandStorySection products={products} />
 
       {/* Trust & Guarantees Pillars */}
       <WhyChooseUs />

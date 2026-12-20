@@ -293,7 +293,7 @@ export default function ProductDetailPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#0C0D10] flex flex-col justify-between pb-24 lg:pb-0">
+    <div className="min-h-screen bg-white text-[#222222] flex flex-col justify-between pb-24 lg:pb-0">
       <Navbar />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 w-full space-y-12">
@@ -317,7 +317,7 @@ export default function ProductDetailPage() {
               onClick={() => {
                 if (!showVideo) setIsLightboxOpen(true);
               }}
-              className={`relative aspect-square sm:aspect-[4/5] max-h-[340px] sm:max-h-none rounded-3xl overflow-hidden bg-[#F3F1EC] border border-[#E6E2D8] shadow-xs group ${
+              className={`relative aspect-square sm:aspect-[4/5] max-h-[340px] sm:max-h-none rounded-none overflow-hidden bg-[#f5f5f5] border border-[#e7e8eb] shadow-xs group ${
                 showVideo ? "" : "cursor-zoom-in"
               }`}
             >
@@ -357,7 +357,7 @@ export default function ProductDetailPage() {
                           e.stopPropagation();
                           setShowVideo(false);
                         }}
-                        className="absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black text-white text-[11px] font-bold border border-white/25 backdrop-blur-md"
+                        className="absolute top-3 left-3 z-20 px-3 py-1.5 rounded-none bg-black/75 hover:bg-black text-white text-[11px] font-bold border border-white/25 backdrop-blur-md"
                       >
                         ← {lang === "bn" ? "ছবি দেখুন" : "Back to Photo"}
                       </button>
@@ -372,8 +372,12 @@ export default function ProductDetailPage() {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0.4 }}
                     transition={{ duration: 0.3 }}
-                    src={selectedImage}
+                    src={selectedImage || galleryImages[0]}
                     alt={product.name}
+                    onError={(e) => {
+                      const fallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='750' viewBox='0 0 600 750'%3E%3Crect width='600' height='750' fill='%23f2f2f2'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' fill='%23888888' font-family='sans-serif' font-size='20' font-weight='bold'%3EBIKRI BAZAR%3C/text%3E%3C/svg%3E";
+                      if (e.currentTarget.src !== fallback) e.currentTarget.src = fallback;
+                    }}
                     style={
                       isZoomed
                         ? {
@@ -391,12 +395,12 @@ export default function ProductDetailPage() {
               {!showVideo && (
                 <div className="absolute top-3 left-3 sm:top-4 sm:left-4 flex flex-col gap-1.5 items-start pointer-events-none">
                   {product.badge && (
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.16em] bg-white/90 backdrop-blur-md text-[#0C0D10] border border-[#E6E2D8]">
+                    <span className="px-3 py-1 rounded-none text-[11px] font-bold uppercase tracking-[0.16em] bg-white/95 backdrop-blur-md text-[#0C0D10] border border-[#E6E2D8]">
                       {product.badge}
                     </span>
                   )}
                   {discountPercent > 0 && (
-                    <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#0C0D10] text-white">
+                    <span className="px-3 py-1 rounded-none text-[11px] font-bold uppercase tracking-wider bg-[#fb5300] text-white">
                       -{discountPercent}% OFF
                     </span>
                   )}
@@ -404,7 +408,7 @@ export default function ProductDetailPage() {
               )}
 
               {/* Center Play Button Overlay on Image when Product Video exists */}
-              {!showVideo && product.videoUrl && (
+              {!showVideo && productVideos.length > 0 && (
                 <button
                   type="button"
                   onClick={(e) => {
@@ -413,7 +417,7 @@ export default function ProductDetailPage() {
                     setIsZoomed(false);
                   }}
                   aria-label="Play Product Video"
-                  className="absolute inset-0 m-auto w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-black/55 hover:bg-emerald-600/90 text-white border-2 border-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-0.5 shadow-2xl transition-all hover:scale-105"
+                  className="absolute inset-0 m-auto w-16 h-16 sm:w-20 sm:h-20 rounded-none bg-black/60 hover:bg-[#fb5300] text-white border-2 border-white/80 backdrop-blur-sm flex flex-col items-center justify-center gap-0.5 shadow-2xl transition-all hover:scale-105"
                 >
                   <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-white translate-x-0.5" />
                   <span className="text-[9px] font-bold uppercase tracking-wider">Video</span>
@@ -423,11 +427,11 @@ export default function ProductDetailPage() {
               {/* Zoom Hint / Video Switch Pill */}
               {!showVideo && (
                 <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                  <div className="hidden sm:flex px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#E6E2D8] text-[11px] font-semibold text-[#0C0D10] items-center gap-1.5">
+                  <div className="hidden sm:flex px-3 py-1.5 rounded-none bg-white/90 backdrop-blur-md border border-[#E6E2D8] text-[11px] font-semibold text-[#0C0D10] items-center gap-1.5">
                     <ZoomIn className="w-3.5 h-3.5" />
                     <span>{lang === "bn" ? "জুম করতে হোভার বা ক্লিক করুন" : "Hover to zoom • Click to expand"}</span>
                   </div>
-                  {product.videoUrl && (
+                  {productVideos.length > 0 && (
                     <button
                       type="button"
                       onClick={(e) => {
@@ -435,7 +439,7 @@ export default function ProductDetailPage() {
                         setShowVideo(true);
                         setIsZoomed(false);
                       }}
-                      className="pointer-events-auto ml-auto px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center gap-1.5 shadow-lg border border-white/30"
+                      className="pointer-events-auto ml-auto px-3.5 py-1.5 rounded-none bg-[#fb5300] hover:bg-[#d64700] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-lg border border-white/30"
                     >
                       <Play className="w-3.5 h-3.5 fill-white text-white" />
                       <span>{lang === "bn" ? "ভিডিও প্লে করুন" : "Play Video"}</span>
@@ -450,7 +454,7 @@ export default function ProductDetailPage() {
                   <motion.button
                     whileTap={{ scale: 0.85 }}
                     onClick={() => toggleWishlist(product)}
-                    className={`p-2.5 rounded-full shadow-xs backdrop-blur-md border transition-all ${
+                    className={`p-2.5 rounded-none shadow-xs backdrop-blur-md border transition-all ${
                       isFavorited
                         ? "bg-white text-rose-600 border-rose-200"
                         : "bg-white/90 text-[#0C0D10] border-[#E6E2D8] hover:text-rose-600"
@@ -464,7 +468,7 @@ export default function ProductDetailPage() {
                   <motion.button
                     whileTap={{ scale: 0.85 }}
                     onClick={() => toggleCompare(product)}
-                    className={`p-2.5 rounded-full shadow-xs backdrop-blur-md border transition-all ${
+                    className={`p-2.5 rounded-none shadow-xs backdrop-blur-md border transition-all ${
                       isCompared
                         ? "bg-brand-primary text-white border-brand-primary"
                         : "bg-white/90 text-[#0C0D10] border-[#E6E2D8] hover:border-brand-primary"
@@ -488,9 +492,9 @@ export default function ProductDetailPage() {
                     setShowVideo(false);
                     setSelectedImage(imgUrl);
                   }}
-                  className={`w-16 h-16 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border-2 bg-[#F3F1EC] shrink-0 transition-all ${
+                  className={`w-16 h-16 sm:w-20 sm:h-24 rounded-none overflow-hidden border-2 bg-[#F3F1EC] shrink-0 transition-all ${
                     !showVideo && selectedImage === imgUrl
-                      ? "border-brand-primary shadow-xs"
+                      ? "border-[#0C0D10] shadow-xs"
                       : "border-transparent opacity-65 hover:opacity-100"
                   }`}
                 >
@@ -507,7 +511,7 @@ export default function ProductDetailPage() {
                     setShowVideo(true);
                     setIsZoomed(false);
                   }}
-                  className={`w-16 h-16 sm:w-20 sm:h-24 rounded-2xl overflow-hidden border-2 bg-[#0C0D10] text-white shrink-0 flex flex-col items-center justify-center gap-1 transition-all ${
+                  className={`w-16 h-16 sm:w-20 sm:h-24 rounded-none overflow-hidden border-2 bg-[#0C0D10] text-white shrink-0 flex flex-col items-center justify-center gap-1 transition-all ${
                     showVideo && currentVideoUrl === vUrl
                       ? "border-emerald-500 ring-2 ring-emerald-400/40"
                       : "border-transparent opacity-85 hover:opacity-100"
@@ -712,12 +716,12 @@ export default function ProductDetailPage() {
               <div className="space-y-2.5 pt-2">
                 <div className="flex items-stretch gap-2.5">
                   {/* Structured Quantity Stepper */}
-                  <div className="flex items-center border border-[#E6E2D8] rounded-xl bg-white h-12 px-1 shrink-0">
+                  <div className="flex items-center border border-[#E6E2D8] rounded-none bg-white h-12 px-1 shrink-0">
                     <button
                       type="button"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       disabled={isOutOfStock || quantity <= 1}
-                      className="w-9 h-9 rounded-lg hover:bg-[#F3F1EC] text-[#0C0D10] flex items-center justify-center transition-colors disabled:opacity-35"
+                      className="w-9 h-9 rounded-none hover:bg-[#F3F1EC] text-[#0C0D10] flex items-center justify-center transition-colors disabled:opacity-35"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="w-3.5 h-3.5" />
@@ -729,7 +733,7 @@ export default function ProductDetailPage() {
                       type="button"
                       onClick={() => setQuantity(Math.min(Math.max(1, stockCount), quantity + 1))}
                       disabled={isOutOfStock || quantity >= stockCount}
-                      className="w-9 h-9 rounded-lg hover:bg-[#F3F1EC] text-[#0C0D10] flex items-center justify-center transition-colors disabled:opacity-35"
+                      className="w-9 h-9 rounded-none hover:bg-[#F3F1EC] text-[#0C0D10] flex items-center justify-center transition-colors disabled:opacity-35"
                       aria-label="Increase quantity"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -743,16 +747,16 @@ export default function ProductDetailPage() {
                     whileHover={isOutOfStock ? undefined : { y: -1 }}
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className={`flex-1 h-12 sm:h-[52px] px-4 sm:px-5 rounded-2xl font-semibold text-[13px] sm:text-sm flex items-center justify-center gap-2 border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`flex-1 h-12 sm:h-[52px] px-4 sm:px-5 rounded-none font-bold text-[13px] sm:text-sm flex items-center justify-center gap-2 border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                       isOutOfStock
                         ? "bg-stone-100 border-stone-200 text-stone-500"
                         : justAdded
                         ? "bg-[#153E2F] border-[#153E2F] text-white shadow-[0_14px_30px_-16px_rgba(21,62,47,0.75)]"
-                        : "bg-white hover:bg-[#FAF9F6] border-[#0C0D10]/15 hover:border-brand-accent/60 text-[#0C0D10] shadow-xs hover:shadow-[0_16px_34px_-18px_rgba(12,13,16,0.4)]"
+                        : "bg-white hover:bg-[#FAF9F6] border-[#0C0D10]/20 hover:border-[#0C0D10] text-[#0C0D10] shadow-xs"
                     }`}
                   >
                     <span
-                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${
+                      className={`w-7 h-7 rounded-none flex items-center justify-center shrink-0 ${
                         justAdded ? "bg-white/15" : "bg-brand-accent/10"
                       }`}
                     >
@@ -772,17 +776,17 @@ export default function ProductDetailPage() {
                   </motion.button>
                 </div>
 
-                {/* Primary Hero CTA: Express Buy Now */}
+                {/* Primary Hero CTA: Express Buy Now (Vibrant Miona #FB5300) */}
                 <motion.button
                   type="button"
                   whileTap={isOutOfStock ? undefined : { scale: 0.99 }}
                   whileHover={isOutOfStock ? undefined : { y: -1 }}
                   onClick={handleBuyNow}
                   disabled={isOutOfStock}
-                  className="btn-sheen relative w-full h-14 sm:h-16 px-5 sm:px-6 rounded-2xl overflow-hidden text-white font-bold text-[13px] sm:text-[15px] flex items-center justify-between gap-3 border border-emerald-400/50 bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] shadow-[0_18px_40px_-14px_rgba(5,150,105,0.7)] hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
+                  className="btn-sheen relative w-full h-14 sm:h-16 px-5 sm:px-6 rounded-none overflow-hidden text-white font-bold text-[13px] sm:text-[15px] flex items-center justify-between gap-3 border border-[#fb5300] bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] shadow-[0_18px_40px_-14px_rgba(251,83,0,0.68)] hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
                 >
                   <span className="relative z-10 flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                    <span className="w-9 h-9 rounded-none bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
                       <Zap className="w-4 h-4 text-white" />
                     </span>
                     <span className="flex flex-col items-start leading-tight text-left">
@@ -792,7 +796,7 @@ export default function ProductDetailPage() {
                           : (lang === "bn" ? "এখনই অর্ডার করুন • Buy Now" : "Buy Now • Order Instantly")}
                       </span>
                       {!isOutOfStock && (
-                        <span className="text-[10px] sm:text-[11px] font-medium text-emerald-100 tracking-wide">
+                        <span className="text-[10px] sm:text-[11px] font-medium text-orange-100 tracking-wide">
                           {lang === "bn" ? "ক্লিক করলেই চেকআউট • ক্যাশ অন ডেলিভারি" : "Express Checkout • Cash on Delivery"}
                         </span>
                       )}
@@ -800,7 +804,7 @@ export default function ProductDetailPage() {
                   </span>
                   {!isOutOfStock && (
                     <span className="relative z-10 flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 sm:px-3 py-1 rounded-lg bg-white text-[#047857] font-extrabold text-[13px] sm:text-sm tabular-nums shadow-xs">
+                      <span className="px-2.5 sm:px-3 py-1 rounded-none bg-white text-[#fb5300] font-extrabold text-[13px] sm:text-sm tabular-nums shadow-xs">
                         {formatMoney(activePrice * quantity)}
                       </span>
                       <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
@@ -819,7 +823,7 @@ export default function ProductDetailPage() {
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="w-full h-11 px-4 rounded-xl bg-[#153E2F]/5 hover:bg-[#153E2F] text-[#153E2F] hover:text-white border border-[#153E2F]/20 font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
+                      className="w-full h-11 px-4 rounded-none bg-[#153E2F]/5 hover:bg-[#153E2F] text-[#153E2F] hover:text-white border border-[#153E2F]/25 font-semibold text-[13px] flex items-center justify-center gap-2 transition-all"
                     >
                       <WhatsAppIcon className="w-4 h-4 shrink-0 text-[#25D366]" />
                       <span>{lang === "bn" ? "WhatsApp-এ দ্রুত অর্ডার করুন" : "Order Instantly via WhatsApp"}</span>
@@ -831,26 +835,26 @@ export default function ProductDetailPage() {
 
             {/* Minimalist Trust Guarantees */}
             <div className="grid grid-cols-3 gap-3 pt-2 text-xs">
-              <div className="p-3.5 rounded-2xl bg-white border border-[#E6E2D8] space-y-1">
+              <div className="p-3.5 rounded-none bg-white border border-[#E6E2D8] space-y-1">
                 <Truck className="w-4 h-4 text-brand-primary" />
                 <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "হোম ডেলিভারি" : "Home Delivery"}</p>
                 <p className="text-[#6E6D68]">{lang === "bn" ? "ঢাকা ৳৬০ / বাইরে ৳১২০" : "Dhaka ৳60 / Out ৳120"}</p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-white border border-[#E6E2D8] space-y-1">
+              <div className="p-3.5 rounded-none bg-white border border-[#E6E2D8] space-y-1">
                 <RotateCcw className="w-4 h-4 text-brand-primary" />
                 <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "৭ দিনের রিটার্ন" : "7-Day Return"}</p>
                 <p className="text-[#6E6D68]">{lang === "bn" ? "সহজ রিপ্লেসমেন্ট" : "Easy Exchange"}</p>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-white border border-[#E6E2D8] space-y-1">
+              <div className="p-3.5 rounded-none bg-white border border-[#E6E2D8] space-y-1">
                 <ShieldCheck className="w-4 h-4 text-brand-accent" />
                 <p className="font-semibold text-[#0C0D10]">{lang === "bn" ? "১০০% ক্যাশ অন" : "100% COD"}</p>
                 <p className="text-[#6E6D68]">{lang === "bn" ? "দেখে মূল্য দিন" : "Open-Box Check"}</p>
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#E6E2D8] space-y-2">
+            <div className="p-3.5 rounded-none bg-[#FAF9F6] border border-[#E6E2D8] space-y-2">
               <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#6E6D68] block">
                 {lang === "bn" ? "নিরাপদ পেমেন্ট পার্টনারস ও ভেরিফাইড কুরিয়ার" : "Accepted Payment Partners & Verified Checkout"}
               </span>
@@ -1288,13 +1292,13 @@ export default function ProductDetailPage() {
       <AIChatAssistant />
 
       {/* Mobile Sticky Express Buy Now Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E6E2D8] px-4 py-2.5 shadow-luxury">
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E7E8EB] px-4 py-2.5 shadow-luxury">
         <div className="max-w-xl mx-auto flex items-center justify-between gap-2.5">
           <div className="min-w-0">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6D68] block">
               {lang === "bn" ? "মূল্য (ক্যাশ অন)" : "Price (COD)"}
             </span>
-            <span className="font-editorial text-lg font-bold text-[#047857] tabular-nums">
+            <span className="text-lg font-extrabold text-[#fb5300] tabular-nums">
               {formatMoney(activePrice * quantity)}
             </span>
           </div>
@@ -1302,17 +1306,17 @@ export default function ProductDetailPage() {
             type="button"
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="h-11 px-3.5 rounded-xl border border-[#0C0D10]/20 bg-[#FAF9F6] text-[#0C0D10] font-semibold text-xs flex items-center gap-1.5 shrink-0 disabled:opacity-40"
+            className="h-11 px-3.5 rounded-none border border-black bg-white text-black hover:bg-black hover:text-white font-bold text-xs flex items-center gap-1.5 shrink-0 disabled:opacity-40 transition-colors"
             aria-label="Add to Cart"
           >
-            <ShoppingBag className="w-4 h-4 text-brand-accent" />
+            <ShoppingBag className="w-4 h-4 text-[#fb5300]" />
             <span>{justAdded ? (lang === "bn" ? "যুক্ত" : "Added") : (lang === "bn" ? "কার্ট" : "Cart")}</span>
           </button>
           <button
             type="button"
             onClick={handleBuyNow}
             disabled={isOutOfStock}
-            className="flex-1 h-11 px-4 rounded-xl bg-gradient-to-r from-[#047857] via-[#059669] to-[#10B981] text-white font-bold text-[13px] flex items-center justify-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(5,150,105,0.6)] disabled:opacity-50"
+            className="flex-1 h-11 px-4 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] text-white font-bold text-[13px] flex items-center justify-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(251,83,0,0.6)] disabled:opacity-50"
           >
             <Zap className="w-4 h-4 shrink-0" />
             <span>{isOutOfStock ? (lang === "bn" ? "স্টক শেষ" : "Sold Out") : (lang === "bn" ? "এখনই অর্ডার করুন" : "Buy Now")}</span>
