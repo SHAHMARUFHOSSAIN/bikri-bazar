@@ -76,6 +76,8 @@ export default function ProductsEnterpriseManager({ onToast }) {
   const [extraImgUrl, setExtraImgUrl] = useState("");
   const [extraVideoUrl, setExtraVideoUrl] = useState("");
   const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [mediaUploadMsg, setMediaUploadMsg] = useState("");
+  const [mediaUploadErr, setMediaUploadErr] = useState("");
 
   // Bulk import JSON/CSV modal
   const [isImportOpen, setIsImportOpen] = useState(false);
@@ -118,6 +120,8 @@ export default function ProductsEnterpriseManager({ onToast }) {
 
   const openModal = (prod = null) => {
     setProductModalError("");
+    setMediaUploadMsg("");
+    setMediaUploadErr("");
     setExtraImgUrl("");
     setExtraVideoUrl("");
     if (prod) {
@@ -179,27 +183,113 @@ export default function ProductsEnterpriseManager({ onToast }) {
     setIsModalOpen(true);
   };
 
+  const compressImageForGallery = (file, maxDim = 1000, quality = 0.78) =>
+    new Promise((resolve) => {
+      if (!file || typeof document === "undefined") return resolve(null);
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const rawDataUrl = ev.target?.result;
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) {
+              h = Math.round((h * maxDim) / w);
+              w = maxDim;
+            } else {
+              w = Math.round((w * maxDim) / h);
+              h = maxDim;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          canvas.toBlob(
+            (blob) => {
+              let dataUrl = rawDataUrl;
+              try {
+                dataUrl = canvas.toDataURL("image/jpeg", quality);
+              } catch {}
+              resolve({ blob, dataUrl });
+            },
+            "image/jpeg",
+            quality
+          );
+        };
+        img.onerror = () => resolve({ blob: null, dataUrl: rawDataUrl });
+        img.src = rawDataUrl;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+
   const uploadMultipleMedia = async (files, kind = "image") => {
     const fileList = Array.from(files || []);
     if (fileList.length === 0) return;
     setUploadingMedia(true);
-    onToast?.(
-      kind === "video" ? `Uploading ${fileList.length} video(s)...` : `Uploading ${fileList.length} photo(s)...`,
-      "success"
+    setMediaUploadErr("");
+    setMediaUploadMsg(
+      kind === "video"
+        ? `Uploading ${fileList.length} video(s)...`
+        : `Optimizing & uploading ${fileList.length} photo(s)...`
     );
     const uploadedUrls = [];
+    const failedErrors = [];
+
     try {
-      for (const f of fileList) {
+      for (let i = 0; i < fileList.length; i++) {
+        const f = fileList[i];
+        setMediaUploadMsg(
+          `${kind === "video" ? "Uploading video" : "Uploading photo"} ${i + 1}/${fileList.length}: ${f.name}`
+        );
+
+        let uploadTarget = f;
+        let fallbackDataUrl = null;
+        if (kind === "image") {
+          const compressed = await compressImageForGallery(f);
+          if (compressed?.dataUrl) fallbackDataUrl = compressed.dataUrl;
+          if (compressed?.blob) {
+            const base = (f.name || "photo").replace(/\.[^.]+$/, "");
+            uploadTarget = new File([compressed.blob], `${base}.jpg`, { type: "image/jpeg" });
+          }
+        }
+
         const fd = new FormData();
-        fd.append("file", f);
-        const r = await fetch("/api/upload", { method: "POST", body: fd });
-        const d = await r.json().catch(() => ({}));
-        if (r.ok && d.url) {
-          uploadedUrls.push(d.url);
-        } else {
-          onToast?.(d.error || `Failed to upload ${f.name}`, "error");
+        fd.append("file", uploadTarget);
+        try {
+          const r = await fetch("/api/upload", { method: "POST", body: fd });
+          const raw = await r.text();
+          let d = {};
+          try {
+            d = JSON.parse(raw);
+          } catch {}
+
+          if (r.ok && d.url) {
+            uploadedUrls.push(d.url);
+          } else if (kind === "image" && fallbackDataUrl) {
+            // Safe fallback if Nginx or reverse proxy rejects multipart body size
+            uploadedUrls.push(fallbackDataUrl);
+          } else {
+            const reason =
+              r.status === 413
+                ? `${f.name}: ফাইলটি সার্ভারে আপলোড সীমার (Nginx client_max_body_size) চেয়ে বড় হয়ে গেছে। ছোট MP4 (<1MB বা Nginx limit বাড়ান) অথবা YouTube/Facebook/MP4 লিংক পেস্ট করুন।`
+                : d.error || `${f.name} upload failed (${r.status})`;
+            failedErrors.push(reason);
+          }
+        } catch (err) {
+          if (kind === "image" && fallbackDataUrl) {
+            uploadedUrls.push(fallbackDataUrl);
+          } else {
+            failedErrors.push(`${f.name}: Network/upload error`);
+          }
         }
       }
+
       if (uploadedUrls.length > 0) {
         if (kind === "video") {
           setForm((prev) => {
@@ -214,9 +304,14 @@ export default function ProductsEnterpriseManager({ onToast }) {
         }
         onToast?.(`Uploaded ${uploadedUrls.length} ${kind}(s)!`, "success");
       }
-    } catch {
-      onToast?.("Upload failed", "error");
+
+      if (failedErrors.length > 0) {
+        const errMsg = failedErrors.join(" • ");
+        setMediaUploadErr(errMsg);
+        onToast?.(errMsg, "error");
+      }
     } finally {
+      setMediaUploadMsg("");
       setUploadingMedia(false);
     }
   };
@@ -237,15 +332,26 @@ export default function ProductsEnterpriseManager({ onToast }) {
       if (row.key.trim() && row.val.trim()) specifications[row.key.trim()] = row.val.trim();
     }
 
+    // Auto-include any pending pasted image or video URLs even if admin forgot to click + Add
+    const pendingImg = extraImgUrl.trim();
+    const mergedGallery = Array.from(
+      new Set([...(Array.isArray(form.gallery) ? form.gallery : []), ...(pendingImg ? [pendingImg] : [])].filter(Boolean))
+    ).slice(0, 12);
+
+    const pendingVid = extraVideoUrl.trim();
     const normalizedVideos = Array.from(
-      new Set([...(form.videos || []), form.videoUrl].map((v) => String(v || "").trim()).filter(Boolean))
+      new Set(
+        [...(form.videos || []), form.videoUrl, ...(pendingVid ? [pendingVid] : [])]
+          .map((v) => String(v || "").trim())
+          .filter(Boolean)
+      )
     ).slice(0, 6);
 
     const payload = {
       ...form,
       bengaliName: form.bengaliName.trim() || form.name.trim(),
       specifications,
-      gallery: Array.isArray(form.gallery) ? form.gallery : [],
+      gallery: mergedGallery,
       videos: normalizedVideos,
       videoUrl: normalizedVideos[0] || "",
     };
@@ -262,7 +368,7 @@ export default function ProductsEnterpriseManager({ onToast }) {
       try {
         json = JSON.parse(rawText);
       } catch {
-        json = { error: res.status === 413 ? "ছবির সাইজ বেশি বড় হয়ে গেছে। ছোট ছবি ব্যবহার করুন।" : `Server error (${res.status})` };
+        json = { error: res.status === 413 ? "ছবি/ডেটা সাইজ বেশি বড় হয়ে গেছে। ছোট ছবি ব্যবহার করুন।" : `Server error (${res.status})` };
       }
       if (!res.ok) throw new Error(json.error || "Save failed");
 
@@ -870,6 +976,21 @@ export default function ProductsEnterpriseManager({ onToast }) {
                 <ImageUploadField label="Secondary Hover Image" value={form.secondaryImage} onChange={(val) => setForm({ ...form, secondaryImage: val })} aspect="square" />
               </div>
 
+              {(mediaUploadMsg || mediaUploadErr) && (
+                <div className="space-y-1.5">
+                  {mediaUploadMsg && (
+                    <div className="px-3.5 py-2 rounded-xl bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-semibold">
+                      {mediaUploadMsg}
+                    </div>
+                  )}
+                  {mediaUploadErr && (
+                    <div className="px-3.5 py-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold">
+                      {mediaUploadErr}
+                    </div>
+                  )}
+                </div>
+              )}
+
               {/* Multi-Photo Gallery Uploader */}
               <div className="p-3.5 rounded-2xl bg-[#FAF9F6] dark:bg-white/5 border border-[#E6E2D8] dark:border-white/10 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -953,11 +1074,11 @@ export default function ProductsEnterpriseManager({ onToast }) {
                     </span>
                     <label className="px-3 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-semibold cursor-pointer inline-flex items-center gap-1">
                       <Upload className="w-3.5 h-3.5" />
-                      <span>Upload MP4 Video(s)</span>
+                      <span>{uploadingMedia ? "Uploading..." : "Upload Video(s)"}</span>
                       <input
                         type="file"
                         multiple
-                        accept="video/mp4,video/webm,video/quicktime"
+                        accept="video/mp4,video/webm,video/quicktime,video/*"
                         disabled={uploadingMedia}
                         className="hidden"
                         onChange={(e) => {

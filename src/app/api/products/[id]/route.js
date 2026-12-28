@@ -81,7 +81,7 @@ export async function PATCH(req, { params }) {
           )
         : existing.galleryJson;
 
-    let nextVideoUrl = body.videoUrl !== undefined ? sanitizeText(body.videoUrl, 400) || null : existing.videoUrl;
+    let nextVideoUrl = body.videoUrl !== undefined ? sanitizeText(body.videoUrl, 1500) || null : existing.videoUrl;
     let nextAttrsJson = existing.attributesJson;
     if (body.videos !== undefined || body.videoUrl !== undefined) {
       let existingAttrs = {};
@@ -94,7 +94,7 @@ export async function PATCH(req, { params }) {
             ...(Array.isArray(body.videos) ? body.videos : []),
             ...(body.videoUrl !== undefined ? [body.videoUrl] : [existing.videoUrl]),
           ]
-            .map((v) => sanitizeText(v, 400))
+            .map((v) => sanitizeText(v, 1500))
             .filter(Boolean)
         )
       ).slice(0, 6);
@@ -164,15 +164,20 @@ export async function PATCH(req, { params }) {
 
       if (Array.isArray(body.variants)) {
         await tx.productVariant.deleteMany({ where: { productId: existing.id } });
+        const usedSkus = new Set();
         for (let idx = 0; idx < body.variants.length; idx++) {
           const v = body.variants[idx];
+          let vSku = sanitizeText(v.sku, 80) || `${prod.sku}-V${idx + 1}`;
+          if (usedSkus.has(vSku)) vSku = `${vSku}-${idx + 1}`;
+          usedSkus.add(vSku);
           await tx.productVariant.create({
             data: {
               productId: existing.id,
-              sku: sanitizeText(v.sku, 80) || `${prod.sku}-V${idx + 1}`,
+              sku: vSku,
               color: sanitizeText(v.color, 50) || null,
               colorHex: sanitizeText(v.colorHex, 20) || null,
               size: sanitizeText(v.size, 30) || null,
+              attributeLabel: sanitizeText(v.attributeLabel, 80) || null,
               priceOverride: v.priceOverride ? Number(v.priceOverride) : null,
               stock: Math.max(0, Number(v.stock || 0)),
               image: v.image || null,
@@ -196,7 +201,10 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ product: formatProductDto(updated) });
   } catch (err) {
     console.error("PATCH /api/products/[id] error:", err);
-    return NextResponse.json({ error: "Failed to update product." }, { status: 500 });
+    if (err?.code === "P2002") {
+      return NextResponse.json({ error: "Duplicate SKU or Slug detected. Change SKU and retry." }, { status: 400 });
+    }
+    return NextResponse.json({ error: err?.message || "Failed to update product." }, { status: 500 });
   }
 }
 

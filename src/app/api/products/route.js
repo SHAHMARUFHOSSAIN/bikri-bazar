@@ -136,7 +136,7 @@ export async function POST(req) {
           ...(Array.isArray(body.videos) ? body.videos : []),
           body.videoUrl,
         ]
-          .map((v) => sanitizeText(v, 400))
+          .map((v) => sanitizeText(v, 1500))
           .filter(Boolean)
       )
     ).slice(0, 6);
