@@ -21,7 +21,8 @@ import { useCMS } from "../../../context/CMSContext";
 import { useLanguage } from "../../../context/LanguageContext";
 import { LUXURY_EASE } from "../../../components/MotionPrimitives";
 import { AcceptedPaymentsStrip } from "../../../components/PaymentBadges";
-import { trackMetaEvent } from "../../../lib/metaPixel";
+import { trackMetaEvent, generateEventId, getMetaBrowserCookies } from "../../../lib/metaPixel";
+import { getStoredAttribution, getOrCreateVisitorSessionId, detectDeviceType } from "../../../lib/attribution";
 import {
   Star,
   ShoppingBag,
@@ -42,7 +43,8 @@ import {
   Check,
   ZoomIn,
   X,
-  Play
+  Play,
+  AlertCircle
 } from "lucide-react";
 import WhatsAppIcon from "../../../components/WhatsAppIcon";
 
@@ -133,6 +135,16 @@ export default function ProductDetailPage() {
   const [reviewsList, setReviewsList] = useState([]);
   const [reviewForm, setReviewForm] = useState({ authorName: "", rating: 5, comment: "" });
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
+
+  // Express 1-step inline COD Order Form state
+  const [quickName, setQuickName] = useState("");
+  const [quickPhone, setQuickPhone] = useState("");
+  const [quickArea, setQuickArea] = useState("outside-dhaka");
+  const [quickAddress, setQuickAddress] = useState("");
+  const [quickSubmitting, setQuickSubmitting] = useState(false);
+  const [quickError, setQuickError] = useState("");
+  const [quickConfirmedOrder, setQuickConfirmedOrder] = useState(null);
+  const [quickTrackedInitiate, setQuickTrackedInitiate] = useState(false);
 
   useEffect(() => {
     try {
@@ -265,6 +277,127 @@ export default function ProductDetailPage() {
     addToCart(productForCart, quantity, currentVariantSelection);
     setIsCartOpen(false);
     router.push("/checkout");
+  };
+
+  const quickSubtotal = Number(activePrice || 0) * Number(quantity || 1);
+  const freeThreshold = Number(siteSettings?.freeDeliveryThreshold ?? 1500);
+  const quickDeliveryFee =
+    quickSubtotal >= freeThreshold ? 0 : quickArea === "inside-dhaka" ? 60 : 120;
+  const quickGrandTotal = quickSubtotal + quickDeliveryFee;
+
+  const handleQuickFormFocus = () => {
+    if (quickTrackedInitiate || !product) return;
+    setQuickTrackedInitiate(true);
+    trackMetaEvent("InitiateCheckout", {
+      content_ids: [product.id],
+      content_type: "product",
+      content_name: product.name,
+      num_items: quantity,
+      value: quickSubtotal,
+      currency: "BDT",
+    });
+  };
+
+  const handleQuickOrderSubmit = async (e) => {
+    e.preventDefault();
+    if (quickSubmitting || isOutOfStock) return;
+    setQuickError("");
+
+    if (!quickName.trim() || !quickPhone.trim() || !quickAddress.trim()) {
+      setQuickError(
+        lang === "bn"
+          ? "অনুগ্রহ করে আপনার নাম, মোবাইল নম্বর এবং পূর্ণ ঠিকানা লিখুন।"
+          : "Please fill in your name, phone number, and full delivery address."
+      );
+      return;
+    }
+
+    const normalizedPhone = quickPhone.replace(/[০-৯]/g, (d) => "০১২৩৪৫৬৭৮৯".indexOf(d));
+    const digitsOnly = normalizedPhone.replace(/\D/g, "");
+    if (digitsOnly.length < 11) {
+      setQuickError(
+        lang === "bn"
+          ? "সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (যেমন: 017XXXXXXXX)"
+          : "Please enter a valid 11-digit mobile number."
+      );
+      return;
+    }
+
+    setQuickSubmitting(true);
+    const eventId = generateEventId("purchase");
+    const { fbp, fbc, ttp } = getMetaBrowserCookies();
+    const attr = getStoredAttribution();
+    const visitorSessionId = getOrCreateVisitorSessionId();
+    const deviceType = detectDeviceType();
+    const isDhaka = quickArea === "inside-dhaka";
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: quickName.trim(),
+          phone: quickPhone.trim(),
+          division: isDhaka ? "Dhaka (ঢাকা)" : "Outside Dhaka",
+          district: isDhaka ? "Dhaka (ঢাকা - City)" : "Bangladesh (Outside Dhaka)",
+          address: quickAddress.trim(),
+          deliveryNotes: "1-Step Express Order (Product Page)",
+          paymentMethod: "Cash on Delivery",
+          eventId,
+          fbp,
+          fbc,
+          ttp,
+          orderSource: attr.source,
+          utmSource: attr.utmSource,
+          utmMedium: attr.utmMedium,
+          utmCampaign: attr.utmCampaign,
+          visitorSessionId,
+          deviceType,
+          eventSourceUrl: typeof window !== "undefined" ? window.location.href : undefined,
+          items: [
+            {
+              productId: product.id,
+              variantId: activeDbVariant?.id || null,
+              quantity,
+              selectedVariant: currentVariantSelection || null,
+            },
+          ],
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.order) {
+        trackMetaEvent(
+          "Purchase",
+          {
+            content_ids: [product.id],
+            content_type: "product",
+            content_name: product.name,
+            num_items: quantity,
+            value: Number(data.order.total || quickGrandTotal || 0),
+            currency: "BDT",
+            order_id: data.order.orderNumber || data.order.id,
+          },
+          eventId
+        );
+        setQuickConfirmedOrder(data.order);
+        return;
+      }
+
+      setQuickError(
+        data?.error ||
+          (lang === "bn"
+            ? "অর্ডার সম্পন্ন করা যায়নি। তথ্য যাচাই করে আবার চেষ্টা করুন।"
+            : "Could not complete order. Please verify your info and try again.")
+      );
+    } catch {
+      setQuickError(
+        lang === "bn"
+          ? "সার্ভারে সংযোগ ব্যর্থ হয়েছে। আবার চেষ্টা করুন।"
+          : "Connection error. Please try again."
+      );
+    } finally {
+      setQuickSubmitting(false);
+    }
   };
 
   const handleAddBundle = () => {
@@ -712,8 +845,48 @@ export default function ProductDetailPage() {
                 </>
               ) : null}
 
-              {/* Quantity & Primary Conversion Action Dock */}
-              <div className="space-y-2.5 pt-2">
+              {/* Primary Conversion Action Dock — Buy Now FIRST so visitors immediately see how to checkout */}
+              <div className="space-y-3 pt-2">
+                {/* #1 Hero CTA: Unmistakable Express Buy Now / Go to Checkout */}
+                <motion.button
+                  type="button"
+                  whileTap={isOutOfStock ? undefined : { scale: 0.99 }}
+                  whileHover={isOutOfStock ? undefined : { y: -1 }}
+                  onClick={handleBuyNow}
+                  disabled={isOutOfStock}
+                  style={{ background: "linear-gradient(90deg, #FB5300 0%, #FF5C00 50%, #D64700 100%)" }}
+                  className="btn-sheen relative w-full h-14 sm:h-16 px-4 sm:px-6 rounded-none overflow-hidden text-white font-bold text-[14px] sm:text-[16px] flex items-center justify-between gap-2.5 border border-[#FB5300] shadow-[0_18px_40px_-10px_rgba(251,83,0,0.72)] ring-2 ring-[#FB5300]/30 hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
+                >
+                  <span className="relative z-10 flex items-center gap-2.5 min-w-0">
+                    <span className="relative w-9 h-9 rounded-none bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
+                      <Zap className="w-4 h-4 text-white fill-white" />
+                      {!isOutOfStock && (
+                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-white animate-ping opacity-80" />
+                      )}
+                    </span>
+                    <span className="flex flex-col items-start leading-tight text-left min-w-0">
+                      <span className="truncate font-extrabold tracking-tight">
+                        {isOutOfStock
+                          ? (lang === "bn" ? "এই মুহূর্তে স্টক নেই" : "Currently Unavailable")
+                          : (lang === "bn" ? "অর্ডার করতে ক্লিক করুন • Buy Now" : "ORDER NOW • GO TO CHECKOUT")}
+                      </span>
+                      {!isOutOfStock && (
+                        <span className="text-[10px] sm:text-[11px] font-medium text-orange-100 tracking-wide truncate">
+                          {lang === "bn" ? "১ ক্লিকেই চেকআউট • ক্যাশ অন ডেলিভারি" : "Click to enter Name & Address • Cash on Delivery"}
+                        </span>
+                      )}
+                    </span>
+                  </span>
+                  {!isOutOfStock && (
+                    <span className="relative z-10 flex items-center gap-2 shrink-0">
+                      <span className="px-2.5 sm:px-3 py-1 rounded-none bg-white text-[#D64700] font-extrabold text-[13px] sm:text-sm tabular-nums shadow-xs">
+                        {formatMoney(activePrice * quantity)}
+                      </span>
+                      <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
+                    </span>
+                  )}
+                </motion.button>
+
                 <div className="flex items-stretch gap-2.5">
                   {/* Structured Quantity Stepper */}
                   <div className="flex items-center border border-[#E6E2D8] rounded-none bg-white h-12 px-1 shrink-0">
@@ -747,70 +920,153 @@ export default function ProductDetailPage() {
                     whileHover={isOutOfStock ? undefined : { y: -1 }}
                     onClick={handleAddToCart}
                     disabled={isOutOfStock}
-                    className={`flex-1 h-12 sm:h-[52px] px-4 sm:px-5 rounded-none font-bold text-[13px] sm:text-sm flex items-center justify-center gap-2 border-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
+                    className={`flex-1 h-12 px-4 sm:px-5 rounded-none font-bold text-[13px] sm:text-sm flex items-center justify-center gap-2 border border-black transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                       isOutOfStock
                         ? "bg-stone-100 border-stone-200 text-stone-500"
                         : justAdded
-                        ? "bg-[#153E2F] border-[#153E2F] text-white shadow-[0_14px_30px_-16px_rgba(21,62,47,0.75)]"
-                        : "bg-white hover:bg-[#FAF9F6] border-[#0C0D10]/20 hover:border-[#0C0D10] text-[#0C0D10] shadow-xs"
+                        ? "bg-black text-white"
+                        : "bg-white hover:bg-black text-black hover:text-white"
                     }`}
                   >
-                    <span
-                      className={`w-7 h-7 rounded-none flex items-center justify-center shrink-0 ${
-                        justAdded ? "bg-white/15" : "bg-brand-accent/10"
-                      }`}
-                    >
-                      {justAdded ? (
-                        <Check className="w-4 h-4 shrink-0" />
-                      ) : (
-                        <ShoppingBag className="w-4 h-4 shrink-0 text-brand-accent" />
-                      )}
-                    </span>
+                    {justAdded ? (
+                      <Check className="w-4 h-4 shrink-0" />
+                    ) : (
+                      <ShoppingBag className="w-4 h-4 shrink-0" />
+                    )}
                     <span className="truncate">
                       {isOutOfStock
                         ? (lang === "bn" ? "স্টক শেষ" : "Out of Stock")
                         : justAdded
-                        ? (lang === "bn" ? "ব্যাগে যুক্ত হয়েছে" : "Added to Bag")
+                        ? (lang === "bn" ? "ব্যাগে যুক্ত হয়েছে!" : "Added to Bag!")
                         : (lang === "bn" ? "কার্টে যোগ করুন" : "Add to Cart")}
                     </span>
                   </motion.button>
                 </div>
 
-                {/* Primary Hero CTA: Express Buy Now (Vibrant Miona #FB5300) */}
-                <motion.button
-                  type="button"
-                  whileTap={isOutOfStock ? undefined : { scale: 0.99 }}
-                  whileHover={isOutOfStock ? undefined : { y: -1 }}
-                  onClick={handleBuyNow}
-                  disabled={isOutOfStock}
-                  className="btn-sheen relative w-full h-14 sm:h-16 px-5 sm:px-6 rounded-none overflow-hidden text-white font-bold text-[13px] sm:text-[15px] flex items-center justify-between gap-3 border border-[#fb5300] bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] shadow-[0_18px_40px_-14px_rgba(251,83,0,0.68)] hover:brightness-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed group"
-                >
-                  <span className="relative z-10 flex items-center gap-2.5">
-                    <span className="w-9 h-9 rounded-none bg-white/20 border border-white/30 flex items-center justify-center shrink-0">
-                      <Zap className="w-4 h-4 text-white" />
-                    </span>
-                    <span className="flex flex-col items-start leading-tight text-left">
-                      <span>
-                        {isOutOfStock
-                          ? (lang === "bn" ? "এই মুহূর্তে স্টক নেই" : "Currently Unavailable")
-                          : (lang === "bn" ? "এখনই অর্ডার করুন • Buy Now" : "Buy Now • Order Instantly")}
-                      </span>
-                      {!isOutOfStock && (
-                        <span className="text-[10px] sm:text-[11px] font-medium text-orange-100 tracking-wide">
-                          {lang === "bn" ? "ক্লিক করলেই চেকআউট • ক্যাশ অন ডেলিভারি" : "Express Checkout • Cash on Delivery"}
-                        </span>
-                      )}
-                    </span>
-                  </span>
-                  {!isOutOfStock && (
-                    <span className="relative z-10 flex items-center gap-2 shrink-0">
-                      <span className="px-2.5 sm:px-3 py-1 rounded-none bg-white text-[#fb5300] font-extrabold text-[13px] sm:text-sm tabular-nums shadow-xs">
-                        {formatMoney(activePrice * quantity)}
-                      </span>
-                      <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-                    </span>
-                  )}
-                </motion.button>
+                {/* Direct 1-Step Inline COD Order Form (Zero-Friction Conversion) */}
+                {!isOutOfStock && (
+                  <div className="mt-3 p-4 sm:p-5 bg-[#FFF8F4] border border-[#FB5300]/35 border-t-4 border-t-[#FB5300] space-y-3">
+                    {quickConfirmedOrder ? (
+                      <div className="text-center py-3 space-y-2.5">
+                        <div className="w-11 h-11 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto">
+                          <CheckCircle2 className="w-6 h-6" />
+                        </div>
+                        <h4 className="font-bold text-base text-[#111111]">
+                          {lang === "bn" ? "অর্ডার সফলভাবে সম্পন্ন হয়েছে!" : "Order Placed Successfully!"}
+                        </h4>
+                        <p className="text-xs text-[#3F4045]">
+                          {lang === "bn" ? "অর্ডার নম্বর:" : "Order ID:"}{" "}
+                          <strong className="font-mono text-[#FB5300]">{quickConfirmedOrder.orderNumber}</strong>
+                        </p>
+                        <Link
+                          href={`/track-order?id=${encodeURIComponent(quickConfirmedOrder.orderNumber)}`}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-black text-white text-xs font-bold uppercase tracking-wider"
+                        >
+                          <span>{lang === "bn" ? "অর্ডার ট্র্যাক করুন" : "Track Your Order"}</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    ) : (
+                      <form onSubmit={handleQuickOrderSubmit} onFocus={handleQuickFormFocus} className="space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div>
+                            <h3 className="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#111111]">
+                              {lang === "bn"
+                                ? "অথবা এখানেই ১ মিনিটে সরাসরি অর্ডার করুন"
+                                : "Or Order Directly Here (30 Sec • Cash on Delivery)"}
+                            </h3>
+                            <p className="text-[11px] text-[#6E6D68]">
+                              {lang === "bn"
+                                ? "কোনো অগ্রিম টাকা লাগবে না — পণ্য হাতে পেয়ে পেমেন্ট করুন"
+                                : "No advance payment needed — pay the rider after checking"}
+                            </p>
+                          </div>
+                          <span className="px-2 py-0.5 bg-[#FB5300] text-white text-[10px] font-extrabold uppercase shrink-0">
+                            COD
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <input
+                            type="text"
+                            required
+                            value={quickName}
+                            onChange={(e) => setQuickName(e.target.value)}
+                            placeholder={lang === "bn" ? "আপনার নাম *" : "Full Name *"}
+                            className="w-full px-3 py-2.5 bg-white border border-[#E6E2D8] focus:border-[#FB5300] text-xs font-medium outline-none"
+                          />
+                          <input
+                            type="tel"
+                            required
+                            value={quickPhone}
+                            onChange={(e) => setQuickPhone(e.target.value)}
+                            placeholder={lang === "bn" ? "মোবাইল নম্বর (01XXXXXXXXX) *" : "Mobile Number (01XXXXXXXXX) *"}
+                            className="w-full px-3 py-2.5 bg-white border border-[#E6E2D8] focus:border-[#FB5300] text-xs font-medium outline-none"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2 text-[11px]">
+                          <button
+                            type="button"
+                            onClick={() => setQuickArea("inside-dhaka")}
+                            className={`p-2 border text-left font-bold transition-all ${
+                              quickArea === "inside-dhaka"
+                                ? "border-[#FB5300] bg-white text-[#D64700]"
+                                : "border-[#E6E2D8] bg-white/70 text-[#3F4045]"
+                            }`}
+                          >
+                            {lang === "bn" ? "ঢাকা সিটি (৳৬০)" : "Inside Dhaka (৳60)"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setQuickArea("outside-dhaka")}
+                            className={`p-2 border text-left font-bold transition-all ${
+                              quickArea === "outside-dhaka"
+                                ? "border-[#FB5300] bg-white text-[#D64700]"
+                                : "border-[#E6E2D8] bg-white/70 text-[#3F4045]"
+                            }`}
+                          >
+                            {lang === "bn" ? "ঢাকার বাইরে (৳১২০)" : "Outside Dhaka (৳120)"}
+                          </button>
+                        </div>
+
+                        <input
+                          type="text"
+                          required
+                          value={quickAddress}
+                          onChange={(e) => setQuickAddress(e.target.value)}
+                          placeholder={lang === "bn" ? "সম্পূর্ণ ঠিকানা (বাসা/রোড, থানা, জেলা) *" : "Full Delivery Address (House, Area, District) *"}
+                          className="w-full px-3 py-2.5 bg-white border border-[#E6E2D8] focus:border-[#FB5300] text-xs font-medium outline-none"
+                        />
+
+                        {quickError && (
+                          <p className="text-[11px] font-semibold text-rose-600 flex items-center gap-1">
+                            <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                            <span>{quickError}</span>
+                          </p>
+                        )}
+
+                        <button
+                          type="submit"
+                          disabled={quickSubmitting}
+                          style={{ background: "linear-gradient(90deg, #FB5300 0%, #FF671A 55%, #D64700 100%)" }}
+                          className="w-full py-3 px-4 text-white font-extrabold text-xs sm:text-[13px] uppercase tracking-wider flex items-center justify-center gap-2 shadow-md hover:brightness-105 disabled:opacity-60 transition-all"
+                        >
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span>
+                            {quickSubmitting
+                              ? lang === "bn"
+                                ? "অর্ডার কনফার্ম হচ্ছে..."
+                                : "Confirming Order..."
+                              : lang === "bn"
+                              ? `অর্ডার কনফার্ম করুন • মোট ${formatMoney(quickGrandTotal)}`
+                              : `Confirm COD Order • Total ${formatMoney(quickGrandTotal)}`}
+                          </span>
+                        </button>
+                      </form>
+                    )}
+                  </div>
+                )}
 
                 {/* Subtle Direct WhatsApp Order */}
                 {(() => {
@@ -1292,13 +1548,13 @@ export default function ProductDetailPage() {
       <AIChatAssistant />
 
       {/* Mobile Sticky Express Buy Now Bar */}
-      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t border-[#E7E8EB] px-4 py-2.5 shadow-luxury">
-        <div className="max-w-xl mx-auto flex items-center justify-between gap-2.5">
-          <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6D68] block">
-              {lang === "bn" ? "মূল্য (ক্যাশ অন)" : "Price (COD)"}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-lg border-t-2 border-[#FB5300]/30 px-3 py-2.5 shadow-[0_-10px_30px_rgba(0,0,0,0.08)]">
+        <div className="max-w-xl mx-auto flex items-center justify-between gap-2">
+          <div className="min-w-0 pr-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#6E6D68] block leading-none">
+              {lang === "bn" ? "মূল্য (COD)" : "Price (COD)"}
             </span>
-            <span className="text-lg font-extrabold text-[#fb5300] tabular-nums">
+            <span className="text-base sm:text-lg font-extrabold text-[#fb5300] tabular-nums leading-tight">
               {formatMoney(activePrice * quantity)}
             </span>
           </div>
@@ -1306,21 +1562,34 @@ export default function ProductDetailPage() {
             type="button"
             onClick={handleAddToCart}
             disabled={isOutOfStock}
-            className="h-11 px-3.5 rounded-none border border-black bg-white text-black hover:bg-black hover:text-white font-bold text-xs flex items-center gap-1.5 shrink-0 disabled:opacity-40 transition-colors"
+            className={`w-11 h-12 rounded-none border flex items-center justify-center shrink-0 disabled:opacity-40 transition-colors ${
+              justAdded
+                ? "border-black bg-black text-white"
+                : "border-black bg-white text-black hover:bg-black hover:text-white"
+            }`}
             aria-label="Add to Cart"
+            title={lang === "bn" ? "কার্টে যোগ করুন" : "Add to Cart"}
           >
-            <ShoppingBag className="w-4 h-4 text-[#fb5300]" />
-            <span>{justAdded ? (lang === "bn" ? "যুক্ত" : "Added") : (lang === "bn" ? "কার্ট" : "Cart")}</span>
+            {justAdded ? <Check className="w-4 h-4" /> : <ShoppingBag className="w-4 h-4 text-[#fb5300]" />}
           </button>
           <button
             type="button"
             onClick={handleBuyNow}
             disabled={isOutOfStock}
-            className="flex-1 h-11 px-4 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] text-white font-bold text-[13px] flex items-center justify-center gap-1.5 shadow-[0_8px_20px_-6px_rgba(251,83,0,0.6)] disabled:opacity-50"
+            style={{ background: "linear-gradient(90deg, #FB5300 0%, #FF5C00 50%, #D64700 100%)" }}
+            className="flex-1 h-12 px-4 rounded-none text-white font-extrabold text-[13px] sm:text-sm uppercase tracking-wide flex items-center justify-center gap-2 shadow-[0_10px_24px_-4px_rgba(251,83,0,0.68)] disabled:opacity-50"
           >
-            <Zap className="w-4 h-4 shrink-0" />
-            <span>{isOutOfStock ? (lang === "bn" ? "স্টক শেষ" : "Sold Out") : (lang === "bn" ? "এখনই অর্ডার করুন" : "Buy Now")}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <Zap className="w-4 h-4 shrink-0 fill-white" />
+            <span className="truncate">
+              {isOutOfStock
+                ? lang === "bn"
+                  ? "স্টক শেষ"
+                  : "Sold Out"
+                : lang === "bn"
+                ? "অর্ডার করতে ক্লিক করুন"
+                : "ORDER NOW • CHECKOUT"}
+            </span>
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
         </div>
       </div>
