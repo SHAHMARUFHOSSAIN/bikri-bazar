@@ -17,8 +17,13 @@ import {
   ArrowRight,
   TrendingUp,
   Globe,
+  Video,
+  ExternalLink,
+  Clock,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
+import { useCMS } from "@/context/CMSContext";
+import { parseMarketingTags } from "@/lib/metaPixel";
 
 const SOURCE_BADGES = {
   META: {
@@ -77,11 +82,16 @@ function DeviceIcon({ deviceType }) {
 }
 
 export default function LiveAnalyticsManager({ onNavigateTab }) {
+  const { siteSettings } = useCMS();
+  const marketingTags = parseMarketingTags(siteSettings?.marketingTagsJson);
+  const clarityProjectId = String(marketingTags?.clarityProjectId || "").trim();
+
   const [range, setRange] = useState("today");
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [liveActive, setLiveActive] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
+  const [selectedSessionId, setSelectedSessionId] = useState("");
 
   const loadAnalytics = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -120,6 +130,8 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
   const totalDevices = Math.max(1, devices.MOBILE + devices.DESKTOP + devices.TABLET);
   const hourly = data?.hourly || [];
   const maxHourlyVisitors = Math.max(1, ...hourly.map((h) => Number(h.visitors || 0)));
+  const journeys = data?.sessionJourneys || [];
+  const activeJourney = journeys.find((j) => j.sessionId === selectedSessionId) || journeys[0] || null;
 
   const funnelSteps = [
     { label: "Visitors", count: s.visitors || 0, color: "bg-stone-800 dark:bg-stone-200" },
@@ -547,6 +559,188 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
             </div>
           )}
         </div>
+      </div>
+
+      {/* Customer HD Video Replays (Microsoft Clarity) + Built-In Step-by-Step Session Journey Replay */}
+      <div className="bg-white dark:bg-[#16181D] rounded-3xl p-6 border border-[#E6E2D8] dark:border-white/10 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E6E2D8]/70 dark:border-white/10">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FB5300]/10 text-[#FB5300] flex items-center justify-center shrink-0">
+              <Video className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-editorial text-base font-bold flex items-center gap-2">
+                <span>Customer Session Replay &amp; Step-by-Step Journey</span>
+                {clarityProjectId ? (
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                    Clarity HD Video Active
+                  </span>
+                ) : (
+                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                    Video Replay Not Linked
+                  </span>
+                )}
+              </h3>
+              <p className="text-[11px] text-[#6E6D68] mt-0.5">
+                Watch exact HD screen recordings (mouse, scroll, clicks, checkout drop-off) via Free Microsoft Clarity + inspect every visitor&apos;s step-by-step click path below.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {clarityProjectId ? (
+              <a
+                href={`https://clarity.microsoft.com/projects/view/${encodeURIComponent(clarityProjectId)}/recordings`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-full bg-[#FB5300] hover:bg-[#D64700] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+              >
+                <Video className="w-3.5 h-3.5" />
+                <span>Watch HD Video Replays</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            ) : (
+              <a
+                href="https://clarity.microsoft.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-full bg-[#FB5300] hover:bg-[#D64700] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+              >
+                <Video className="w-3.5 h-3.5" />
+                <span>Enable Free HD Video Replay (Clarity)</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            )}
+            {onNavigateTab && (
+              <button
+                type="button"
+                onClick={() => onNavigateTab("marketing")}
+                className="px-3.5 py-2 rounded-full border border-[#E6E2D8] dark:border-white/15 hover:border-black text-xs font-semibold transition-colors"
+              >
+                {clarityProjectId ? "Manage Clarity ID" : "Paste Clarity ID"}
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Built-in Visitor Session Journey Inspector */}
+        {journeys.length === 0 ? (
+          <div className="py-6 text-center text-xs text-[#6E6D68]">
+            No visitor session journeys recorded in this range yet.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div className="lg:col-span-5 space-y-2 max-h-80 overflow-y-auto pr-1">
+              {journeys.map((j) => {
+                const active = activeJourney?.sessionId === j.sessionId;
+                return (
+                  <button
+                    key={j.sessionId}
+                    type="button"
+                    onClick={() => setSelectedSessionId(j.sessionId)}
+                    className={`w-full text-left p-3 rounded-2xl border transition-all text-xs ${
+                      active
+                        ? "border-[#FB5300] bg-[#FFF7F3] dark:bg-[#FB5300]/10 shadow-xs"
+                        : "border-[#E6E2D8]/70 dark:border-white/10 bg-[#FAF9F6] dark:bg-white/5 hover:border-black/30"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <SourceBadge source={j.source} />
+                        <DeviceIcon deviceType={j.deviceType} />
+                        <span className="font-mono text-[10px] text-[#6E6D68]">
+                          #{j.sessionId.slice(-6)}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-[#6E6D68] inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {j.durationSec >= 60
+                          ? `${Math.floor(j.durationSec / 60)}m ${j.durationSec % 60}s`
+                          : `${j.durationSec}s`}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 font-medium truncate text-[#0C0D10] dark:text-white">
+                      {j.lastProductName || j.currentPath}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#6E6D68]">
+                      <span>{j.steps?.length || j.pageViews} recorded actions</span>
+                      {j.hasOrdered ? (
+                        <span className="font-bold text-emerald-600">Ordered</span>
+                      ) : j.hasInitiatedCheckout ? (
+                        <span className="font-bold text-indigo-600">Reached Checkout</span>
+                      ) : j.hasAddedToCart ? (
+                        <span className="font-bold text-amber-600">Added to Cart</span>
+                      ) : (
+                        <span>Browsing</span>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="lg:col-span-7 bg-[#FAF9F6] dark:bg-white/5 rounded-2xl border border-[#E6E2D8]/80 dark:border-white/10 p-4 space-y-3 max-h-80 overflow-y-auto">
+              {activeJourney ? (
+                <>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E6E2D8]/70 dark:border-white/10 text-xs">
+                    <div className="flex items-center gap-2">
+                      <SourceBadge source={activeJourney.source} />
+                      <span className="font-bold text-[#0C0D10] dark:text-white">
+                        Session #{activeJourney.sessionId.slice(-6)}
+                      </span>
+                      <span className="text-[11px] text-[#6E6D68]">
+                        Landed: <code className="font-mono">{activeJourney.landingPath}</code>
+                      </span>
+                    </div>
+                    <span className="text-[11px] font-semibold text-[#6E6D68]">
+                      {new Date(activeJourney.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                    </span>
+                  </div>
+
+                  {(!activeJourney.steps || activeJourney.steps.length === 0) ? (
+                    <p className="text-xs text-[#6E6D68] py-4 text-center">
+                      Landing page visit recorded ({activeJourney.landingPath}). No additional clicks yet.
+                    </p>
+                  ) : (
+                    <ol className="space-y-2.5">
+                      {activeJourney.steps.map((st, idx) => {
+                        const badge = EVENT_LABELS[st.eventType] || EVENT_LABELS.PAGE_VIEW;
+                        return (
+                          <li key={st.id || idx} className="flex items-start justify-between gap-3 text-xs">
+                            <div className="flex items-start gap-2.5 min-w-0">
+                              <span className="w-5 h-5 rounded-full bg-white dark:bg-[#16181D] border border-[#E6E2D8] dark:border-white/15 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                                {idx + 1}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${badge.cls}`}>
+                                    {badge.label}
+                                  </span>
+                                  <span className="font-mono text-[11px] text-[#6E6D68] truncate">
+                                    {st.path}
+                                  </span>
+                                </div>
+                                {st.productName && (
+                                  <div className="text-[11px] font-semibold text-[#0C0D10] dark:text-white mt-0.5 truncate">
+                                    {st.productName}
+                                    {st.value ? ` (${formatPrice(st.value)})` : ""}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                            <span className="text-[10px] font-mono text-[#6E6D68] shrink-0">
+                              {new Date(st.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  )}
+                </>
+              ) : null}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -45,12 +45,13 @@ function StorefrontAnalyticsTracker() {
   return null;
 }
 
-function PixelRouteTracker({ metaPixelId, ga4MeasurementId, tiktokPixelId }) {
+function PixelRouteTracker({ metaPixelId, ga4MeasurementId, tiktokPixelId, clarityProjectId }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const initializedPixelRef = useRef("");
   const initializedGaRef = useRef("");
   const initializedTiktokRef = useRef("");
+  const initializedClarityRef = useRef("");
   const lastTrackedPathRef = useRef("");
   const lastTiktokPathRef = useRef("");
 
@@ -193,6 +194,30 @@ function PixelRouteTracker({ metaPixelId, ga4MeasurementId, tiktokPixelId }) {
     }
   }, [ga4MeasurementId, fullPath]);
 
+  useEffect(() => {
+    const cleanClarity = String(clarityProjectId || "").trim();
+    if (!cleanClarity || typeof window === "undefined") return;
+    if (!pathname || pathname.startsWith("/admin")) return;
+
+    if (initializedClarityRef.current !== cleanClarity) {
+      (function (c, l, a, r, i, t, y) {
+        c[a] =
+          c[a] ||
+          function () {
+            (c[a].q = c[a].q || []).push(arguments);
+          };
+        if (l.querySelector(`script[data-clarity-id="${i}"]`)) return;
+        t = l.createElement(r);
+        t.async = 1;
+        t.src = "https://www.clarity.ms/tag/" + encodeURIComponent(i);
+        t.setAttribute("data-clarity-id", i);
+        y = l.getElementsByTagName(r)[0];
+        y.parentNode.insertBefore(t, y);
+      })(window, document, "clarity", "script", cleanClarity);
+      initializedClarityRef.current = cleanClarity;
+    }
+  }, [clarityProjectId, pathname]);
+
   return null;
 }
 
@@ -212,7 +237,9 @@ export default function MetaPixelLoader() {
     meta.setAttribute("content", code);
   }, [tags.fbDomainVerification]);
 
-  const hasExternalTags = Boolean(tags.metaPixelId || tags.ga4MeasurementId || tags.tiktokPixelId);
+  const hasExternalTags = Boolean(
+    tags.metaPixelId || tags.ga4MeasurementId || tags.tiktokPixelId || tags.clarityProjectId
+  );
 
   return (
     <Suspense fallback={null}>
@@ -222,6 +249,7 @@ export default function MetaPixelLoader() {
           metaPixelId={tags.metaPixelId}
           ga4MeasurementId={tags.ga4MeasurementId}
           tiktokPixelId={tags.tiktokPixelId}
+          clarityProjectId={tags.clarityProjectId}
         />
       )}
     </Suspense>

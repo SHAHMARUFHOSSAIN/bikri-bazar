@@ -182,10 +182,14 @@ export async function GET(req) {
       }),
       prisma.visitorSession.findMany({
         where: { lastSeenAt: { gte: rangeStart } },
+        orderBy: { lastSeenAt: "desc" },
         select: {
           sessionId: true,
           source: true,
           deviceType: true,
+          landingPath: true,
+          currentPath: true,
+          lastProductName: true,
           pageViews: true,
           hasViewedProduct: true,
           hasAddedToCart: true,
@@ -217,12 +221,16 @@ export async function GET(req) {
       }),
       prisma.analyticsEvent.findMany({
         where: { createdAt: { gte: rangeStart } },
+        orderBy: { createdAt: "asc" },
         select: {
+          id: true,
+          sessionId: true,
           eventType: true,
           source: true,
           path: true,
           productId: true,
           productName: true,
+          value: true,
           createdAt: true,
         },
       }),
@@ -350,6 +358,46 @@ export async function GET(req) {
       if (hourlyBuckets[hrKey]) hourlyBuckets[hrKey].orders += 1;
     }
 
+    // Group chronological event steps per visitor session for built-in Journey Replay
+    const eventsBySession = {};
+    for (const ev of periodEvents) {
+      if (!ev.sessionId) continue;
+      if (!eventsBySession[ev.sessionId]) eventsBySession[ev.sessionId] = [];
+      eventsBySession[ev.sessionId].push({
+        id: ev.id,
+        eventType: ev.eventType,
+        path: ev.path,
+        productName: ev.productName || "",
+        value: ev.value || null,
+        createdAt: ev.createdAt,
+      });
+    }
+
+    const sessionJourneys = periodSessions.slice(0, 20).map((s) => {
+      const steps = (eventsBySession[s.sessionId] || []).slice(-30);
+      const durationSec = Math.max(
+        0,
+        Math.round((new Date(s.lastSeenAt).getTime() - new Date(s.startedAt).getTime()) / 1000)
+      );
+      return {
+        sessionId: s.sessionId,
+        source: normalizeSource(s.source),
+        deviceType: s.deviceType,
+        landingPath: s.landingPath || "/",
+        currentPath: s.currentPath || "/",
+        lastProductName: s.lastProductName || "",
+        pageViews: s.pageViews,
+        hasViewedProduct: s.hasViewedProduct,
+        hasAddedToCart: s.hasAddedToCart,
+        hasInitiatedCheckout: s.hasInitiatedCheckout,
+        hasOrdered: s.hasOrdered,
+        startedAt: s.startedAt,
+        lastSeenAt: s.lastSeenAt,
+        durationSec,
+        steps,
+      };
+    });
+
     return NextResponse.json({
       serverTime: now.toISOString(),
       range,
@@ -389,6 +437,7 @@ export async function GET(req) {
       hourly: Object.values(hourlyBuckets),
       recentEvents,
       recentOrders: periodOrders.slice(0, 10),
+      sessionJourneys,
     });
   } catch (err) {
     console.error("GET /api/analytics error:", err);

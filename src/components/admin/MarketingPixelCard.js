@@ -15,6 +15,7 @@ export default function MarketingPixelCard({ onToast }) {
     metaTestEventCode: "",
     fbDomainVerification: "",
     ga4MeasurementId: "",
+    clarityProjectId: "",
     tiktokPixelId: "",
     tiktokAccessToken: "",
     tiktokTestEventCode: "",
@@ -32,6 +33,7 @@ export default function MarketingPixelCard({ onToast }) {
             metaTestEventCode: parsed.metaTestEventCode || "",
             fbDomainVerification: parsed.fbDomainVerification || "",
             ga4MeasurementId: parsed.ga4MeasurementId || "",
+            clarityProjectId: parsed.clarityProjectId || "",
             tiktokPixelId: parsed.tiktokPixelId || "",
             tiktokAccessToken: parsed.tiktokAccessToken || "",
             tiktokTestEventCode: parsed.tiktokTestEventCode || "",
@@ -52,6 +54,7 @@ export default function MarketingPixelCard({ onToast }) {
         metaTestEventCode: tags.metaTestEventCode.trim(),
         fbDomainVerification: tags.fbDomainVerification.trim(),
         ga4MeasurementId: tags.ga4MeasurementId.trim(),
+        clarityProjectId: tags.clarityProjectId.trim(),
         tiktokPixelId: tags.tiktokPixelId.trim(),
         tiktokAccessToken: tags.tiktokAccessToken.trim(),
         tiktokTestEventCode: tags.tiktokTestEventCode.trim(),
@@ -66,7 +69,7 @@ export default function MarketingPixelCard({ onToast }) {
       });
       if (res.ok) {
         await refreshCMS?.();
-        onToast?.("Meta, TikTok & GA4 Tracking settings saved to MySQL", "success");
+        onToast?.("Meta, TikTok, GA4 & Clarity Replay settings saved to MySQL", "success");
       } else {
         const d = await res.json().catch(() => ({}));
         onToast?.(d.error || "Failed to save tracking settings", "error");
@@ -89,7 +92,7 @@ export default function MarketingPixelCard({ onToast }) {
         <div>
           <h3 className="font-editorial text-base font-bold flex items-center gap-2">
             <Activity className="w-4 h-4 text-brand-accent" />
-            <span>Meta Pixel, TikTok Pixel & Server Events API</span>
+            <span>Meta Pixel, TikTok Pixel, GA4 & Session Video Replay</span>
           </h3>
           <p className="text-[#6E6D68] mt-0.5">
             Automatically fires <code className="font-mono">PageView</code>,{" "}
@@ -171,6 +174,35 @@ export default function MarketingPixelCard({ onToast }) {
             onChange={(e) => setTags({ ...tags, ga4MeasurementId: e.target.value })}
             className="w-full px-3.5 py-2.5 rounded-xl border bg-[#FAF9F6] dark:bg-white/5 font-mono"
           />
+        </div>
+
+        <div className="md:col-span-2 p-4 rounded-2xl bg-[#FFF7F3] dark:bg-white/5 border border-[#FB5300]/30 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label className="font-bold text-[#111111] dark:text-white flex items-center gap-1.5">
+              <span>Microsoft Clarity Project ID</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#FB5300] text-white text-[10px] font-bold">
+                FREE HD VIDEO REPLAY
+              </span>
+            </label>
+            <a
+              href="https://clarity.microsoft.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-bold text-[#FB5300] hover:underline"
+            >
+              Get Free Clarity Project ID →
+            </a>
+          </div>
+          <input
+            type="text"
+            placeholder="e.g. q2x8abc123 (from clarity.microsoft.com → Settings → Overview)"
+            value={tags.clarityProjectId}
+            onChange={(e) => setTags({ ...tags, clarityProjectId: e.target.value })}
+            className="w-full px-3.5 py-2.5 rounded-xl border border-[#FB5300]/40 bg-white dark:bg-[#16181D] font-mono"
+          />
+          <p className="text-[11px] text-[#6E6D68]">
+            Paste your Clarity ID once to record unlimited HD screen-replay videos &amp; click heatmaps of customer visits without slowing down your VPS.
+          </p>
         </div>
       </div>
 

@@ -635,7 +635,7 @@ export default function CartDrawer({
                           </div>
                           <button
                             type="submit"
-                            className="px-5 py-2.5 bg-brand-primary text-white text-[13px] font-semibold rounded-full hover:bg-brand-primary/90 transition-colors"
+                            className="px-5 py-2.5 bg-[#fb5300] text-white text-[13px] font-bold rounded-full hover:bg-[#d64700] transition-colors"
                           >
                             {t("apply")}
                           </button>
@@ -660,7 +660,7 @@ export default function CartDrawer({
                     <span className="font-semibold text-[#0C0D10]">{formatMoney(subtotal)}</span>
                   </div>
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-[13px] text-brand-accent font-semibold">
+                    <div className="flex justify-between text-[13px] text-[#fb5300] font-semibold">
                       <span>{t("promoDiscount")}</span>
                       <span>-{formatMoney(discountAmount)}</span>
                     </div>
@@ -669,7 +669,7 @@ export default function CartDrawer({
                     <span>{t("deliveryFee")}</span>
                     <span className="font-semibold text-[#0C0D10]">
                       {deliveryFee === 0 ? (
-                        <span className="text-brand-primary font-bold">{t("freeDelivery")}</span>
+                        <span className="text-[#fb5300] font-bold">{t("freeDelivery")}</span>
                       ) : (
                         formatMoney(deliveryFee)
                       )}
@@ -677,7 +677,7 @@ export default function CartDrawer({
                   </div>
                   <div className="flex justify-between text-base font-bold text-[#0C0D10] pt-2.5 border-t border-[#E6E2D8]">
                     <span className="font-editorial">{t("grandTotal")}</span>
-                    <span className="font-editorial text-xl text-brand-primary">{formatMoney(grandTotal)}</span>
+                    <span className="font-editorial text-xl text-[#fb5300]">{formatMoney(grandTotal)}</span>
                   </div>
 
                   <motion.button
@@ -693,9 +693,10 @@ export default function CartDrawer({
                       });
                       setIsCheckingOut(true);
                     }}
-                    className="w-full py-3.5 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 text-white font-bold uppercase tracking-wider text-[13px] sm:text-sm flex items-center justify-center gap-2 shadow-[0_12px_28px_-8px_rgba(251,83,0,0.58)] transition-all mt-1"
+                    style={{ background: "linear-gradient(90deg, #FB5300 0%, #FF6B1A 55%, #D64700 100%)" }}
+                    className="w-full py-3.5 rounded-none text-white font-bold uppercase tracking-wider text-[13px] sm:text-sm flex items-center justify-center gap-2 shadow-[0_12px_28px_-8px_rgba(251,83,0,0.65)] hover:brightness-105 transition-all mt-1"
                   >
-                    <Sparkles className="w-3.5 h-3.5 text-white" />
+                    <Sparkles className="w-4 h-4 text-white" />
                     <span>{t("proceedToCheckout")}</span>
                     <ArrowRight className="w-4 h-4" />
                   </motion.button>
@@ -703,7 +704,7 @@ export default function CartDrawer({
                   <Link
                     href="/checkout"
                     onClick={onClose}
-                    className="w-full py-2.5 rounded-none bg-white hover:bg-black hover:text-white text-black border border-black font-bold uppercase tracking-wider text-[12px] flex items-center justify-center gap-1.5 transition-all text-center"
+                    className="w-full py-2.5 rounded-none bg-[#fff5f0] hover:bg-[#fb5300] text-[#d64700] hover:text-white border border-[#fb5300]/50 font-bold uppercase tracking-wider text-[12px] flex items-center justify-center gap-1.5 transition-all text-center"
                   >
                     <span>{lang === "bn" ? "বিস্তারিত চেকআউট পেজে যান" : "Go to Full Checkout Page"}</span>
                     <ArrowRight className="w-3.5 h-3.5" />

@@ -724,14 +724,14 @@ export default function CheckoutPage() {
                           />
                           <button
                             type="submit"
-                            className="h-10 px-5 rounded-xl bg-brand-primary hover:bg-brand-primary/90 text-white font-semibold text-[13px] transition-colors shrink-0"
+                            className="h-10 px-5 rounded-none bg-[#fb5300] hover:bg-[#d64700] text-white font-bold text-[13px] transition-colors shrink-0"
                           >
                             {lang === "bn" ? "প্রয়োগ" : "Apply"}
                           </button>
                         </div>
 
                         {appliedCoupon && (
-                          <div className="text-xs font-semibold text-[#153E2F] mt-2 flex items-center justify-between gap-2">
+                          <div className="text-xs font-semibold text-[#d64700] mt-2 flex items-center justify-between gap-2">
                             <span className="flex items-center gap-1">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>
@@ -769,7 +769,7 @@ export default function CheckoutPage() {
                     </div>
 
                     {discountAmount > 0 && (
-                      <div className="flex justify-between text-[#153E2F] font-semibold">
+                      <div className="flex justify-between text-[#d64700] font-semibold">
                         <span>{lang === "bn" ? `কুপন ছাড় (${appliedCoupon?.code}):` : `Discount (${appliedCoupon?.code}):`}</span>
                         <span>- {formatMoney(discountAmount)}</span>
                       </div>
@@ -779,7 +779,7 @@ export default function CheckoutPage() {
                       <span>{lang === "bn" ? `ডেলিভারি চার্জ (${isInsideDhaka ? "ঢাকা" : "ঢাকার বাইরে"}):` : "Delivery Fee:"}</span>
                       <span className="font-semibold text-[#0C0D10]">
                         {deliveryFee === 0 ? (
-                          <span className="text-[#153E2F] font-bold uppercase">Complimentary</span>
+                          <span className="text-[#fb5300] font-bold uppercase">Complimentary</span>
                         ) : (
                           formatMoney(deliveryFee)
                         )}
@@ -788,7 +788,7 @@ export default function CheckoutPage() {
 
                     <div className="flex justify-between pt-3 border-t border-[#E6E2D8] text-base font-bold text-[#0C0D10]">
                       <span className="font-editorial">{lang === "bn" ? "সর্বমোট প্রদেয়:" : "Grand Total:"}</span>
-                      <span className="font-editorial text-xl text-brand-primary">{formatMoney(grandTotal)}</span>
+                      <span className="font-editorial text-xl text-[#fb5300]">{formatMoney(grandTotal)}</span>
                     </div>
                   </div>
 
@@ -805,7 +805,8 @@ export default function CheckoutPage() {
                     whileHover={{ y: -1 }}
                     disabled={isSubmitting}
                     onClick={handlePlaceOrder}
-                    className="btn-sheen relative w-full h-14 px-5 rounded-none overflow-hidden bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-[15px] flex items-center justify-between gap-3 shadow-[0_14px_34px_-8px_rgba(251,83,0,0.58)] ring-2 ring-[#fb5300]/30 transition-all group"
+                    style={{ background: "linear-gradient(90deg, #FB5300 0%, #FF6B1A 55%, #D64700 100%)" }}
+                    className="btn-sheen relative w-full h-14 px-5 rounded-none overflow-hidden hover:brightness-105 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-[15px] flex items-center justify-between gap-3 shadow-[0_14px_34px_-8px_rgba(251,83,0,0.62)] ring-2 ring-[#fb5300]/35 transition-all group"
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="w-8 h-8 rounded-none bg-white/20 flex items-center justify-center shrink-0">
@@ -867,7 +868,8 @@ export default function CheckoutPage() {
               type="button"
               disabled={isSubmitting}
               onClick={handlePlaceOrder}
-              className="flex-1 max-w-[240px] h-12 px-4 rounded-none bg-gradient-to-r from-[#fb5300] via-[#ff671a] to-[#d64700] hover:brightness-105 disabled:opacity-60 text-white font-bold text-[13px] flex items-center justify-center gap-2 shadow-[0_10px_25px_-6px_rgba(251,83,0,0.58)] ring-1 ring-[#fb5300]/40 transition-all"
+              style={{ background: "linear-gradient(90deg, #FB5300 0%, #FF6B1A 55%, #D64700 100%)" }}
+              className="flex-1 max-w-[240px] h-12 px-4 rounded-none hover:brightness-105 disabled:opacity-60 text-white font-bold text-[13px] flex items-center justify-center gap-2 shadow-[0_10px_25px_-6px_rgba(251,83,0,0.62)] ring-1 ring-[#fb5300]/45 transition-all"
             >
               <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
               <span>
