@@ -10,12 +10,16 @@ function StorefrontAnalyticsTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const lastAnalyticsPathRef = useRef("");
+  const replayStartRef = useRef(0);
+  const frameQueueRef = useRef([]);
   const query = searchParams?.toString() || "";
   const fullPath = query ? `${pathname}?${query}` : pathname;
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!pathname || pathname.startsWith("/admin")) return;
+    // Skip recording when loaded inside Admin Replay iframe preview
+    if (window.self !== window.top) return;
 
     const attr = captureAttribution(searchParams, pathname);
     if (lastAnalyticsPathRef.current !== fullPath) {
@@ -41,6 +45,140 @@ function StorefrontAnalyticsTracker() {
 
     return () => clearInterval(timer);
   }, [pathname, fullPath, searchParams]);
+
+  // Built-in Visual Replay Frame Recorder (Zero external script needed)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!pathname || pathname.startsWith("/admin")) return;
+    if (window.self !== window.top) return;
+
+    let sessionId = "";
+    try {
+      sessionId = window.sessionStorage.getItem("bb_visitor_sid") || "";
+      if (!sessionId) {
+        sessionId = `vs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 9)}`;
+        window.sessionStorage.setItem("bb_visitor_sid", sessionId);
+      }
+      const savedStart = Number(window.sessionStorage.getItem("bb_replay_start") || 0);
+      if (savedStart > 0) {
+        replayStartRef.current = savedStart;
+      } else {
+        replayStartRef.current = Date.now();
+        window.sessionStorage.setItem("bb_replay_start", String(replayStartRef.current));
+      }
+    } catch {
+      if (!replayStartRef.current) replayStartRef.current = Date.now();
+    }
+    if (!sessionId) return;
+
+    const getT = () => Math.max(0, Date.now() - (replayStartRef.current || Date.now()));
+    const pushFrame = (frame) => {
+      frameQueueRef.current.push({
+        t: getT(),
+        path: pathname,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        ...frame,
+      });
+    };
+
+    pushFrame({
+      kind: "nav",
+      scrollX: Math.round(window.scrollX || 0),
+      scrollY: Math.round(window.scrollY || 0),
+    });
+
+    let lastMoveAt = 0;
+    let lastScrollAt = 0;
+
+    const onMouseMove = (e) => {
+      const now = Date.now();
+      if (now - lastMoveAt < 250) return;
+      lastMoveAt = now;
+      pushFrame({ kind: "move", x: Math.round(e.clientX), y: Math.round(e.clientY) });
+    };
+
+    const onScroll = () => {
+      const now = Date.now();
+      if (now - lastScrollAt < 220) return;
+      lastScrollAt = now;
+      pushFrame({
+        kind: "scroll",
+        scrollX: Math.round(window.scrollX || 0),
+        scrollY: Math.round(window.scrollY || 0),
+      });
+    };
+
+    const onClick = (e) => {
+      const target = e.target?.closest?.("button, a, input, select, [role='button']") || e.target;
+      const rawText =
+        target?.getAttribute?.("aria-label") ||
+        target?.innerText ||
+        target?.getAttribute?.("placeholder") ||
+        target?.tagName ||
+        "Click";
+      const label = String(rawText).replace(/\s+/g, " ").trim().slice(0, 60);
+      pushFrame({
+        kind: "click",
+        x: Math.round(e.clientX),
+        y: Math.round(e.clientY),
+        scrollY: Math.round(window.scrollY || 0),
+        label,
+      });
+    };
+
+    const onInputFocus = (e) => {
+      const el = e.target;
+      if (!el || !["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
+      if (el.type === "password") return;
+      const fieldName = el.getAttribute("placeholder") || el.getAttribute("name") || el.type || "Field";
+      pushFrame({
+        kind: "focus",
+        label: `Field: ${String(fieldName).slice(0, 40)}`,
+      });
+    };
+
+    const flushReplay = (useBeacon = false) => {
+      const batch = frameQueueRef.current.splice(0, 60);
+      if (batch.length === 0) return;
+      const payload = JSON.stringify({
+        sessionId,
+        vw: window.innerWidth,
+        vh: window.innerHeight,
+        frames: batch,
+      });
+      if (useBeacon && navigator.sendBeacon) {
+        try {
+          navigator.sendBeacon("/api/analytics/replay", new Blob([payload], { type: "application/json" }));
+          return;
+        } catch {}
+      }
+      fetch("/api/analytics/replay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: payload,
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("click", onClick, { passive: true, capture: true });
+    window.addEventListener("focusin", onInputFocus, { passive: true });
+    const flushTimer = setInterval(() => flushReplay(false), 3500);
+    const onPageHide = () => flushReplay(true);
+    window.addEventListener("pagehide", onPageHide);
+
+    return () => {
+      flushReplay(true);
+      clearInterval(flushTimer);
+      window.removeEventListener("mousemove", onMouseMove);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("click", onClick, { capture: true });
+      window.removeEventListener("focusin", onInputFocus);
+      window.removeEventListener("pagehide", onPageHide);
+    };
+  }, [pathname, fullPath]);
 
   return null;
 }

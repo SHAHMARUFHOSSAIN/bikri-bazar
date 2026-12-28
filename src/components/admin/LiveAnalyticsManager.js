@@ -24,6 +24,7 @@ import {
 import { formatPrice } from "@/lib/utils";
 import { useCMS } from "@/context/CMSContext";
 import { parseMarketingTags } from "@/lib/metaPixel";
+import SessionVideoPlayerModal from "./SessionVideoPlayerModal";
 
 const SOURCE_BADGES = {
   META: {
@@ -92,6 +93,7 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
   const [liveActive, setLiveActive] = useState(true);
   const [lastUpdated, setLastUpdated] = useState(null);
   const [selectedSessionId, setSelectedSessionId] = useState("");
+  const [replaySession, setReplaySession] = useState(null);
 
   const loadAnalytics = useCallback(async (silent = false) => {
     if (!silent) setLoading(true);
@@ -561,7 +563,7 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
         </div>
       </div>
 
-      {/* Customer HD Video Replays (Microsoft Clarity) + Built-In Step-by-Step Session Journey Replay */}
+      {/* Customer Video Replay (Built-In In-Admin Player + Microsoft Clarity External HD) */}
       <div className="bg-white dark:bg-[#16181D] rounded-3xl p-6 border border-[#E6E2D8] dark:border-white/10 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E6E2D8]/70 dark:border-white/10">
           <div className="flex items-start gap-3">
@@ -569,45 +571,42 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
               <Video className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-editorial text-base font-bold flex items-center gap-2">
-                <span>Customer Session Replay &amp; Step-by-Step Journey</span>
+              <h3 className="font-editorial text-base font-bold flex flex-wrap items-center gap-2">
+                <span>Customer Video Session Replay</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#FB5300]/15 text-[#FB5300] text-[10px] font-bold">
+                  Built-In Player Ready
+                </span>
                 {clarityProjectId ? (
                   <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">
-                    Clarity HD Video Active
+                    Clarity ID: {clarityProjectId}
                   </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
-                    Video Replay Not Linked
-                  </span>
-                )}
+                ) : null}
               </h3>
               <p className="text-[11px] text-[#6E6D68] mt-0.5">
-                Watch exact HD screen recordings (mouse, scroll, clicks, checkout drop-off) via Free Microsoft Clarity + inspect every visitor&apos;s step-by-step click path below.
+                Click <strong>Play Video</strong> on any session below to watch cursor, scroll &amp; click replay directly here — or open Microsoft Clarity in a new tab for cloud recordings &amp; heatmaps.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {clarityProjectId ? (
+            {activeJourney && (
+              <button
+                type="button"
+                onClick={() => setReplaySession(activeJourney)}
+                className="px-4 py-2 rounded-full bg-[#FB5300] hover:bg-[#D64700] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>Play Selected Session</span>
+              </button>
+            )}
+            {clarityProjectId && (
               <a
                 href={`https://clarity.microsoft.com/projects/view/${encodeURIComponent(clarityProjectId)}/recordings`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-4 py-2 rounded-full bg-[#FB5300] hover:bg-[#D64700] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
+                className="px-3.5 py-2 rounded-full border border-[#E6E2D8] dark:border-white/15 hover:border-black text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
               >
-                <Video className="w-3.5 h-3.5" />
-                <span>Watch HD Video Replays</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
-            ) : (
-              <a
-                href="https://clarity.microsoft.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-4 py-2 rounded-full bg-[#FB5300] hover:bg-[#D64700] text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition-colors"
-              >
-                <Video className="w-3.5 h-3.5" />
-                <span>Enable Free HD Video Replay (Clarity)</span>
+                <span>Open Clarity Cloud</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             )}
@@ -617,7 +616,7 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
                 onClick={() => onNavigateTab("marketing")}
                 className="px-3.5 py-2 rounded-full border border-[#E6E2D8] dark:border-white/15 hover:border-black text-xs font-semibold transition-colors"
               >
-                {clarityProjectId ? "Manage Clarity ID" : "Paste Clarity ID"}
+                {clarityProjectId ? "Manage Clarity ID" : "Link Clarity ID"}
               </button>
             )}
           </div>
@@ -634,11 +633,13 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
               {journeys.map((j) => {
                 const active = activeJourney?.sessionId === j.sessionId;
                 return (
-                  <button
+                  <div
                     key={j.sessionId}
-                    type="button"
                     onClick={() => setSelectedSessionId(j.sessionId)}
-                    className={`w-full text-left p-3 rounded-2xl border transition-all text-xs ${
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => e.key === "Enter" && setSelectedSessionId(j.sessionId)}
+                    className={`w-full text-left p-3 rounded-2xl border transition-all text-xs cursor-pointer ${
                       active
                         ? "border-[#FB5300] bg-[#FFF7F3] dark:bg-[#FB5300]/10 shadow-xs"
                         : "border-[#E6E2D8]/70 dark:border-white/10 bg-[#FAF9F6] dark:bg-white/5 hover:border-black/30"
@@ -652,18 +653,34 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
                           #{j.sessionId.slice(-6)}
                         </span>
                       </div>
-                      <span className="text-[10px] font-bold text-[#6E6D68] inline-flex items-center gap-1">
-                        <Clock className="w-3 h-3" />
-                        {j.durationSec >= 60
-                          ? `${Math.floor(j.durationSec / 60)}m ${j.durationSec % 60}s`
-                          : `${j.durationSec}s`}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedSessionId(j.sessionId);
+                          setReplaySession(j);
+                        }}
+                        className={`px-2.5 py-1 rounded-full text-[10px] font-bold inline-flex items-center gap-1 transition-colors ${
+                          j.hasVideoReplay
+                            ? "bg-[#FB5300] hover:bg-[#D64700] text-white"
+                            : "bg-stone-200 dark:bg-white/10 text-[#3f4045] hover:bg-black hover:text-white"
+                        }`}
+                      >
+                        <Play className="w-2.5 h-2.5 fill-current" />
+                        <span>{j.hasVideoReplay ? "Play Video" : "Inspect"}</span>
+                      </button>
                     </div>
                     <div className="mt-1.5 font-medium truncate text-[#0C0D10] dark:text-white">
                       {j.lastProductName || j.currentPath}
                     </div>
                     <div className="mt-1 flex items-center justify-between text-[10px] text-[#6E6D68]">
-                      <span>{j.steps?.length || j.pageViews} recorded actions</span>
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="w-3 h-3" />
+                        {j.durationSec >= 60
+                          ? `${Math.floor(j.durationSec / 60)}m ${j.durationSec % 60}s`
+                          : `${j.durationSec}s`}{" "}
+                        • {j.steps?.length || j.pageViews} actions
+                      </span>
                       {j.hasOrdered ? (
                         <span className="font-bold text-emerald-600">Ordered</span>
                       ) : j.hasInitiatedCheckout ? (
@@ -674,7 +691,7 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
                         <span>Browsing</span>
                       )}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
@@ -683,7 +700,7 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
               {activeJourney ? (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#E6E2D8]/70 dark:border-white/10 text-xs">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <SourceBadge source={activeJourney.source} />
                       <span className="font-bold text-[#0C0D10] dark:text-white">
                         Session #{activeJourney.sessionId.slice(-6)}
@@ -692,9 +709,19 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
                         Landed: <code className="font-mono">{activeJourney.landingPath}</code>
                       </span>
                     </div>
-                    <span className="text-[11px] font-semibold text-[#6E6D68]">
-                      {new Date(activeJourney.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[11px] font-semibold text-[#6E6D68]">
+                        {new Date(activeJourney.startedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setReplaySession(activeJourney)}
+                        className="px-2.5 py-1 rounded-full bg-[#FB5300] hover:bg-[#D64700] text-white text-[10px] font-bold inline-flex items-center gap-1"
+                      >
+                        <Play className="w-2.5 h-2.5 fill-white" />
+                        <span>Play Video</span>
+                      </button>
+                    </div>
                   </div>
 
                   {(!activeJourney.steps || activeJourney.steps.length === 0) ? (
@@ -742,6 +769,13 @@ export default function LiveAnalyticsManager({ onNavigateTab }) {
           </div>
         )}
       </div>
+
+      {replaySession && (
+        <SessionVideoPlayerModal
+          session={replaySession}
+          onClose={() => setReplaySession(null)}
+        />
+      )}
     </div>
   );
 }

@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { promises as fs } from "fs";
+import path from "path";
 import prisma from "@/lib/server/prisma";
 import { requireStaffPermission } from "@/lib/server/auth";
 import { roundMoney } from "@/lib/server/formatters";
 import { sanitizeText, checkRateLimit, getClientIp } from "@/lib/server/security";
 
 export const dynamic = "force-dynamic";
+const REPLAY_DIR = path.join(process.cwd(), ".bb_replays");
 
 const ALLOWED_SOURCES = new Set(["META", "TIKTOK", "GOOGLE", "WHATSAPP", "DIRECT", "OTHER"]);
 const ALLOWED_DEVICES = new Set(["MOBILE", "DESKTOP", "TABLET"]);
@@ -373,30 +376,41 @@ export async function GET(req) {
       });
     }
 
-    const sessionJourneys = periodSessions.slice(0, 20).map((s) => {
-      const steps = (eventsBySession[s.sessionId] || []).slice(-30);
-      const durationSec = Math.max(
-        0,
-        Math.round((new Date(s.lastSeenAt).getTime() - new Date(s.startedAt).getTime()) / 1000)
-      );
-      return {
-        sessionId: s.sessionId,
-        source: normalizeSource(s.source),
-        deviceType: s.deviceType,
-        landingPath: s.landingPath || "/",
-        currentPath: s.currentPath || "/",
-        lastProductName: s.lastProductName || "",
-        pageViews: s.pageViews,
-        hasViewedProduct: s.hasViewedProduct,
-        hasAddedToCart: s.hasAddedToCart,
-        hasInitiatedCheckout: s.hasInitiatedCheckout,
-        hasOrdered: s.hasOrdered,
-        startedAt: s.startedAt,
-        lastSeenAt: s.lastSeenAt,
-        durationSec,
-        steps,
-      };
-    });
+    const sessionJourneys = await Promise.all(
+      periodSessions.slice(0, 20).map(async (s) => {
+        const steps = (eventsBySession[s.sessionId] || []).slice(-30);
+        const durationSec = Math.max(
+          0,
+          Math.round((new Date(s.lastSeenAt).getTime() - new Date(s.startedAt).getTime()) / 1000)
+        );
+        const safeKey = String(s.sessionId || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80);
+        let hasVideoReplay = false;
+        if (safeKey) {
+          try {
+            await fs.access(path.join(REPLAY_DIR, `${safeKey}.json`));
+            hasVideoReplay = true;
+          } catch {}
+        }
+        return {
+          sessionId: s.sessionId,
+          source: normalizeSource(s.source),
+          deviceType: s.deviceType,
+          landingPath: s.landingPath || "/",
+          currentPath: s.currentPath || "/",
+          lastProductName: s.lastProductName || "",
+          pageViews: s.pageViews,
+          hasViewedProduct: s.hasViewedProduct,
+          hasAddedToCart: s.hasAddedToCart,
+          hasInitiatedCheckout: s.hasInitiatedCheckout,
+          hasOrdered: s.hasOrdered,
+          hasVideoReplay,
+          startedAt: s.startedAt,
+          lastSeenAt: s.lastSeenAt,
+          durationSec,
+          steps,
+        };
+      })
+    );
 
     return NextResponse.json({
       serverTime: now.toISOString(),
